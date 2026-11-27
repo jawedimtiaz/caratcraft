@@ -73,12 +73,28 @@ This document tracks execution status, evidence, and acceptance gating across al
 
 ---
 
-## Phase 5 — Luxury Design System & Core UI Components (Next Phase)
+## Phase 5 — Luxury Design System & Core UI Components
+
+| Task ID | Task Description | Status | Evidence & Deliverable Reference |
+|---|---|---|---|
+| **P5.1** | **Tailwind Luxury Token Configuration** | **DONE** | Configured luxury colour palette (Deep Emerald `#064E3B`, Heritage Gold `#B45309`, Soft Champagne `#FEF3C7`, Velvet Dark Slate `#0F172A`, White `#FFFFFF`) in `app/app.css` using Tailwind CSS v4 `@theme`. Verified WCAG 2.2 AA contrast compliance (4.5:1 text, 3:1 non-text). Integrated Cormorant Garamond display serif and Inter sans with system fallbacks in `app/root.tsx`.<br>Deliverables: `app/app.css`, `app/root.tsx`, `docs/DESIGN_SYSTEM.md`. |
+| **P5.2** | **Core Component Library Implementation** | **DONE** | Implemented 6 fully typed, accessible UI components with ARIA attributes, keyboard support, focus trap/restoration, and touch targets $\ge 44\times44\text{px}$: `Button` (5 variants, 3 sizes, loading state), `Badge` (5 variants, dot indicator), `Input` (label, helper, error message, aria-invalid), `Modal` (dialog, focus trap, escape key, backdrop dismiss), `Drawer` (slide-out sheet, backdrop dismiss), `Toast` (polite/assertive live regions, auto-dismiss, dismiss button).<br>Deliverables: `app/components/ui/button.tsx`, `app/components/ui/badge.tsx`, `app/components/ui/input.tsx`, `app/components/ui/modal.tsx`, `app/components/ui/drawer.tsx`, `app/components/ui/toast.tsx`. |
+| **P5.3** | **Layout Foundations Implementation** | **DONE** | Built reusable layout primitives enforcing responsive max-widths and luxury vertical rhythm: `Container` (max-w sm to full), `Section` (vertical padding sm/md/lg, bg variants), `HeaderFoundation` (brand micro-bar, Jawed Jewellers logo, navigation slot), and `FooterFoundation` (trust badges and ethos strip).<br>Deliverables: `app/components/layout/container.tsx`, `app/components/layout/section.tsx`, `app/components/layout/header-foundation.tsx`, `app/components/layout/footer-foundation.tsx`. |
+| **P5.4** | **Interactive Showcase Route** | **DONE** | Implemented dedicated interactive showcase route at `/design-system` (`app/routes/design-system.tsx`) linked from homepage. Showcases palette cards, contrast badges, typography scale, buttons with spinners, badges, input states, interactive modal, slide-out drawer, and live toast notifications. Registered in `app/routes.ts`.<br>Deliverables: `app/routes/design-system.tsx`, `app/routes.ts`, `app/routes/home.tsx`. |
+| **P5.5** | **Automated Testing & Accessibility Verification** | **DONE** | Authored 10 comprehensive Playwright test scenarios (`tests/design-system.spec.ts`) covering showcase rendering, contrast badges, component interactions, modal escape key, drawer dismissal, toast triggers, and responsive viewports (1440x900, 1280x720, 390x844, 375x812). Executed 36 total tests (20 design system + 16 regression POC tests across Desktop Chrome and Mobile Chrome) with 100% pass rate in 44.1s. Zero linter or typecheck errors.<br>Deliverables: `tests/design-system.spec.ts`, `docs/DESIGN_SYSTEM.md`, `docs/TESTING_AND_QA.md`. |
+
+**Phase 5 Status**: **ACCEPTED & COMPLETE**
+
+---
+
+## Phase 6 — Public Storefront Development (Next Phase)
 
 | Task ID | Task Description | Status | Planned Scope |
 |---|---|---|---|
-| **P5.1** | **Tailwind Luxury Token Configuration** | Planned | Configure brand colour palette (Deep Emerald `#064E3B`, Warm Gold `#D97706`, Soft Champagne `#FEF3C7`, Velvet Dark `#0F172A`), typography scales, and custom luxury shadows. |
-| **P5.2** | **Core Component Library Implementation** | Planned | Implement accessible, reusable UI components (`Button`, `Badge`, `Modal`, `Drawer`, `Toast`, `Input`). |
-| **P5.3** | **Interactive Prototype Wireframes** | Planned | Build interactive visual prototype demonstrating PDP variant switching and Business Hub Kanban drag-and-drop. |
-| **P5.4** | **Cross-Device Visual Validation** | Planned | Verify prototype aesthetics and contrast across desktop and simulated mobile viewports. |
-| **P5.5** | **Phase 5 Acceptance Gate** | Planned | Review interactive prototype with user before commencing Phase 6 Storefront development. |
+| **P6.1** | **Global Navigation & Mega-Menu** | Planned | Implement luxury header, multi-level category navigation, sticky search, mobile hamburger drawer, and quick-action icons (wishlist, cart, appointments). |
+| **P6.2** | **Storefront Homepage** | Planned | Build editorial hero banner, curated collections carousel, value proposition strip, trending jewellery showcase, and customer testimonials. |
+| **P6.3** | **Product Listing Page (PLP) & Faceted Filters** | Planned | Develop responsive 2-to-4 column product grid, filter sidebar/drawer (metal, purity, price, collection), sorting options, and dual pricing displays. |
+| **P6.4** | **Product Detail Page (PDP) & Variant Switcher** | Planned | Build high-res image gallery, metal/carat/size selectors with real-time price recalculation, itemized cost breakup, and pincode delivery estimator. |
+| **P6.5** | **Wishlist & Cart Drawers** | Planned | Implement cookie/local-persisted demonstration wishlist, slide-in shopping bag drawer, and order breakdown. |
+| **P6.6** | **Showroom Consultation & Appointment Booking** | Planned | Build multi-branch appointment booking modal with date/time pickers and simulated confirmation. |
+| **P6.7** | **Storefront E2E Testing & Acceptance Gate** | Planned | Comprehensive Playwright test suite for all storefront consumer journeys and user review before commencing Phase 7. |

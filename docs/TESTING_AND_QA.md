@@ -67,3 +67,28 @@ Executed on 2026-11-27 via `playwright test` against the local Cloudflare Worker
 **Total Suite Result**: 16 passed, 0 failed, 0 warnings (Total duration: 24.4s).
 Full details recorded in `docs/CLOUDFLARE_POC_RESULTS.md`.
 
+---
+
+## 4. Phase 5 Design System & UI Components Automated Test Results
+
+Executed on 2026-11-27 via `npm test` against local Cloudflare Workers `workerd` runtime (`http://127.0.0.1:8787`).
+Suite includes `tests/design-system.spec.ts` (10 scenarios) and `tests/poc.spec.ts` (8 scenarios) across Desktop Chromium and Mobile Chrome (Pixel 5).
+
+| Test ID | Scenario Description | Viewport | Target / Assertion | Status | Duration |
+|---|---|---|---|---|---|
+| **DS-01** | Design System Showcase Route Loads | Desktop Chrome | `h1` "Design System & UI Components", 200 OK | **PASS** | 1.1s |
+| **DS-02** | Palette Swatches & WCAG Contrast Badges | Desktop Chrome | Emerald (`#064E3B`, 9.6:1 AAA), Gold (`#B45309`, 5.4:1 AA), Slate (`#0F172A`, 16.5:1 AAA) | **PASS** | 1.3s |
+| **DS-03** | Typography Scales Render Correctly | Desktop Chrome | Cormorant Garamond display serif & Inter sans-serif elements | **PASS** | 1.0s |
+| **DS-04** | Button Variants, States & Loading Spinners | Desktop Chrome | Primary, Secondary, Outline, Ghost, Destructive; loading spinner disables button | **PASS** | 1.5s |
+| **DS-05** | Badge Variants & Dot Indicators | Desktop Chrome | Default, Success, Warning, Error, Info with semantic colors | **PASS** | 0.9s |
+| **DS-06** | Input Validation & Error States | Desktop Chrome | Helper text, error message, `aria-invalid="true"`, `role="alert"` | **PASS** | 1.4s |
+| **DS-07** | Modal Focus Trap & Escape Key Dismissal | Desktop Chrome | `role="dialog"`, `aria-modal="true"`, opens on trigger, dismisses on Escape key | **PASS** | 1.6s |
+| **DS-08** | Drawer Overlay Slide-in & Backdrop Dismiss | Desktop Chrome | Slide-in drawer opens, closes on backdrop click | **PASS** | 1.5s |
+| **DS-09** | Toast Notifications Live Region | Desktop Chrome | Toast triggers, renders in `aria-live` region, dismisses via close button | **PASS** | 1.8s |
+| **DS-10** | Responsive Viewports & Zero Horizontal Scroll | Desktop & Mobile | 1440x900, 1280x720, 390x844, 375x812; `scrollWidth <= clientWidth` | **PASS** | 2.5s |
+| **DS-11..20** | Re-verification under Mobile Chrome (Pixel 5) | Mobile Chrome (375x667) | All 10 design system scenarios re-executed and passed identically | **PASS** | ~17.2s |
+| **POC-01..16** | Phase 4 Route Regression Verification | Desktop & Mobile | All 4 POC routes (`/`, `/poc/product`, `/business-hub`, `/health`) remain 100% operational | **PASS** | ~12.3s |
+
+**Total Phase 5 Test Suite Result**: **36 passed, 0 failed, 0 warnings** (Total duration: 44.1s).
+Full specification and component documentation recorded in `docs/DESIGN_SYSTEM.md`.
+

@@ -5,4 +5,5 @@ export default [
   route("poc/product", "routes/poc.product.tsx"),
   route("business-hub", "routes/business-hub.tsx"),
   route("health", "routes/health.ts"),
+  route("design-system", "routes/design-system.tsx"),
 ] satisfies RouteConfig;

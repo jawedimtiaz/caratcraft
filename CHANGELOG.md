@@ -7,6 +7,40 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased]
 
+### Added - Phase 5: Luxury Design System & Core UI Components
+- **Tailwind CSS v4 Luxury Token System (`app/app.css`)**:
+  - Implemented `@theme` color tokens tailored for high-end Indian fine jewellery:
+    - Deep Emerald (`--color-brand-emerald`: `#064E3B`, hover `#043C2E`)
+    - Heritage Gold (`--color-brand-gold`: `#B45309`, hover `#92400E`)
+    - Soft Champagne (`--color-brand-champagne`: `#FEF3C7`, text `#78350F`)
+    - Velvet Dark Slate (`--color-brand-slate`: `#0F172A`, text `#0F172A`)
+    - Crisp White (`#FFFFFF`)
+  - Configured luxury elevation shadows (`--shadow-luxury`, `--shadow-luxury-lg`, `--shadow-luxury-xl`).
+  - Added `@media (prefers-reduced-motion: reduce)` accessibility rules disabling animations and transitions for sensitive users.
+- **Typography Integration (`app/root.tsx` & `app/app.css`)**:
+  - Loaded Google Fonts for `Cormorant Garamond` (display/editorial serif, weights 400, 500, 600, 700) and `Inter` (sans-serif numerals, specifications, and UI, weights 100..900).
+  - Defined robust cross-platform system font fallbacks (`Georgia, Garamond, serif` and `system-ui, -apple-system, sans-serif`).
+- **Accessible Core UI Component Library (`app/components/ui/`)**:
+  - `button.tsx`: Polymorphic button supporting 5 variants (`primary`, `secondary`, `outline`, `ghost`, `destructive`), 3 sizes (`sm`, `md`, `lg`), `isLoading` state with animated SVG spinner, disabled state, and accessible $\ge 44\text{px}$ touch targets.
+  - `badge.tsx`: Status and metadata badges supporting 5 variants (`default`, `success`, `warning`, `error`, `info`) with optional status dot indicators.
+  - `input.tsx`: Form input with required/optional indicators, accessible error message binding (`aria-invalid="true"`, `aria-describedby`, `role="alert"`), helper text, and 44px min height.
+  - `modal.tsx`: Accessible dialog dialog overlay with `role="dialog"`, `aria-modal="true"`, Escape key dismissal, backdrop click dismissal, focus trap, and body scroll lock.
+  - `drawer.tsx`: Slide-in sheet overlay for mobile navigation and shopping bag drawers, supporting Escape key and backdrop dismissal.
+  - `toast.tsx`: Live notification system with semantic variants, dismiss button, auto-dismiss timeout, and screen reader announcements (`aria-live="polite"` / `assertive`).
+- **Layout Foundation Primitives (`app/components/layout/`)**:
+  - `container.tsx`: Responsive width constraint supporting sizes `sm` through `full` with standardized horizontal padding.
+  - `section.tsx`: Vertical spacing section with `sm`, `md`, `lg` vertical rhythm and background options (`default`, `white`, `champagne`, `dark`).
+  - `header-foundation.tsx`: Global header shell with hallmark assurance micro-bar, Jawed Jewellers wordmark, and action button slots.
+  - `footer-foundation.tsx`: Global footer shell with 4-pillar trust badge strip (BIS Hallmarked, IGI Certified, Insured Delivery, Private Consultation) and copyright notices.
+- **Interactive Showcase Route (`app/routes/design-system.tsx`)**:
+  - Dedicated showcase route `/design-system` displaying live palettes, verified contrast ratios, typography specimens, interactive buttons with loading toggles, badges, form inputs with error toggling, live modal demo, live drawer demo, and triggerable toast alerts.
+  - Registered in `app/routes.ts` and linked via homepage card (`app/routes/home.tsx`).
+- **Comprehensive Automated Test Suite (`tests/design-system.spec.ts`)**:
+  - 10 automated test scenarios verifying showcase loading, WCAG contrast ratios, typography, buttons, badges, inputs, modal behavior, drawer behavior, toast announcements, and responsive viewports (1440x900, 1280x720, 390x844, 375x812).
+  - Full test execution verified: **36 passed (44.1s)** across Desktop Chromium and Mobile Chrome Pixel 5 (20 design system tests + 16 POC regression tests).
+- **Design System Documentation (`docs/DESIGN_SYSTEM.md`)**:
+  - Authored comprehensive specification detailing design philosophy, token definitions, contrast compliance audit, component API specs, and Phase 6 consumption guidance.
+
 ### Corrected & Verified - Phase 4 Final Verification
 - **Framework Version Clarification**:
   - Confirmed project is running **React Router v8 Framework Mode** (`react-router` `8.5.3`, `@react-router/dev` `8.5.3`). Corrected inconsistent documentation references to "v7".

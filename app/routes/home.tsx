@@ -111,7 +111,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <p className="text-sm text-neutral-600 mb-6">
             Explore the validation test routes implemented to verify full-stack behaviour across customer and back-office journeys:
           </p>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Link
               to="/poc/product"
               data-testid="link-product"
@@ -135,6 +135,19 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               </span>
               <span className="mt-1 text-xs text-neutral-500">
                 Omnichannel management dashboard shell with synthetic operational metrics.
+              </span>
+            </Link>
+
+            <Link
+              to="/design-system"
+              data-testid="link-design-system"
+              className="group flex flex-col rounded-lg border border-neutral-200 p-5 hover:border-emerald-600 hover:shadow-md transition-all bg-emerald-50/20"
+            >
+              <span className="text-sm font-semibold text-neutral-900 group-hover:text-emerald-700">
+                Design System Showcase &rarr;
+              </span>
+              <span className="mt-1 text-xs text-neutral-500">
+                Luxury tokens, buttons, inputs, modal dialogs, drawers, and accessible toast components.
               </span>
             </Link>
 
