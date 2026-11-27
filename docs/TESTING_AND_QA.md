@@ -259,4 +259,46 @@ Suite includes `tests/product-detail.spec.ts` (30 scenarios, 60 total test runs 
 - **Production Build (`npm.cmd run build`)**: Exit code 0 (Pass; client 168 modules, server 160 modules).
 - **Accepted Implementation Commit**: `205278468520d11861e6c59395fce6f9cca2e97f`.
 
+---
+
+## 9. Phase 6.5.2 Wishlist State & Storage Test Evidence
+
+Executed on 2026-11-28 via Playwright against the local Cloudflare Workers `workerd` runtime (`http://127.0.0.1:8787`).
+Suite includes `tests/wishlist-state.spec.ts` (13 scenarios across Desktop Chromium and Mobile Chrome).
+
+> [!NOTE]
+> **Reporting Distinction**: The test evidence below documents the exact results reported by the implementation execution run for Phase 6.5.2.
+
+| Test ID | Scenario Description | Target / Assertion | Status |
+|---|---|---|:---:|
+| **WL-01** | Initial Neutral State & Hydration | Empty storage hydrates with `wishlistCount: 0`, `isHydrated: true` | **PASS** |
+| **WL-02** | Product Addition & Storage Persistence | Valid `WishlistItem` stored in `caratcraft_wishlist_v1` under schemaVersion 1 | **PASS** |
+| **WL-03** | Product-Level Duplicate Prevention | Repeated additions of identical product do not increment count | **PASS** |
+| **WL-04** | Preferred Variant Snapshot Preservation | `SelectedConfiguration` (metal, purity, size, diamond) preserved in storage | **PASS** |
+| **WL-05** | Item Removal Updating State & Storage | `removeFromWishlist` purges item from in-memory state and `localStorage` | **PASS** |
+| **WL-06** | Wishlist Toggle Operation | `toggleWishlist` adds when absent and removes when present | **PASS** |
+| **WL-07** | Persistence Across Page Reload | Full browser reload restores saved wishlist items accurately | **PASS** |
+| **WL-08** | Malformed JSON Storage Recovery | Syntax corruption in stored JSON caught safely; storage reset without crash | **PASS** |
+| **WL-09** | Outdated Schema Version Safe Reset | Unknown/incompatible `schemaVersion` reset safely without exceptions | **PASS** |
+| **WL-10** | QuotaExceededError In-Memory Resilience | Simulated `QuotaExceededError` keeps in-memory state functional without crash | **PASS** |
+| **WL-11** | Cross-Tab Synchronization via Storage Event | Native `StorageEvent` updates in-memory wishlist state immediately | **PASS** |
+| **WL-12** | Clear Wishlist Purge Operation | `clearWishlist` empties in-memory items and removes storage key | **PASS** |
+| **WL-13** | SSR Safety Across Storefront Routes | Routes render with 200 OK and zero React hydration mismatch console errors | **PASS** |
+
+### 9.1 Test Execution Summary Across Suites (Reported Implementation Run)
+
+- **Wishlist State Suite (`tests/wishlist-state.spec.ts`)**: 26 passed, 0 failed (13 Chromium, 13 Mobile Chrome).
+- **Catalogue & PLP Regression (`tests/catalogue.spec.ts`)**: 42 passed, 12 intentional mobile skips, 0 failed.
+- **Product Detail Page Regression (`tests/product-detail.spec.ts`)**: 60 passed, 0 skipped, 0 failed.
+- **Combined Regression Total**: **128 passed, 12 skipped, 0 failed**.
+- *Intentional Skips*: 12 mobile skips in `tests/catalogue.spec.ts` are guarded desktop-only persistent sidebar/sorting tests handled by the mobile drawer on mobile viewports.
+
+### 9.2 Quality Pipeline Verification (Reported Acceptance Results)
+
+- **TypeScript Typecheck (`npm run typecheck`)**: Exit code 0 (Pass; `wrangler types && react-router typegen && tsc -b`).
+- **ESLint (`npm run lint`)**: Exit code 0 (Pass; zero warnings, zero errors).
+- **Production Build (`npm run build`)**: Exit code 0 (Pass; client 170 modules, server 162 modules).
+- **Accepted Implementation Commit**: `8b91463` (`feat(storefront): establish persistent wishlist state`).
+
+
 

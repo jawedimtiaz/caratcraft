@@ -7,6 +7,46 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased]
 
+## [Phase 6.5.2] - 2026-11-28
+
+### Accepted - Phase 6.5.2: Wishlist State & Storage Architecture Implementation
+- **Status & Acceptance**:
+  - Formally accepted following comprehensive verification under commit `8b91463`.
+  - Quality verification: 26 dedicated Playwright wishlist state tests passed (0 failed). Regression verification: 102 passed, 12 intentional mobile skips, 0 failed across Catalogue and Product Detail Page suites (combined 128 passed, 12 skipped, 0 failed). TypeScript (0 errors), ESLint (0 errors, 0 warnings), and production build passed cleanly (Client: 170 modules, Server: 162 modules).
+  - Scope: Local commit only. Zero remote push. Zero deployment. No live payment, inventory, customer authentication or external messaging.
+- **Shared Commerce Types (`app/types/commerce.ts`)**:
+  - Implemented strongly typed domain models: `SelectedConfiguration` (preserving multi-axis `metal`, `purity`, `diamondQuality?`, `ringSize?` choices), `WishlistItem` (product-level saved design model), `WishlistStorageSchema` (versioned storage envelope with `schemaVersion: 1`), and `WishlistContextValue` (public context API).
+  - Seamlessly reuses existing domain types from `app/types/catalogue.ts` and `app/types/product-detail.ts`.
+- **Defensive Storage Adapter (`app/utils/wishlist-storage.ts`)**:
+  - Established versioned storage key `caratcraft_wishlist_v1` and schema version `1`.
+  - Implemented SSR-safe browser storage availability detection (`isBrowserStorageAvailable`) guarding against server-side execution in Cloudflare Workers.
+  - Implemented runtime schema and item validation type guards (`isValidWishlistItem`, `isValidWishlistStorageSchema`, `isValidSelectedConfiguration`).
+  - Built defensive deserialisation and safe JSON recovery: malformed JSON or invalid schema versions automatically reset storage gracefully without throwing unhandled exceptions.
+  - Built safe write operations trapping `QuotaExceededError` or browser security restrictions, keeping in-memory operations completely functional.
+  - Implemented safe clear operations (`clearWishlistFromStorage`).
+- **Wishlist State Provider (`app/context/wishlist-context.tsx`, `app/root.tsx`)**:
+  - Built independent `WishlistProvider` initializing with neutral empty state (`items: []`, `isHydrated: false`) ensuring zero SSR hydration mismatch warnings.
+  - Implemented client-side hydration loading persisted items inside `useEffect`.
+  - Built cross-tab synchronisation listening to native `storage` events across all open browser tabs.
+  - Implemented product-level wishlist identity preventing duplicate design records while preserving and updating preferred variant configuration snapshots (`preferredConfiguration`).
+  - Implemented complete mutation suite: `addToWishlist`, `removeFromWishlist`, `toggleWishlist`, `isWishlisted`, and `clearWishlist`.
+  - Integrated `WishlistProvider` into application layout in `app/root.tsx` wrapping `<Outlet />`.
+- **Automated Test Suite (`tests/wishlist-state.spec.ts`)**:
+  - Authored 13 dedicated Playwright test scenarios (26 total test executions across Desktop Chromium and Mobile Chrome):
+    1. Initial neutral state and empty storage hydration.
+    2. Product addition and `localStorage` persistence.
+    3. Product-level duplicate prevention.
+    4. Preferred variant configuration snapshot preservation.
+    5. Item removal updating state and storage.
+    6. Wishlist toggle (add when absent, remove when present).
+    7. Persistence across full browser reload.
+    8. Malformed JSON recovery without application crash.
+    9. Outdated schema version safe reset.
+    10. In-memory resilience under storage `QuotaExceededError`.
+    11. Cross-tab synchronisation via native `StorageEvent`.
+    12. Clear wishlist emptying state and removing storage key.
+    13. SSR safety across storefront routes with zero hydration mismatch errors.
+
 ## [Phase 6.4] - 2026-11-27
 
 ### Accepted - Phase 6.4: Premium Product Detail Page (PDP) & Variant Switcher Implementation

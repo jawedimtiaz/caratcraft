@@ -99,3 +99,15 @@ In Phase 6.2, a dedicated homepage deep-dive investigation was conducted using R
 
 In Phase 6.4, an empirical investigation of CaratLane's live Product Detail Pages was conducted using REA and Playwright across diamond ring, solitaire, and earring targets (Evidence IDs: `ev_c724db8daa0ad0bf001ed7a05c177b8b83f6033f85892b3969d95b016916983a`, `ev_df953f6bf40c90a58451e09c4fd30bbcdb2f9251b6a893e93969e71406caf8d5`, `ev_c0e3e30f5f763247cc8056e1cfdf3f673367d3e59efcaec3d50c57c259816c31`).
 The resulting independent Jawed Jewellers Product Detail Page implementation (`app/routes/product.tsx`, `app/components/pdp/`) has been formally verified and **ACCEPTED** under commit `205278468520d11861e6c59395fce6f9cca2e97f`. Full research findings and functional specifications are documented in [`docs/REA_PHASE_6_4_PDP_RESEARCH.md`](./REA_PHASE_6_4_PDP_RESEARCH.md) and [`docs/PHASE_6_4_PDP_REQUIREMENTS.md`](./PHASE_6_4_PDP_REQUIREMENTS.md).
+
+---
+
+## 8. Phase 6.5.2 Wishlist State & Storage Implementation Cross-Reference
+
+Reference architecture research observed persistent wishlist bookmarking allowing shoppers to save favourite jewellery pieces across browsing sessions. In Phase 6.5.2, an independent, SSR-safe wishlist state and persistence architecture was established for Jawed Jewellers:
+- **Product-Level Identity**: Enforces unique entries by canonical product ID (`productId`) while capturing optional preferred variant snapshots (`SelectedConfiguration`).
+- **Storage Strategy**: Versioned browser `localStorage` persistence (`caratcraft_wishlist_v1`, schema version 1) with defensive JSON deserialisation, runtime type guards, and automatic corrupted data recovery.
+- **SSR Neutrality & Synchronisation**: Neutral server render followed by client-side hydration in `useEffect`, supplemented with real-time cross-tab synchronisation via the native `storage` event.
+- **Boundaries**: Client-side demonstration persistence only; no backend, database, or live customer-account integration.
+
+The resulting implementation (`app/types/commerce.ts`, `app/utils/wishlist-storage.ts`, `app/context/wishlist-context.tsx`, `app/root.tsx`) has been formally verified and **ACCEPTED** under commit `8b91463`.
