@@ -254,13 +254,11 @@ test.describe("CaratCraft Phase 6.1 — Global Navigation & Luxury Mega-Menu", (
   }) => {
     await page.goto("/");
 
-    // Wishlist modal
+    // Wishlist navigation (Phase 6.5.3)
     await page.getByTestId("btn-wishlist-entry").click();
-    const wishDialog = page.getByRole("dialog", { name: "Saved Wishlist (0 Items)" });
-    await expect(wishDialog).toBeVisible();
-    await expect(page.getByText("Your Wishlist is Currently Empty")).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(wishDialog).not.toBeVisible();
+    await page.waitForURL("**/wishlist");
+    await expect(page.getByTestId("wishlist-heading")).toBeVisible();
+    await page.goto("/");
 
     // Bag modal
     await page.getByTestId("btn-bag-entry").click();

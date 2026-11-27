@@ -7,6 +7,7 @@ import * as React from "react";
 import { Link, useSearchParams } from "react-router";
 import { FooterFoundation } from "~/components/layout/footer-foundation";
 import { GlobalHeader } from "~/components/navigation/global-header";
+import { useWishlist } from "~/context/wishlist-context";
 import { DeliveryChecker } from "~/components/pdp/delivery-checker";
 import { DemonstrationFeedbackModal } from "~/components/pdp/demonstration-feedback-modal";
 import { PriceBreakdown } from "~/components/pdp/price-breakdown";
@@ -127,11 +128,14 @@ function ActiveProductDetailView({ product }: { product: ProductDetail }) {
     setSelection(parsed);
   }, [searchParams, product]);
 
+  // Wishlist context integration
+  const { isWishlisted: checkIsWishlisted, toggleWishlist } = useWishlist();
+  const isWishlisted = checkIsWishlisted(product.id);
+
   // UI state
   const [isBreakdownOpen, setIsBreakdownOpen] = React.useState(false);
   const [hasRingSizeError, setHasRingSizeError] = React.useState(false);
   const [feedbackModal, setFeedbackModal] = React.useState<"bag" | "wishlist" | null>(null);
-  const [isWishlisted, setIsWishlisted] = React.useState(false);
 
   // Find active variant matching current selection
   const activeVariant = React.useMemo(() => {
@@ -178,7 +182,12 @@ function ActiveProductDetailView({ product }: { product: ProductDetail }) {
 
   // Wishlist toggle handler
   const handleAddToWishlist = () => {
-    setIsWishlisted((prev) => !prev);
+    toggleWishlist(product, {
+      metal: selection.metal,
+      purity: selection.purity,
+      diamondQuality: selection.diamondQuality,
+      ringSize: selection.ringSize,
+    });
     setFeedbackModal("wishlist");
   };
 

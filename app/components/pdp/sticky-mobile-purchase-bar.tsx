@@ -47,7 +47,8 @@ export const StickyMobilePurchaseBar: React.FC<StickyMobilePurchaseBarProps> = (
         <button
           type="button"
           onClick={onAddToWishlist}
-          aria-label="Save to wishlist"
+          aria-label={isWishlisted ? "Remove from wishlist" : "Save to wishlist"}
+          aria-pressed={isWishlisted}
           data-testid="sticky-wishlist-button"
           className={`w-11 h-11 rounded-lg border flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#B45309] ${
             isWishlisted
@@ -55,7 +56,12 @@ export const StickyMobilePurchaseBar: React.FC<StickyMobilePurchaseBarProps> = (
               : "border-[#E2E8F0] bg-white text-[#64748B] hover:text-[#DC2626]"
           }`}
         >
-          <svg className="w-5 h-5 fill-none stroke-currentColor" viewBox="0 0 24 24" strokeWidth="2">
+          <svg
+            className={`w-5 h-5 ${isWishlisted ? "fill-current text-[#DC2626]" : "fill-none stroke-currentColor"}`}
+            viewBox="0 0 24 24"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
             <path
               strokeLinecap="round"
               strokeLinejoin="round"

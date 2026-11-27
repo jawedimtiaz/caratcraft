@@ -123,6 +123,8 @@ test.describe("CaratCraft Phase 6.5.2 — Wishlist State & Storage Architecture"
       { prod: sampleProduct1, cfg: config }
     );
 
+    await page.waitForFunction(() => (window.__CARATCRAFT_WISHLIST__?.items.length ?? 0) > 0);
+
     const savedConfig = await page.evaluate(() => {
       return window.__CARATCRAFT_WISHLIST__?.items[0].preferredConfiguration;
     });
@@ -152,6 +154,8 @@ test.describe("CaratCraft Phase 6.5.2 — Wishlist State & Storage Architecture"
       { p1: sampleProduct1, p2: sampleProduct2 }
     );
 
+    await page.waitForFunction(() => window.__CARATCRAFT_WISHLIST__?.wishlistCount === 2);
+
     const count = await page.evaluate(() => window.__CARATCRAFT_WISHLIST__?.wishlistCount);
     expect(count).toBe(2);
 
@@ -159,6 +163,8 @@ test.describe("CaratCraft Phase 6.5.2 — Wishlist State & Storage Architecture"
     await page.evaluate((prod) => {
       window.__CARATCRAFT_WISHLIST__?.removeFromWishlist(prod.id);
     }, sampleProduct1);
+
+    await page.waitForFunction(() => window.__CARATCRAFT_WISHLIST__?.wishlistCount === 1);
 
     const result = await page.evaluate(
       ({ p1, p2, key }) => {
@@ -192,6 +198,8 @@ test.describe("CaratCraft Phase 6.5.2 — Wishlist State & Storage Architecture"
       window.__CARATCRAFT_WISHLIST__?.toggleWishlist(prod);
     }, sampleProduct1);
 
+    await page.waitForFunction(() => window.__CARATCRAFT_WISHLIST__?.wishlistCount === 1);
+
     let isSaved = await page.evaluate((prod) => {
       return window.__CARATCRAFT_WISHLIST__?.isWishlisted(prod.id);
     }, sampleProduct1);
@@ -201,6 +209,8 @@ test.describe("CaratCraft Phase 6.5.2 — Wishlist State & Storage Architecture"
     await page.evaluate((prod) => {
       window.__CARATCRAFT_WISHLIST__?.toggleWishlist(prod);
     }, sampleProduct1);
+
+    await page.waitForFunction(() => window.__CARATCRAFT_WISHLIST__?.wishlistCount === 0);
 
     isSaved = await page.evaluate((prod) => {
       return window.__CARATCRAFT_WISHLIST__?.isWishlisted(prod.id);
@@ -378,6 +388,8 @@ test.describe("CaratCraft Phase 6.5.2 — Wishlist State & Storage Architecture"
       { prod: sampleProduct1, key: STORAGE_KEY }
     );
 
+    await page.waitForFunction(() => window.__CARATCRAFT_WISHLIST__?.wishlistCount === 1);
+
     const updatedCount = await page.evaluate(() => window.__CARATCRAFT_WISHLIST__?.wishlistCount);
     expect(updatedCount).toBe(1);
 
@@ -403,10 +415,14 @@ test.describe("CaratCraft Phase 6.5.2 — Wishlist State & Storage Architecture"
       { p1: sampleProduct1, p2: sampleProduct2 }
     );
 
+    await page.waitForFunction(() => window.__CARATCRAFT_WISHLIST__?.wishlistCount === 2);
+
     // Clear
     await page.evaluate(() => {
       window.__CARATCRAFT_WISHLIST__?.clearWishlist();
     });
+
+    await page.waitForFunction(() => window.__CARATCRAFT_WISHLIST__?.wishlistCount === 0);
 
     const result = await page.evaluate((key) => {
       const wl = window.__CARATCRAFT_WISHLIST__;

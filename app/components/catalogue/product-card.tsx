@@ -1,10 +1,11 @@
 import * as React from "react";
 import { Link } from "react-router";
 import type { CatalogueProduct } from "~/types/catalogue";
+import { useWishlist } from "~/context/wishlist-context";
 
 interface ProductCardProps {
   product: CatalogueProduct;
-  onWishlistClick: (product: CatalogueProduct) => void;
+  onWishlistClick?: (product: CatalogueProduct) => void;
   onQuickViewClick: (product: CatalogueProduct) => void;
 }
 
@@ -13,6 +14,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onWishlistClick,
   onQuickViewClick,
 }) => {
+  const { isWishlisted, toggleWishlist } = useWishlist();
+  const saved = isWishlisted(product.id);
+
+  const handleWishlistToggle = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleWishlist(product);
+    onWishlistClick?.(product);
+  };
   const formattedPrice = new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
@@ -54,15 +64,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         {/* Wishlist Toggle Button (Accessible >=44x44 touch target) */}
         <button
           type="button"
-          onClick={() => onWishlistClick(product)}
+          onClick={handleWishlistToggle}
           data-testid={`wishlist-button-${product.id}`}
-          aria-label={`Add ${product.title} to wishlist`}
-          className="absolute top-2 right-2 w-11 h-11 flex items-center justify-center rounded-full bg-white/90 hover:bg-white text-[#64748B] hover:text-[#DC2626] shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#B45309]"
+          aria-label={saved ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
+          aria-pressed={saved}
+          className={`absolute top-2 right-2 w-11 h-11 flex items-center justify-center rounded-full shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#B45309] ${
+            saved
+              ? "bg-white text-[#DC2626] border border-[#DC2626]/20"
+              : "bg-white/90 hover:bg-white text-[#64748B] hover:text-[#DC2626]"
+          }`}
         >
           <svg
-            className="w-5 h-5 fill-none stroke-currentColor"
+            className={`w-5 h-5 ${saved ? "fill-current text-[#DC2626]" : "fill-none stroke-currentColor"}`}
             viewBox="0 0 24 24"
-            strokeWidth="1.75"
+            strokeWidth={saved ? "2" : "1.75"}
             aria-hidden="true"
           >
             <path

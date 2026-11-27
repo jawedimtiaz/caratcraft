@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { Container } from "~/components/layout/container";
 import { Modal } from "~/components/ui/modal";
 import { Button } from "~/components/ui/button";
+import { useWishlist } from "~/context/wishlist-context";
 import { STOREFRONT_NAVIGATION, type CategoryNavData } from "./navigation-data";
 import { MegaMenu } from "./mega-menu";
 import { SearchOverlay } from "./search-overlay";
@@ -20,8 +21,10 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   const [isSearchOpen, setIsSearchOpen] = React.useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = React.useState(false);
 
-  // Demo utility states for Wishlist and Cart
-  const [isWishlistModalOpen, setIsWishlistModalOpen] = React.useState(false);
+  // Wishlist context counter
+  const { wishlistCount } = useWishlist();
+
+  // Demo utility state for Shopping Bag
   const [isBagModalOpen, setIsBagModalOpen] = React.useState(false);
 
   const headerRef = React.useRef<HTMLElement>(null);
@@ -121,18 +124,33 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             </button>
 
             {/* Saved Wishlist Entry Point */}
-            <button
-              type="button"
-              onClick={() => setIsWishlistModalOpen(true)}
-              aria-label="Saved Wishlist (0 items)"
+            <Link
+              to="/wishlist"
+              aria-label={
+                wishlistCount > 0
+                  ? `Saved Wishlist (${wishlistCount} item${wishlistCount === 1 ? "" : "s"})`
+                  : "Saved Wishlist (0 items)"
+              }
               data-testid="btn-wishlist-entry"
               className="cursor-pointer p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-neutral-600 hover:text-[#064e3b] hover:bg-neutral-100 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#b45309] relative"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
               </svg>
-              <span className="sr-only">Saved items: 0</span>
-            </button>
+              {wishlistCount > 0 && (
+                <span
+                  data-testid="header-wishlist-badge"
+                  className="absolute -top-1 -right-1 bg-[#B45309] text-white text-[10px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center ring-2 ring-white shadow-xs"
+                >
+                  {wishlistCount}
+                </span>
+              )}
+              <span className="sr-only">
+                {wishlistCount > 0
+                  ? `Wishlist, ${wishlistCount} saved product${wishlistCount === 1 ? "" : "s"}`
+                  : "Saved items: 0"}
+              </span>
+            </Link>
 
             {/* Shopping Bag Entry Point */}
             <button
@@ -234,46 +252,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
         triggerRef={mobileMenuBtnRef}
       />
 
-      {/* 7. Wishlist Entry Demonstration Modal */}
-      <Modal
-        isOpen={isWishlistModalOpen}
-        onClose={() => setIsWishlistModalOpen(false)}
-        title="Saved Wishlist (0 Items)"
-        description="Save your favourite jewellery designs and review them anytime during your demonstration session."
-        footer={
-          <div className="flex items-center justify-between w-full">
-            <span className="text-[11px] text-neutral-500">Scheduled for Phase 6.5</span>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => setIsWishlistModalOpen(false)}
-            >
-              Continue Browsing
-            </Button>
-          </div>
-        }
-      >
-        <div className="py-6 text-center space-y-3">
-          <div className="w-12 h-12 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center mx-auto text-xl" aria-hidden="true">
-            ♡
-          </div>
-          <h3 className="font-serif font-bold text-base text-[#0f172a]">
-            Your Wishlist is Currently Empty
-          </h3>
-          <p className="text-xs text-neutral-600 max-w-sm mx-auto leading-relaxed">
-            Wishlist item management will be integrated in Phase 6.5. In the meantime, explore our interactive Noor Diamond Band demonstration in the Phase 4 POC.
-          </p>
-          <div className="pt-2">
-            <Link
-              to="/poc/product"
-              onClick={() => setIsWishlistModalOpen(false)}
-              className="text-xs font-bold text-[#064e3b] hover:underline"
-            >
-              Explore Noor Diamond Band POC &rarr;
-            </Link>
-          </div>
-        </div>
-      </Modal>
+
 
       {/* 8. Shopping Bag Entry Demonstration Modal */}
       <Modal
