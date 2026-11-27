@@ -65,7 +65,7 @@ test.describe("CaratCraft Phase 6.1 — Global Navigation & Luxury Mega-Menu", (
 
     const megaMenu = page.getByRole("region", { name: "Rings Navigation Menu" });
     await expect(megaMenu).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Rings" })).toBeVisible();
+    await expect(megaMenu.getByRole("heading", { name: "Rings", exact: true })).toBeVisible();
     await expect(page.getByText("Noor Diamond Band").first()).toBeVisible();
     await expect(page.getByText("Solitaire Rings")).toBeVisible();
   });

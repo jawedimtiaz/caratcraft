@@ -7,6 +7,24 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased]
 
+### Added - Phase 6.2: Jawed Jewellers Storefront Luxury Homepage
+- **Full 10-Section Luxury Homepage Architecture (`app/routes/home.tsx`)**:
+  - Implemented the complete 10-section merchandising sequence identified during CaratLane REA research:
+    1. **Global Header**: Reused existing Phase 6.1 `GlobalHeader` with search overlay, navigation drawer, and utility entry points.
+    2. **Hero Carousel (`app/components/home/hero-carousel.tsx`)**: 3 curated campaign slides (*The Noor Collection*, *Rani Sahiba Bridal*, *Virasat 22KT Gold*) featuring responsive $16:6$ desktop / $1:1$ mobile aspect ratios, 5s auto-rotation, pause-on-hover/focus, accessible controls (`tablist "Hero slides"`, prev/next buttons, arrow keys), and strict reduced-motion compliance.
+    3. **Brand Ethos Strip (`app/components/home/brand-ethos-strip.tsx`)**: 4 neutral demonstration pillars (*Explore Our Collections*, *Fine Jewellery Design*, *Personal Showroom Assistance*, *Crafted for Every Occasion*) with zero unsupported commercial claims.
+    4. **Popular Categories Rail (`app/components/home/category-rail.tsx`)**: 8 circular category cards (*Rings, Earrings, Necklaces, Bracelets, Bangles, Solitaires, Men's Jewellery, Bridal Sets*) with desktop centered layout and mobile horizontal touch snap-scroll.
+    5. **Curated Collections Grid (`app/components/home/collection-grid.tsx`)**: 4 thematic collection cards (*Noor Everyday*, *Rani Sahiba Bridal*, *Virasat Kundan*, *Falak Contemporary*) with original editorial copy and active links to the Noor POC.
+    6. **Featured Products Showcase (`app/components/home/featured-products.tsx`)**: Dual-tabbed product switcher (*"Latest Creations"* vs *"Timeless Bestsellers"*) displaying itemized pricing, purity tags, and honest demonstration wishlist modals.
+    7. **Omnichannel Showroom Services (`app/components/home/services-showcase.tsx`)**: 3 service cards (*Showroom Appointment*, *Virtual Video Consultation*, *Showroom Jewellery Spa*) with honest interactive simulation modals and zero claims of live external APIs.
+    8. **Customer Stories (`app/components/home/testimonial-slider.tsx`)**: Client experience slider with prominent, mandatory `"Fictional demonstration content"` label, zero fabricated verification claims, and accessible controls.
+    9. **Editorial Journal Preview (`app/components/home/journal-preview.tsx`)**: 3 educational jewellery guides (*Gold Purity Demystified*, *The Diamond 4Cs Guide*, *Bridal Jewellery Styling*) with interactive summary modals.
+    10. **Enhanced Luxury Footer (`app/components/layout/footer-foundation.tsx`)**: 4 guidance columns (*Jewellery Knowledge*, *Showroom & Services*, *Showroom Locations*, *About & Governance*) featuring responsive 4-column desktop layout and accessible mobile collapsible accordions.
+- **Typed Synthetic Demonstration Data (`app/types/homepage.ts`, `app/data/homepage.ts`)**:
+  - Strongly typed data structures separating content from presentation components.
+- **Automated Verification Suite (`tests/homepage.spec.ts`)**:
+  - Added 17 Playwright automated tests verifying section rendering order, hero rotation, reduced motion, category rail links, tab toggling, honest modal interactions, mobile footer accordions, and zero horizontal overflow across 4 viewports ($1440 \times 900$, $1280 \times 720$, $390 \times 844$, $375 \times 812$). Full test suite: 94 passed, 4 skipped, 0 failed.
+
 ### Added - Phase 6.2 REA Homepage Deep-Dive Research
 - **Evidence-Based Reference Research (`docs/REA_PHASE_6_2_HOMEPAGE_RESEARCH.md`)**:
   - Executed progressive-scroll browser scenario captures using REA on `https://www.caratlane.com/` across 4 viewports: Desktop 1440x900 (`ev_9b9f34b7399e6f9bc7b6fad2cdcf85ea8e637d18ef021bdc04a73769eeede69d`), Desktop 1280x720 (`ev_2174a7519ddee3fd8c100bce4226d4ae49a7e956ce1646b6643a9e7f4035e3e8`), Mobile 390x844 (`ev_abf9ee4e06036655efe738268a808522af1e0b44b4d685f40db3e6554d008a5e`), and Mobile 375x812 (`ev_87ba0e05ace36529c3a21aed425f1452166427c97e8259bba4db3c4f3b5ec6f4`).

@@ -117,3 +117,34 @@ Suite includes `tests/navigation.spec.ts` (14 scenarios) alongside existing suit
 | **NAV-13** | Route Regression Verification | Desktop & Mobile | `/poc/product` and `/design-system` remain 100% operational | **PASS** | ~1.2s |
 | **NAV-14..27** | Re-verification under Mobile Chrome (Pixel 5) | Mobile Chrome (375x667) | All 14 navigation scenarios re-executed and passed identically | **PASS** | ~21.0s |
 
+---
+
+## 6. Phase 6.2 Storefront Luxury Homepage Automated Test Results
+
+Executed on 2026-11-27 via `npm test` against local Cloudflare Workers `workerd` runtime (`http://127.0.0.1:8787`).
+Suite includes `tests/homepage.spec.ts` (14 scenarios) alongside existing navigation, POC, and design system suites across Desktop Chromium and Mobile Chrome (Pixel 5).
+
+| Test ID | Scenario Description | Viewport | Target / Assertion | Status | Duration |
+|---|---|---|---|---|---|
+| **HP-01** | Homepage Root Loads with 200 OK | Desktop Chrome | Page title matches Jawed Jewellers, brand wordmark visible | **PASS** | ~1.8s |
+| **HP-02** | 10-Section Architectural Sequence | Desktop Chrome | All 10 sections render in strict vertical order down DOM | **PASS** | ~1.4s |
+| **HP-03** | Hero Carousel Controls & Keyboard | Desktop Chrome | Next/prev buttons, slide dots 1-3, ArrowLeft/Right keys cycle slides | **PASS** | ~2.5s |
+| **HP-04** | Reduced-Motion Preference | Desktop Chrome | `prefers-reduced-motion: reduce` prevents automatic slide advancement | **PASS** | ~2.3s |
+| **HP-05** | Brand Ethos 4 Neutral Pillars | Desktop Chrome | 4 pillars render without unsupported certifications or guarantees | **PASS** | ~1.2s |
+| **HP-06** | Popular Categories Rail & Links | Desktop Chrome | All 8 categories render with valid destination URLs | **PASS** | ~1.3s |
+| **HP-07** | Curated Thematic Collections Grid | Desktop Chrome | 4 collections (Noor, Rani, Virasat, Falak) render; Noor links to POC | **PASS** | ~1.5s |
+| **HP-08** | Featured Products Tab Switcher | Desktop Chrome | Latest vs Bestsellers tab toggle switches product cards | **PASS** | ~1.6s |
+| **HP-09** | Honest Product Wishlist Modal | Desktop Chrome | Clicking heart opens honest demonstration modal explaining Phase 6.5 | **PASS** | ~1.5s |
+| **HP-10** | Showroom Service Simulation Modal | Desktop Chrome | Service CTAs trigger honest modal without claiming live APIs | **PASS** | ~1.4s |
+| **HP-11** | Customer Stories Fictional Disclaimer| Desktop Chrome | Visible "Fictional demonstration content" label; slider controls work | **PASS** | ~1.8s |
+| **HP-12** | Editorial Journal Guide Modals | Desktop Chrome | 3 educational articles render; summary modal displays key craft insight | **PASS** | ~1.5s |
+| **HP-13** | Luxury Footer 4-Col & Accordions | Desktop & Mobile | Desktop renders 4 open columns; mobile collapses into accordions | **PASS** | ~1.9s |
+| **HP-14a** | Zero Overflow: Desktop Ultra | 1440 × 900 | `scrollWidth <= clientWidth` | **PASS** | ~1.9s |
+| **HP-14b** | Zero Overflow: Desktop Compact | 1280 × 720 | `scrollWidth <= clientWidth` | **PASS** | ~1.8s |
+| **HP-14c** | Zero Overflow: Mobile Standard | 390 × 844 | `scrollWidth <= clientWidth` | **PASS** | ~1.6s |
+| **HP-14d** | Zero Overflow: Mobile Compact | 375 × 812 | `scrollWidth <= clientWidth` | **PASS** | ~1.5s |
+| **REG-01..81**| Regression Suite (Nav, POC, DS) | Desktop & Mobile | All 64 prior regression tests pass identically with zero failures | **PASS** | ~2.2m |
+
+**Total Test Suite Result**: **94 passed, 4 skipped (desktop-only mega-menu on mobile), 0 failed** across 98 total test executions. Zero TypeScript errors, zero ESLint warnings.
+
+

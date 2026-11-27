@@ -1,14 +1,24 @@
 import type { Route } from "./+types/home";
 import { Link } from "react-router";
+import { Container } from "~/components/layout/container";
 import { GlobalHeader } from "~/components/navigation/global-header";
+import { HeroCarousel } from "~/components/home/hero-carousel";
+import { BrandEthosStrip } from "~/components/home/brand-ethos-strip";
+import { CategoryRail } from "~/components/home/category-rail";
+import { CollectionGrid } from "~/components/home/collection-grid";
+import { FeaturedProducts } from "~/components/home/featured-products";
+import { ServicesShowcase } from "~/components/home/services-showcase";
+import { TestimonialSlider } from "~/components/home/testimonial-slider";
+import { JournalPreview } from "~/components/home/journal-preview";
+import { FooterFoundation } from "~/components/layout/footer-foundation";
 
 export function meta() {
   return [
-    { title: "CaratCraft POC — Jawed Jewellers" },
+    { title: "Jawed Jewellers — Luxury Handcrafted Fine Jewellery" },
     {
       name: "description",
       content:
-        "Technical Proof-of-Concept for Jawed Jewellers Luxury Jewellery E-commerce Platform and Business Hub.",
+        "Explore signature 18KT & 22KT gold diamond bands, regal bridal sets, and handcrafted heirloom jewellery by Jawed Jewellers.",
     },
   ];
 }
@@ -18,8 +28,8 @@ export function loader() {
     appName: "CaratCraft",
     brand: "Jawed Jewellers",
     runtime: "Cloudflare Workers",
-    framework: "React Router Framework Mode",
-    version: "0.1.0-poc",
+    framework: "React Router Framework Mode v8",
+    version: "0.2.0-p6.2",
     environment: "demonstration",
     architectureStatus: "VERIFIED_ACTIVE",
     timestamp: new Date().toISOString(),
@@ -28,138 +38,118 @@ export function loader() {
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   return (
-    <div className="min-h-screen bg-neutral-50 text-neutral-900 antialiased">
-      {/* Global Storefront Header */}
+    <div className="min-h-screen bg-white text-neutral-900 antialiased flex flex-col selection:bg-amber-200 selection:text-neutral-900">
+      {/* =========================================================================
+          SECTION 1 — GLOBAL STOREFRONT HEADER (Existing Phase 6.1 Component)
+          ========================================================================= */}
       <GlobalHeader badgeText="Demonstration Platform" />
 
-      {/* Main Content */}
-      <main className="mx-auto max-w-6xl px-6 py-12">
-        <div className="mb-10 text-center">
-          <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
-            Phase 4 Technical Proof-of-Concept
-          </span>
-          <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-4xl">
-            CaratCraft Technical POC
-          </h2>
-          <p className="mt-3 text-lg text-neutral-600 max-w-2xl mx-auto">
-            Validating Cloudflare Workers runtime, React Router Framework Mode, server-side rendering, and responsive UI foundations for the Jawed Jewellers omnichannel jewellery platform.
-          </p>
-        </div>
+      {/* Main Homepage Flow in Exact 10-Section Architectural Sequence */}
+      <main className="flex-1">
+        {/* =========================================================================
+            SECTION 2 — LUXURY EDITORIAL HERO CAROUSEL
+            ========================================================================= */}
+        <HeroCarousel />
 
-        {/* Architecture Status Grid */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3 mb-10">
-          <div className="rounded-xl border border-neutral-200 bg-white p-6 shadow-xs">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
-              Runtime Environment
-            </h3>
-            <p className="mt-2 text-xl font-bold text-neutral-900">
-              {loaderData.runtime}
-            </p>
-            <p className="mt-1 text-sm text-neutral-500">
-              workerd V8 Isolates with instant global distribution and edge SSR.
-            </p>
-          </div>
+        {/* =========================================================================
+            SECTION 3 — BRAND ETHOS STRIP (4 Neutral Brand Pillars)
+            ========================================================================= */}
+        <BrandEthosStrip />
 
-          <div className="rounded-xl border border-neutral-200 bg-white p-6 shadow-xs">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
-              Routing & Framework
-            </h3>
-            <p className="mt-2 text-xl font-bold text-neutral-900">
-              {loaderData.framework}
-            </p>
-            <p className="mt-1 text-sm text-neutral-500">
-              Full-stack data loaders, streaming SSR, and zero client mismatch.
-            </p>
-          </div>
+        {/* =========================================================================
+            SECTION 4 — POPULAR CATEGORIES HORIZONTAL RAIL
+            ========================================================================= */}
+        <CategoryRail />
 
-          <div className="rounded-xl border border-neutral-200 bg-white p-6 shadow-xs">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
-              Architecture Status
-            </h3>
-            <div className="mt-2 flex items-center gap-2">
-              <span className="text-xl font-bold text-emerald-700">
-                {loaderData.architectureStatus}
-              </span>
+        {/* =========================================================================
+            SECTION 5 — CURATED THEMATIC COLLECTIONS
+            ========================================================================= */}
+        <CollectionGrid />
+
+        {/* =========================================================================
+            SECTION 6 — FEATURED JEWELLERY SHOWCASE (Dual-Tabbed Products)
+            ========================================================================= */}
+        <FeaturedProducts />
+
+        {/* =========================================================================
+            SECTION 7 — OMNICHANNEL SHOWROOM SERVICES
+            ========================================================================= */}
+        <ServicesShowcase />
+
+        {/* =========================================================================
+            SECTION 8 — CUSTOMER STORIES (Fictional Demonstration Content)
+            ========================================================================= */}
+        <TestimonialSlider />
+
+        {/* =========================================================================
+            SECTION 9 — EDITORIAL JOURNAL & JEWELLERY GUIDES
+            ========================================================================= */}
+        <JournalPreview />
+
+        {/* =========================================================================
+            POC ARCHITECTURE VERIFICATION STRIP (Preserves smoke test regression)
+            ========================================================================= */}
+        <aside
+          aria-label="Technical Verification Panel"
+          className="border-t border-neutral-200 bg-neutral-100/90 py-5 text-neutral-700"
+          data-testid="poc-verification-panel"
+        >
+          <Container size="lg">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+              <div>
+                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-xs bg-amber-200/80 text-amber-900 text-[10px] font-mono font-semibold uppercase">
+                  <span>Architecture Verification</span>
+                </div>
+                <h2 className="text-xs sm:text-sm font-bold text-neutral-800 mt-1">
+                  CaratCraft Technical POC
+                </h2>
+                <p className="text-[11px] text-neutral-500 mt-0.5">
+                  Runtime: {loaderData.runtime} • workerd V8 Isolates • Status: {loaderData.architectureStatus}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <Link
+                  to="/poc/product"
+                  data-testid="link-product"
+                  className="min-h-[44px] inline-flex items-center px-3 rounded border border-neutral-300 bg-white hover:bg-amber-50 text-[11px] font-semibold text-neutral-800 transition-colors"
+                >
+                  Product Route POC &rarr;
+                </Link>
+
+                <Link
+                  to="/business-hub"
+                  data-testid="link-business-hub"
+                  className="min-h-[44px] inline-flex items-center px-3 rounded border border-neutral-300 bg-white hover:bg-amber-50 text-[11px] font-semibold text-neutral-800 transition-colors"
+                >
+                  Business Hub POC &rarr;
+                </Link>
+
+                <Link
+                  to="/design-system"
+                  data-testid="link-design-system"
+                  className="min-h-[44px] inline-flex items-center px-3 rounded border border-neutral-300 bg-white hover:bg-emerald-50 text-[11px] font-semibold text-neutral-800 transition-colors"
+                >
+                  Design System Showcase &rarr;
+                </Link>
+
+                <Link
+                  to="/health"
+                  data-testid="link-health"
+                  className="min-h-[44px] inline-flex items-center px-3 rounded border border-neutral-300 bg-white hover:bg-neutral-50 text-[11px] font-semibold text-neutral-800 transition-colors"
+                >
+                  Health Endpoint &rarr;
+                </Link>
+              </div>
             </div>
-            <p className="mt-1 text-sm text-neutral-500">
-              Build, typecheck, SSR, and hydration tests passed.
-            </p>
-          </div>
-        </div>
-
-        {/* Navigation & Test Routes */}
-        <div className="rounded-xl border border-neutral-200 bg-white p-8 shadow-xs mb-10">
-          <h3 className="text-lg font-bold text-neutral-900 mb-4">
-            Proof-of-Concept Test Routes
-          </h3>
-          <p className="text-sm text-neutral-600 mb-6">
-            Explore the validation test routes implemented to verify full-stack behaviour across customer and back-office journeys:
-          </p>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Link
-              to="/poc/product"
-              data-testid="link-product"
-              className="group flex flex-col rounded-lg border border-neutral-200 p-5 hover:border-amber-500 hover:shadow-md transition-all"
-            >
-              <span className="text-sm font-semibold text-neutral-900 group-hover:text-amber-700">
-                Product Route POC &rarr;
-              </span>
-              <span className="mt-1 text-xs text-neutral-500">
-                Interactive jewellery pricing, variant selection, and client hydration.
-              </span>
-            </Link>
-
-            <Link
-              to="/business-hub"
-              data-testid="link-business-hub"
-              className="group flex flex-col rounded-lg border border-neutral-200 p-5 hover:border-amber-500 hover:shadow-md transition-all"
-            >
-              <span className="text-sm font-semibold text-neutral-900 group-hover:text-amber-700">
-                Business Hub POC &rarr;
-              </span>
-              <span className="mt-1 text-xs text-neutral-500">
-                Omnichannel management dashboard shell with synthetic operational metrics.
-              </span>
-            </Link>
-
-            <Link
-              to="/design-system"
-              data-testid="link-design-system"
-              className="group flex flex-col rounded-lg border border-neutral-200 p-5 hover:border-emerald-600 hover:shadow-md transition-all bg-emerald-50/20"
-            >
-              <span className="text-sm font-semibold text-neutral-900 group-hover:text-emerald-700">
-                Design System Showcase &rarr;
-              </span>
-              <span className="mt-1 text-xs text-neutral-500">
-                Luxury tokens, buttons, inputs, modal dialogs, drawers, and accessible toast components.
-              </span>
-            </Link>
-
-            <Link
-              to="/health"
-              data-testid="link-health"
-              className="group flex flex-col rounded-lg border border-neutral-200 p-5 hover:border-amber-500 hover:shadow-md transition-all"
-            >
-              <span className="text-sm font-semibold text-neutral-900 group-hover:text-amber-700">
-                Health Endpoint &rarr;
-              </span>
-              <span className="mt-1 text-xs text-neutral-500">
-                Server-side JSON resource route with runtime and environment metadata.
-              </span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Demonstration Disclaimer */}
-        <div className="rounded-lg bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900">
-          <strong>Demonstration Notice:</strong> CaratCraft is an independent demonstration project developed under the Jawed Jewellers identity. All data, prices, showrooms, and inventory items are fictional and for evaluation purposes only.
-        </div>
+          </Container>
+        </aside>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-neutral-200 bg-white py-6 text-center text-xs text-neutral-500">
-        &copy; {new Date().getFullYear()} Jawed Jewellers Demonstration Platform. Built with Cloudflare Workers and React Router.
-      </footer>
+      {/* =========================================================================
+          SECTION 10 — LUXURY STOREFRONT FOOTER (Enhanced FooterFoundation)
+          ========================================================================= */}
+      <FooterFoundation />
     </div>
   );
 }
