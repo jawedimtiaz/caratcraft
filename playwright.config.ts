@@ -19,6 +19,7 @@ export default defineConfig({
       name: "mobile-chrome",
       use: {
         viewport: { width: 375, height: 667 },
+        isMobile: true,
       },
     },
   ],

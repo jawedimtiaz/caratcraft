@@ -1,5 +1,6 @@
 import type { Route } from "./+types/home";
 import { Link } from "react-router";
+import { GlobalHeader } from "~/components/navigation/global-header";
 
 export function meta() {
   return [
@@ -28,25 +29,8 @@ export function loader() {
 export default function Home({ loaderData }: Route.ComponentProps) {
   return (
     <div className="min-h-screen bg-neutral-50 text-neutral-900 antialiased">
-      {/* Header */}
-      <header className="border-b border-neutral-200 bg-white shadow-xs">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <div>
-            <span className="text-xs font-semibold tracking-widest text-amber-700 uppercase">
-              Demonstration Platform
-            </span>
-            <h1 className="text-2xl font-serif font-bold tracking-tight text-neutral-900">
-              JAWED JEWELLERS
-            </h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800 ring-1 ring-emerald-600/20 ring-inset">
-              <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-              Architecture POC Active
-            </span>
-          </div>
-        </div>
-      </header>
+      {/* Global Storefront Header */}
+      <GlobalHeader badgeText="Demonstration Platform" />
 
       {/* Main Content */}
       <main className="mx-auto max-w-6xl px-6 py-12">

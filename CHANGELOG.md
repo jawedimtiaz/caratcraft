@@ -7,6 +7,29 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased]
 
+### Added - Phase 6.1: Global Navigation & Luxury Mega-Menu
+- **Master Global Storefront Header (`app/components/navigation/global-header.tsx`)**:
+  - Implemented responsive header combining brand micro-bar (`"Explore Our Collections • Crafted for Every Occasion • Personal Showroom Assistance"`), Jawed Jewellers wordmark, 8 desktop category menuitems, utility action buttons (Search, Wishlist, Shopping Bag), and mobile hamburger trigger.
+  - Replaced temporary static header on homepage (`app/routes/home.tsx`) while preserving full test compatibility (`getByRole("heading", { name: "JAWED JEWELLERS" })`).
+- **Accessible Desktop Mega-Menu (`app/components/navigation/mega-menu.tsx`)**:
+  - Engineered 4-column multi-level dropdown panel for each category (New Arrivals, Rings, Earrings, Necklaces, Bracelets, Bangles, Men's Jewellery, Collections).
+  - Supported click-to-open, click-to-toggle, direct category switching, click-outside dismissal, explicit close icon, and `Escape` key dismissal with focus restoration.
+  - Linked active POC products directly to `/poc/product` (`Noor Diamond Band`) and mapped all other categories to valid query-parameter destinations (`/?category=...`) ensuring zero broken links or 404s.
+- **Search Overlay Foundation (`app/components/navigation/search-overlay.tsx`)**:
+  - Created full-screen/modal search dialog overlay (`role="dialog"`, `aria-modal="true"`).
+  - Provided auto-focused search input, instant input clear action (`✕`), Escape dismissal, trigger focus restoration, and demonstration suggestions pills with honest captured query feedback.
+- **Mobile Navigation Drawer (`app/components/navigation/mobile-nav-drawer.tsx`)**:
+  - Responsive slide-in drawer for viewports `< 768px` featuring initial focus on close button, strict keyboard focus trapping (`Tab`/`Shift+Tab`), and collapsible accordion disclosures (`aria-expanded`, `aria-controls`) for all 8 categories.
+  - Guaranteed minimum $44 \times 44\text{ CSS px}$ touch targets on all accordion headers and links.
+- **Honest Utility Entry Points**:
+  - Configured Wishlist and Shopping Bag buttons with accessible names, zero hardcoded fake counts, and honest demonstration modals explaining Phase 6.5 scheduled integration.
+- **Layout Isolation & Governance**:
+  - Maintained complete visual separation for the Business Hub (`/business-hub`), which retains its dedicated dark management header.
+- **Comprehensive Automated Test Suite (`tests/navigation.spec.ts`)**:
+  - Added 14 automated Playwright test scenarios validating header rendering, brand navigation, menu opening, menu switching, Escape handling, search overlay, mobile drawer, touch targets, horizontal overflow across 4 viewports, and Business Hub isolation.
+- **Focused Navigation Specification (`docs/STOREFRONT_NAVIGATION_SPECIFICATION.md`)**:
+  - Documented component hierarchy, taxonomy, interaction model, route mapping, accessibility decisions, and Phase 6.2/6.3 dependencies.
+
 ### Fixed - Phase 5 Final Accessibility & Content Corrections
 - **Removed Unsupported Trust & Certification Claims**:
   - Replaced unsupported claims ("BIS Hallmarked", "IGI Certified", "100% Insured Delivery", "Free Insured Delivery", "SGL Certified") with neutral demonstration wording across all Phase 5 files:

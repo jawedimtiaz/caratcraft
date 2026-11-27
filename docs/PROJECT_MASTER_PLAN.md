@@ -60,8 +60,8 @@ The following capabilities are explicitly deferred to future bespoke production 
 | **Phase 3** | **Requirements & Journeys**| User stories, edge cases, interaction states, and detailed wireframe flows. | **COMPLETE** |
 | **Phase 4** | **Architecture Validation & POC** | React Router Framework Mode Cloudflare Workers POC, 4 test routes, Playwright smoke tests, Supabase assessment. | **COMPLETE** |
 | **Phase 5** | **Design System & Core UI Components** | Luxury tokens, Cormorant Garamond / Inter typography, 6 accessible UI components, layout foundations, `/design-system` showcase. | **COMPLETE** |
-| **Phase 6** | **Storefront Development** | React Router routes for Homepage, PLP with faceted filters, PDP with dynamic pricing, Wishlist, Bag Drawer, and Appointment Booking. | Planned |
-| **Phase 6** | **Business Hub Development** | Back-office dashboard, product catalog management, lead tracking, and appointment management. | Planned |
+| **Phase 6** | **Storefront Development** | React Router routes for Homepage, PLP with faceted filters, PDP with dynamic pricing, Wishlist, Bag Drawer, and Appointment Booking (P6.1 Global Navigation complete). | **In Progress** |
+| **Phase 7** | **Business Hub Development** | Back-office dashboard, product catalog management, lead tracking, and appointment management. | Planned |
 | **Phase 7** | **Data & Auth Integration** | Supabase schema migrations, PostgREST client wiring, RLS security policies, and demo auth. | Planned |
 | **Phase 8** | **Commerce Workflows** | Simulated checkout, pincode lookup, enquiry routing, and demo data reset tooling. | Planned |
 | **Phase 9** | **QA, Security & Audit** | Playwright E2E suites, mobile responsiveness, WCAG 2.1 AA accessibility audit, security review. | Planned |

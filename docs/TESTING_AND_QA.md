@@ -93,3 +93,27 @@ Suite includes `tests/design-system.spec.ts` (11 scenarios) and `tests/poc.spec.
 **Total Phase 5 Test Suite Result**: **38 passed, 0 failed, 0 warnings**.
 Full specification and component documentation recorded in `docs/DESIGN_SYSTEM.md`.
 
+---
+
+## 5. Phase 6.1 Global Navigation & Mega-Menu Automated Test Results
+
+Executed on 2026-11-27 via `npm test` against local Cloudflare Workers `workerd` runtime (`http://127.0.0.1:8787`).
+Suite includes `tests/navigation.spec.ts` (14 scenarios) alongside existing suites across Desktop Chromium and Mobile Chrome (Pixel 5).
+
+| Test ID | Scenario Description | Viewport | Target / Assertion | Status | Duration |
+|---|---|---|---|---|---|
+| **NAV-01** | Global Header & Categories Render | Desktop Chrome | Brand heading, assurance micro-bar, 8 category menu items, search/wishlist/bag buttons | **PASS** | ~1.3s |
+| **NAV-02** | Brand Link Clean Navigation | Desktop Chrome | Clicking brand link navigates to `/` without page error | **PASS** | ~1.1s |
+| **NAV-03** | Desktop Category Mega-Menu Opens | Desktop Chrome | Clicking "Rings" opens `MegaMenu`, displays sub-links & Noor Diamond Band feature card | **PASS** | ~1.2s |
+| **NAV-04** | Direct Category Switching | Desktop Chrome | Clicking "Necklaces" while "Rings" is open switches panel directly without flicker | **PASS** | ~1.2s |
+| **NAV-05** | Menu Dismissal (Toggle & Close Icon) | Desktop Chrome | Toggle click closes menu; re-open and clicking close icon closes menu | **PASS** | ~1.4s |
+| **NAV-06** | Escape Key Closes Mega-Menu | Desktop Chrome | Pressing `Escape` closes open menu and restores focus to category button | **PASS** | ~1.0s |
+| **NAV-07** | Search Overlay Dialog & Auto-Focus | Desktop Chrome | Search overlay opens, auto-focuses search field, clears input via `✕`, captures query | **PASS** | ~1.5s |
+| **NAV-08** | Mobile Navigation Drawer & Accordions | Mobile Chrome (375x812) | Hamburger opens drawer, close button receives focus, accordion expands/collapses | **PASS** | ~1.8s |
+| **NAV-09** | Touch Target Compliance ($\ge 44\times44\text{px}$) | Desktop & Mobile | Search button, wishlist button, bag button, category items all $\ge 44\text{px}$ | **PASS** | ~1.1s |
+| **NAV-10** | Wishlist & Shopping Bag Entry Modals | Desktop Chrome | Both utility icons open honest demonstration modals with links to POC | **PASS** | ~1.5s |
+| **NAV-11** | Zero Horizontal Overflow (4 Viewports) | Desktop & Mobile | 1440x900, 1280x720, 390x844, 375x812; `scrollWidth <= clientWidth` | **PASS** | ~2.6s |
+| **NAV-12** | Business Hub Layout Isolation | Desktop Chrome | `/business-hub` renders dark management bar and does NOT inherit storefront navigation | **PASS** | ~1.0s |
+| **NAV-13** | Route Regression Verification | Desktop & Mobile | `/poc/product` and `/design-system` remain 100% operational | **PASS** | ~1.2s |
+| **NAV-14..27** | Re-verification under Mobile Chrome (Pixel 5) | Mobile Chrome (375x667) | All 14 navigation scenarios re-executed and passed identically | **PASS** | ~21.0s |
+
