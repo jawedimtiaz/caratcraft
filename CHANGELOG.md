@@ -7,6 +7,25 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased]
 
+### Added - Phase 6.4: REA Product Detail Page (PDP) Research & Requirements Specification
+- **Evidence-Based Reference Research (`docs/REA_PHASE_6_4_PDP_RESEARCH.md`)**:
+  - Captured and analyzed empirical browser scenarios on CaratLane's live Product Detail Pages across 4 viewports using REA (`capture_browser_scenario`) and Playwright CDP:
+    - Diamond Ring (*Intertwined Loop Diamond Ring*, SKU `JR13134-1YS300`): Primary Evidence ID `ev_c724db8daa0ad0bf001ed7a05c177b8b83f6033f85892b3969d95b016916983a`.
+    - Solitaire Ring (*Halo Bliss Solitaire Ring*, SKU `SR03900-YGP600`): Primary Evidence ID `ev_df953f6bf40c90a58451e09c4fd30bbcdb2f9251b6a893e93969e71406caf8d5`.
+    - Gold Earrings (*Ecliptic Loop Gold Stud Earrings*, SKU `UE07964-8Y0000`): Primary Evidence ID `ev_c0e3e30f5f763247cc8056e1cfdf3f673367d3e59efcaec3d50c57c259816c31`.
+  - Deconstructed desktop asymmetric 2-column layout (~58% left media column / ~42% right sticky configuration column) and mobile single-column stack.
+  - Documented square 1:1 image gallery with 4 to 8 high-res assets, inline magnification zoom interactions, video slide integrations, and mobile touch swipe carousels.
+  - Detailed multi-axis variant mechanics (Metal: Yellow, Rose, White Gold, Platinum; Purity: 14KT, 18KT, 22KT; Diamond Clarity: FG-SI, GH-VS, VVS; Ring Sizes: Indian standard 6-25 with millimeter inner diameter annotations).
+  - Reverse engineered transparent itemized pricing architecture under dual-tabbed `[PRODUCT DETAILS]` and `[PRICE BREAKUP]` interface: Net Gold Weight (g) $\times$ Karat Rate + Diamond Value + Making Charges (with promo discount) + 3% Statutory GST.
+  - Profiled 6-digit Indian PIN code delivery checker with realistic delivery timelines, Try at Home consultation booking, and Find in Store showroom inventory checks.
+  - Analyzed mobile responsive shopping experience: sticky bottom purchase bar with live price and Add to Bag CTA, bottom sheet customization drawers, and minimum $44 \times 44\text{px}$ touch targets.
+- **Storefront PDP Requirements Specification (`docs/PHASE_6_4_PDP_REQUIREMENTS.md`)**:
+  - Authored complete functional requirements (FR-PDP-01 through FR-PDP-14).
+  - Formulated 5 executable Gherkin acceptance user stories covering desktop customization, mandatory ring size validation, transparent price breakup inspection, pincode delivery checks, and mobile sticky purchase actions.
+  - Defined strongly typed TypeScript domain model extensions (`ProductImageGallery`, `DetailedProductVariant`, `PriceBreakupDetails`, `ProductDimensions`).
+  - Outlined component architecture under `app/components/pdp/` and comprehensive 19-scenario Playwright automated test plan (`tests/pdp.spec.ts`).
+  - Stated explicitly that Phase 6.4 implementation is strictly NOT STARTED pending user review.
+
 ### Added - Phase 6.3: Catalogue & Product Listing Page (PLP) Implementation
 - **Full Catalogue Architecture (`app/routes/catalogue.tsx`)**:
   - Implemented `/catalogue` (all jewellery) and `/catalogue/:category` (category-specific) routes with React Router Framework Mode v8.
