@@ -30,7 +30,7 @@ export const STOREFRONT_NAVIGATION: CategoryNavData[] = [
   {
     id: "new-arrivals",
     label: "New Arrivals",
-    href: "/?category=new-arrivals",
+    href: "/catalogue?sort=latest",
     columns: [
       {
         title: "Latest Highlights",
@@ -71,7 +71,7 @@ export const STOREFRONT_NAVIGATION: CategoryNavData[] = [
   {
     id: "rings",
     label: "Rings",
-    href: "/?category=rings",
+    href: "/catalogue?category=rings",
     columns: [
       {
         title: "By Style",
@@ -114,7 +114,7 @@ export const STOREFRONT_NAVIGATION: CategoryNavData[] = [
   {
     id: "earrings",
     label: "Earrings",
-    href: "/?category=earrings",
+    href: "/catalogue?category=earrings",
     columns: [
       {
         title: "By Style",
@@ -155,7 +155,7 @@ export const STOREFRONT_NAVIGATION: CategoryNavData[] = [
   {
     id: "necklaces",
     label: "Necklaces",
-    href: "/?category=necklaces",
+    href: "/catalogue?category=necklaces",
     columns: [
       {
         title: "By Type",
@@ -195,7 +195,7 @@ export const STOREFRONT_NAVIGATION: CategoryNavData[] = [
   {
     id: "bracelets",
     label: "Bracelets",
-    href: "/?category=bracelets",
+    href: "/catalogue?category=bracelets",
     columns: [
       {
         title: "By Style",
@@ -235,7 +235,7 @@ export const STOREFRONT_NAVIGATION: CategoryNavData[] = [
   {
     id: "bangles",
     label: "Bangles",
-    href: "/?category=bangles",
+    href: "/catalogue?category=bangles",
     columns: [
       {
         title: "By Type",
@@ -275,7 +275,7 @@ export const STOREFRONT_NAVIGATION: CategoryNavData[] = [
   {
     id: "mens-jewellery",
     label: "Men's Jewellery",
-    href: "/?category=mens-jewellery",
+    href: "/catalogue?category=rings",
     columns: [
       {
         title: "Categories",
@@ -315,7 +315,7 @@ export const STOREFRONT_NAVIGATION: CategoryNavData[] = [
   {
     id: "collections",
     label: "Collections",
-    href: "/?category=collections",
+    href: "/catalogue",
     columns: [
       {
         title: "Signature Lines",

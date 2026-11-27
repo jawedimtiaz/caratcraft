@@ -6,4 +6,5 @@ export default [
   route("business-hub", "routes/business-hub.tsx"),
   route("health", "routes/health.ts"),
   route("design-system", "routes/design-system.tsx"),
+  route("catalogue/:category?", "routes/catalogue.tsx"),
 ] satisfies RouteConfig;

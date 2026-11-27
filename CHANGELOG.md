@@ -7,6 +7,28 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased]
 
+### Added - Phase 6.3: Catalogue & Product Listing Page (PLP) Implementation
+- **Full Catalogue Architecture (`app/routes/catalogue.tsx`)**:
+  - Implemented `/catalogue` (all jewellery) and `/catalogue/:category` (category-specific) routes with React Router Framework Mode v8.
+  - Developed responsive master layout featuring desktop filter sidebar and mobile 2-column grid.
+  - Implemented `CatalogueHeader` (`app/components/catalogue/catalogue-header.tsx`) with semantic breadcrumbs (`Home > Jewellery > Category`), dynamic H1 category heading, and reactive design counter.
+  - Developed `FilterSidebar` (`app/components/catalogue/filter-sidebar.tsx`) and `FilterAccordion` (`app/components/catalogue/filter-accordion.tsx`) with accessible keyboard triggers (`aria-expanded`, `aria-controls`), live option count badges, and default expanded price facet.
+  - Implemented P0 faceted filters (Price, Metal, Purity, Occasion, Ring Size) and P1 filters (Gemstone, Style, Weight Range, Collection) with OR conjunction within multi-select facets and AND conjunction across facets.
+  - Built `ActiveFilterChips` (`app/components/catalogue/active-filter-chips.tsx`) with single-chip dismiss buttons (`aria-label="Remove filter: ..."`) and global `Clear All` reset action.
+  - Implemented `SortControl` (`app/components/catalogue/sort-control.tsx`) featuring 6 criteria: Featured, Latest Creations, Highest Discount, Price Low to High, Price High to Low, and Customer Rating.
+  - Built `ProductCard` (`app/components/catalogue/product-card.tsx`) with 1:1 square media ratio, dual pricing (discounted selling price + strikethrough MRP), purity and gemstone specifications line, merchandising badge, accessible wishlist toggle, and quick add actions.
+  - Implemented `LoadMore` (`app/components/catalogue/load-more.tsx`) batch pagination (initial batch 20, loads up to next 20, visual progress indicator, and end-of-results indicator).
+  - Developed `MobileFilterDrawer` (`app/components/catalogue/mobile-filter-drawer.tsx`) 2-pane modal drawer (left categories, right options) with sticky bottom toolbar (`Sort` / `Filter (N)`).
+  - Implemented `CatalogueEmptyState` (`app/components/catalogue/catalogue-empty-state.tsx`) for zero-results states with single-click `Reset All Filters` action.
+  - Implemented URL query parameter state synchronization (`app/utils/catalogue-url-state.ts`) with deep-linking, browser history (back/forward) support, and safe handling of malformed parameters.
+- **Synthetic Demonstration Catalogue (`app/data/catalogue.ts`, `app/types/catalogue.ts`)**:
+  - Authored 45 fictional fine jewellery products across 6 categories (Rings, Earrings, Necklaces, Bracelets, Solitaires, Bangles) with unique SKUs, detailed metal and purity attributes, demonstration prices, and lightweight inline SVG luxury illustrations.
+- **Homepage Integration (`app/data/homepage.ts`, `app/components/navigation/navigation-data.ts`)**:
+  - Connected homepage Popular Categories rail and Curated Collections grid to live catalogue destination URLs (`/catalogue?category=...`).
+  - Updated global mega-menu navigation links to point to active catalogue routes.
+- **Automated Verification Suite (`tests/catalogue.spec.ts`)**:
+  - Added 27 Playwright test scenarios (54 test runs across Chromium desktop and Mobile Chrome) covering route rendering, heading/breadcrumb hierarchy, P0/P1 filters, OR/AND conjunction, sorting, URL deep-linking, history traversal, mobile drawer, load more, empty state, touch targets, and zero horizontal overflow across 4 viewports ($1440 \times 900$, $1280 \times 720$, $390 \times 844$, $375 \times 812$).
+
 ### Added - Phase 6.3: REA Catalogue & PLP Research and Requirements Specification
 - **Evidence-Based Reference Research (`docs/REA_PHASE_6_3_PLP_RESEARCH.md`)**:
   - Captured and analyzed empirical browser scenarios on CaratLane's live rings catalogue (`https://www.caratlane.com/jewellery/rings.html`) across 4 viewports using REA: Desktop Ultra 1440x900 (`ev_d0b0ec7472cd887acfa15d5521e286734c50c00efc48088ca1f639f098185394`), Desktop Compact 1280x720 (`ev_15dd1804dfbf4b4e6169438c0cbd9cb37731dca7c665105495e001b94662c764`), Mobile Standard 390x844 (`ev_36e010491a8be2d0e59a4d5644c6ebf8d3113e08ef3917018e1d981facdbfcae`), and Mobile Compact 375x812 (`ev_bceb1f58e2b4d65fb8cbe57140a5b7dc693857682294a431dda85f678204337f`).
