@@ -65,3 +65,31 @@ When authorized to deploy the demo in Phase 10:
 - [ ] Deploy worker bundle via `npx.cmd wrangler deploy`.
 - [ ] Validate live demo URL on mobile and desktop viewports.
 - [ ] Verify rollback command: `npx.cmd wrangler rollback <deployment-id>`.
+
+---
+
+## 5. Cloudflare Workers Configuration & Local Execution
+
+### 5.1 Wrangler Configuration (`wrangler.jsonc`)
+```jsonc
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "caratcraft",
+  "compatibility_date": "2026-11-23",
+  "main": "./workers/app.ts",
+  "vars": {
+    "VALUE_FROM_CLOUDFLARE": "Hello from Cloudflare"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "upload_source_maps": true
+}
+```
+
+### 5.2 Local Execution Commands
+- **Local Dev Server**: `npm.cmd run dev` (runs `react-router dev` with Hot Module Replacement and Cloudflare Vite plugin).
+- **Local workerd Runtime Preview**: `npx.cmd wrangler dev --port 8787 --ip 127.0.0.1` (serves the built worker locally in exact Cloudflare edge environment).
+- **Type Generation**: `npm.cmd run cf-typegen` (generates `worker-configuration.d.ts` matching bindings in `wrangler.jsonc`).
+- **Static Asset Compilation**: `npm.cmd run build` (outputs client bundle to `build/client` and SSR bundle to `build/server`).
+

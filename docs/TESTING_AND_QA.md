@@ -45,3 +45,25 @@ Playwright will be configured in Phase 9 to validate critical user journeys:
 ### 2.4 Accessibility & Performance Standards
 - **WCAG 2.1 AA Compliance**: All form controls must have associated `<label>` elements; color contrast ratio >= 4.5:1; full keyboard navigation.
 - **Lighthouse CI**: Automated audit enforcing scores >= 90 across Performance, Accessibility, Best Practices, and SEO.
+
+---
+
+## 3. Phase 4 POC Automated Smoke Test Results
+
+Executed on 2026-11-27 via `playwright test` against the local Cloudflare Workers `workerd` runtime (`http://127.0.0.1:8787`).
+
+| Test ID | Scenario Description | Viewport | Assertion Target | Status | Duration |
+|---|---|---|---|---|---|
+| **SMK-01** | Root page loads with 200 OK and branding | Desktop Chrome | `h1` "JAWED JEWELLERS", "CaratCraft Technical POC" | **PASS** | 1.2s |
+| **SMK-02** | Product route loads with 200 OK | Desktop Chrome | "Noor Diamond Band", SKU: JJ-RNG-042 | **PASS** | 1.3s |
+| **SMK-03** | Dynamic variant price recalculation | Desktop Chrome | Variant pills update ₹74,850 → ₹59,676 → ₹76,091 | **PASS** | 2.0s |
+| **SMK-04** | Business Hub metric summary cards | Desktop Chrome | Enquiries (12), Appointments (6), Catalogue (124) | **PASS** | 1.2s |
+| **SMK-05** | `/health` server JSON response | Desktop Chrome | 200 OK, `status: "healthy"`, `server: "cloudflare-workers"` | **PASS** | 34ms |
+| **SMK-06** | 404 error page handling | Desktop Chrome | 404 status, route not found message | **PASS** | 0.9s |
+| **SMK-07** | Mobile viewport layout verification | Desktop Chrome (375x667) | Responsive header, zero horizontal scroll | **PASS** | 1.5s |
+| **SMK-08** | Clean navigation across routes | Desktop Chrome | 0 console errors during client transitions | **PASS** | 1.3s |
+| **SMK-09..16** | Re-verification under Mobile Chrome (Pixel 5) | Mobile Chrome (375x667) | All 8 scenarios passed identically under mobile emulation | **PASS** | ~14.9s |
+
+**Total Suite Result**: 16 passed, 0 failed, 0 warnings (Total duration: 24.4s).
+Full details recorded in `docs/CLOUDFLARE_POC_RESULTS.md`.
+

@@ -57,8 +57,9 @@ The following capabilities are explicitly deferred to future bespoke production 
 |---|---|---|---|
 | **Phase 1** | **Project Foundation** | Environment audit, REA configuration, MCP validation, stack evaluation, Git setup, master documentation. | **COMPLETE** |
 | **Phase 2** | **Reference Research** | REA-assisted evidence collection on public reference architectures (CaratLane), user flow mapping. | **COMPLETE** |
-| **Phase 3** | **Requirements & Journeys**| User stories, edge cases, interaction states, and detailed wireframe flows. | **COMPLETE (PENDING APPROVAL)** |
-| **Phase 4** | **Design System & Prototype** | Tailwind CSS luxury design tokens, typography, component library, and interactive mockup. | Planned |
+| **Phase 3** | **Requirements & Journeys**| User stories, edge cases, interaction states, and detailed wireframe flows. | **COMPLETE** |
+| **Phase 4** | **Architecture Validation & POC** | React Router Framework Mode Cloudflare Workers POC, 4 test routes, Playwright smoke tests, Supabase assessment. | **COMPLETE** |
+| **Phase 5** | **Design System & Prototype** | Tailwind CSS luxury design tokens, typography, component library, and interactive mockup. | Planned |
 | **Phase 5** | **Storefront Development** | React Router v7 routes for Homepage, PLP, PDP, Wishlist, Cart, and Appointment Booking. | Planned |
 | **Phase 6** | **Business Hub Development** | Back-office dashboard, product catalog management, lead tracking, and appointment management. | Planned |
 | **Phase 7** | **Data & Auth Integration** | Supabase schema migrations, PostgREST client wiring, RLS security policies, and demo auth. | Planned |

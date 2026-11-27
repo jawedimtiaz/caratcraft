@@ -1,0 +1,31 @@
+import { defineConfig, devices } from "@playwright/test";
+
+export default defineConfig({
+  testDir: "./tests",
+  fullyParallel: false,
+  workers: 1,
+  retries: 0,
+  reporter: "list",
+  use: {
+    baseURL: "http://127.0.0.1:8787",
+    trace: "on-first-retry",
+  },
+  projects: [
+    {
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      name: "mobile-chrome",
+      use: {
+        viewport: { width: 375, height: 667 },
+      },
+    },
+  ],
+  webServer: {
+    command: "npx.cmd wrangler dev --port 8787 --ip 127.0.0.1",
+    url: "http://127.0.0.1:8787/health",
+    reuseExistingServer: !process.env.CI,
+    timeout: 30000,
+  },
+});

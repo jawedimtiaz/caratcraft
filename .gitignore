@@ -13,6 +13,7 @@ node_modules/
 /dist
 /.wrangler
 .cloudflare
+.react-router/
 
 # Environment files and credentials (CRITICAL: never commit secrets)
 .env
@@ -28,6 +29,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 *.log
+*.tsbuildinfo
 
 # Editor / OS
 .DS_Store

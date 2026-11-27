@@ -7,6 +7,33 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased]
 
+### Added - Phase 4: Architecture Validation & Cloudflare Technical Proof-of-Concept
+- **Cloudflare Workers & React Router Framework Mode Scaffolding**:
+  - `package.json`: Configured with React Router v8.5.2 (unified v7+ framework mode), `@cloudflare/vite-plugin` v1.70.2, Tailwind CSS v4.2.2, TypeScript v5.9.3, Wrangler v4.168.0, and Playwright v1.65.1.
+  - `workers/app.ts`: Implemented 12-line Cloudflare Worker edge request handler connecting React Router SSR server build.
+  - `wrangler.jsonc`: Configured worker name `caratcraft`, compatibility date `2026-11-23`, observability, and source maps.
+  - `vite.config.ts`: Configured with `@cloudflare/vite-plugin` SSR environment and `@tailwindcss/vite`.
+  - `react-router.config.ts`: Configured for full-stack Server-Side Rendering (`ssr: true`).
+- **Four Functional POC Routes**:
+  - `app/routes/home.tsx` (`/`): Public POC homepage with Jawed Jewellers branding, live architecture status metrics, and links to evaluation routes.
+  - `app/routes/poc.product.tsx` (`/poc/product`): Interactive jewellery product demonstration for "Noor Diamond Band" (SKU: `JJ-RNG-042`) with 3 metal/purity variants (14KT Yellow, 18KT Yellow, 18KT Rose), dynamic pricing recalculation (₹74,850 → ₹59,676 → ₹76,091), and transparent cost breakdown.
+  - `app/routes/business-hub.tsx` (`/business-hub`): Operational management dashboard shell with 3 metric cards (Open Enquiries: 12, Scheduled Appointments: 6, Active Catalogue Items: 124) and recent demo leads table.
+  - `app/routes/health.ts` (`/health`): Server-rendered resource route returning JSON health payload with runtime and timestamp metadata.
+- **Automated Verification & Testing Toolchain**:
+  - `playwright.config.ts` & `tests/poc.spec.ts`: 16 automated smoke test scenarios across Desktop Chromium and Mobile Chrome (375x667). 100% pass rate in 24.4s.
+  - `eslint.config.js`: Clean flat ESLint configuration passing with 0 warnings.
+  - `npm run typecheck`: Validated type generation (`wrangler types`, `react-router typegen`) and strict TypeScript compilation.
+- **Phase 4 Documentation Deliverables**:
+  - `docs/ARCHITECTURE_VALIDATION_REPORT.md`: Technology validation matrix, bundle analysis, edge constraints, and recommendation to proceed to full development.
+  - `docs/CLOUDFLARE_POC_RESULTS.md`: Detailed test environment configuration, local log excerpts, and scenario test results.
+  - `docs/SUPABASE_INTEGRATION_ASSESSMENT.md`: Comprehensive assessment of `@supabase/supabase-js`, `@supabase/ssr` cookies, PostgREST vs direct TCP, and Mumbai region latency.
+- **Project Tracking Updates**:
+  - `docs/TECH_STACK.md`: Updated with empirically verified package versions and edge characteristics.
+  - `docs/TESTING_AND_QA.md`: Added Phase 4 smoke test execution matrix.
+  - `docs/DEPLOYMENT_RUNBOOK.md`: Added Wrangler configuration and local workerd execution commands.
+  - `docs/IMPLEMENTATION_TRACKER.md`: Marked Phase 4 tasks complete and outlined Phase 5 scope.
+  - `docs/PROJECT_MASTER_PLAN.md`: Updated roadmap status.
+
 ### Added - Phase 3: Requirements, User Journeys & Implementation Blueprint
 - **User Personas & Permissions Matrix**:
   - `docs/USER_PERSONAS.md`: Detailed profiles for Shopper, Registered Customer, Showroom Consultant, Showroom Manager, Catalog Admin, and Agency Admin with clear demo vs production permission boundaries.

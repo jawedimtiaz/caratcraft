@@ -52,16 +52,33 @@ This document tracks execution status, evidence, and acceptance gating across al
 | **P3.10**| **Architecture Readiness Review** | **DONE** | Evaluated React Router v7 on Cloudflare Workers, HTTPS PostgREST data access, bundle size budgets, and zero architecture alteration requirement.<br>Deliverable: `docs/ARCHITECTURE_READINESS_REVIEW.md`. |
 | **P3.11**| **Master Implementation Blueprint** | **DONE** | Synthesized overall system architecture, route map, component hierarchy, state flow, and execution roadmap for Phases 4 through 12.<br>Deliverable: `docs/CARATCRAFT_IMPLEMENTATION_BLUEPRINT.md`. |
 
-**Phase 3 Overall Status**: **READY FOR APPROVAL**
+**Phase 3 Overall Status**: **ACCEPTED & COMPLETE**
 
 ---
 
-## Phase 4 — Luxury Design System & Interactive Prototype (Next Phase)
+## Phase 4 — Architecture Validation & Cloudflare Technical Proof-of-Concept
+
+| Task ID | Task Description | Status | Evidence & Deliverable Reference |
+|---|---|---|---|
+| **P4.1** | **Pre-flight & Governance Verification** | **DONE** | Environment confirmed: Node `v26.13.1`, npm `11.20.0`, Git clean on `main`. Confirmed independent repo `jawedimtiaz/caratcraft`. Verified `$env:NODE_OPTIONS = "--use-system-ca"`. |
+| **P4.2** | **Technology Compatibility Research** | **DONE** | Researched React Router Framework Mode, Cloudflare Workers runtime, Vite 8 Environment API, Tailwind CSS v4, and `@cloudflare/vite-plugin`. Verified edge compatibility.<br>Deliverable: `docs/ARCHITECTURE_VALIDATION_REPORT.md`. |
+| **P4.3** | **Cloudflare Workers Project Scaffolding** | **DONE** | Initialized React Router Framework Mode with Cloudflare Workers adapter (`workers/app.ts`, `wrangler.jsonc`, `vite.config.ts`, `react-router.config.ts`). Generated project types via `wrangler types`. |
+| **P4.4** | **Four Required POC Routes Implementation** | **DONE** | Implemented `/` (public POC overview), `/poc/product` (interactive variant switcher & live pricing), `/business-hub` (operations metrics dashboard), and `/health` (server JSON response). Verified SSR & client hydration. |
+| **P4.5** | **Quality Toolchain Setup** | **DONE** | Configured TypeScript composite strict projects, ESLint flat config with zero warnings (`npm run lint`), and Playwright test suite (`npm test`). |
+| **P4.6** | **Automated Smoke Test Verification** | **DONE** | Executed 16 automated Playwright tests across Desktop Chrome and Mobile Chrome viewports against local `workerd` runtime (`http://127.0.0.1:8787`). 100% pass rate (16 passed in 24.4s).<br>Deliverables: `tests/poc.spec.ts`, `docs/CLOUDFLARE_POC_RESULTS.md`. |
+| **P4.7** | **Supabase Integration Assessment** | **DONE** | Evaluated `@supabase/supabase-js` HTTP PostgREST communication, `@supabase/ssr` cookie session management, RLS policies, and Cloudflare Workers compatibility.<br>Deliverable: `docs/SUPABASE_INTEGRATION_ASSESSMENT.md`. |
+| **P4.8** | **Phase 4 Acceptance & Documentation** | **DONE** | Authored validation report, POC results, and Supabase assessment. Updated tech stack, testing QA plan, deployment runbook, and changelog.<br>Deliverables: `docs/ARCHITECTURE_VALIDATION_REPORT.md`, `docs/CLOUDFLARE_POC_RESULTS.md`, `docs/SUPABASE_INTEGRATION_ASSESSMENT.md`. |
+
+**Phase 4 Overall Status**: **ACCEPTED & COMPLETE**
+
+---
+
+## Phase 5 — Luxury Design System & Core UI Components (Next Phase)
 
 | Task ID | Task Description | Status | Planned Scope |
 |---|---|---|---|
-| **P4.1** | **Tailwind Luxury Token Configuration** | Planned | Configure brand colour palette (Deep Emerald `#064E3B`, Warm Gold `#D97706`, Soft Champagne `#FEF3C7`, Velvet Dark `#0F172A`), typography scales, and custom luxury shadows. |
-| **P4.2** | **Core Component Library Implementation** | Planned | Implement accessible, reusable UI components (`Button`, `Badge`, `Modal`, `Drawer`, `Toast`, `Input`). |
-| **P4.3** | **Interactive Prototype Wireframes** | Planned | Build interactive visual prototype demonstrating PDP variant switching and Business Hub Kanban drag-and-drop. |
-| **P4.4** | **Cross-Device Visual Validation** | Planned | Verify prototype aesthetics and contrast across desktop and simulated mobile viewports. |
-| **P4.5** | **Phase 4 Acceptance Gate** | Planned | Review interactive prototype with user before commencing Phase 5 Storefront development. |
+| **P5.1** | **Tailwind Luxury Token Configuration** | Planned | Configure brand colour palette (Deep Emerald `#064E3B`, Warm Gold `#D97706`, Soft Champagne `#FEF3C7`, Velvet Dark `#0F172A`), typography scales, and custom luxury shadows. |
+| **P5.2** | **Core Component Library Implementation** | Planned | Implement accessible, reusable UI components (`Button`, `Badge`, `Modal`, `Drawer`, `Toast`, `Input`). |
+| **P5.3** | **Interactive Prototype Wireframes** | Planned | Build interactive visual prototype demonstrating PDP variant switching and Business Hub Kanban drag-and-drop. |
+| **P5.4** | **Cross-Device Visual Validation** | Planned | Verify prototype aesthetics and contrast across desktop and simulated mobile viewports. |
+| **P5.5** | **Phase 5 Acceptance Gate** | Planned | Review interactive prototype with user before commencing Phase 6 Storefront development. |
