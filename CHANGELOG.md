@@ -7,6 +7,20 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased]
 
+### Added - Phase 6.3: REA Catalogue & PLP Research and Requirements Specification
+- **Evidence-Based Reference Research (`docs/REA_PHASE_6_3_PLP_RESEARCH.md`)**:
+  - Captured and analyzed empirical browser scenarios on CaratLane's live rings catalogue (`https://www.caratlane.com/jewellery/rings.html`) across 4 viewports using REA: Desktop Ultra 1440x900 (`ev_d0b0ec7472cd887acfa15d5521e286734c50c00efc48088ca1f639f098185394`), Desktop Compact 1280x720 (`ev_15dd1804dfbf4b4e6169438c0cbd9cb37731dca7c665105495e001b94662c764`), Mobile Standard 390x844 (`ev_36e010491a8be2d0e59a4d5644c6ebf8d3113e08ef3917018e1d981facdbfcae`), and Mobile Compact 375x812 (`ev_bceb1f58e2b4d65fb8cbe57140a5b7dc693857682294a431dda85f678204337f`).
+  - Documented complete inventory of 21 faceted filter groups (Price, Product Type, Weight Ranges, Material, Metal, Ring Size, Shop For, Occasion, Gemstone, Ring Style, Gifts, Theme, Discounts, Center Stone Size, Collections, Curated By, Fast Delivery, Ready to Ship, Mangalsutra Style, Engravable, Store Pickup).
+  - Deconstructed Price range mechanics (count badges, bracket intervals, OR logic within facet, AND logic across facets), 6 sorting criteria (Featured, Latest, Discount, Price Low to High, Price High to Low, Rating), active filter chips row, and global Clear All action.
+  - Profiled luxury product card anatomy: 1:1 image container with hover swap, social proof/urgency tags, wishlist toggle, video consultation prompt ("See it Live"), dual pricing, metal purity and diamond clarity specification line (`14 KT • FG-SI`), promotional offer callout, and quick CTAs.
+  - Analyzed mobile responsive layout: 2-column compact grid, horizontal quick-filter carousel, sticky bottom bar (`Sort` / `Filter (N)`), and 2-pane modal drawer.
+- **Implementation-Ready PLP Requirements Specification (`docs/PHASE_6_3_PLP_REQUIREMENTS.md`)**:
+  - Authored comprehensive functional requirements (FR-PLP-01 to FR-PLP-09).
+  - Formulated 5 Gherkin acceptance user stories covering desktop filtering, sorting, active chip dismissal, mobile drawer interactions, and zero-results empty states.
+  - Specified strongly typed synthetic TypeScript data models (`CatalogueProduct`, `PLPFilterState`, `SortKey`) and URL search parameter query state schema.
+  - Designed component architecture under `app/components/catalogue/` and comprehensive Playwright test plan.
+  - Phase 6.3 implementation remains strictly pending user review.
+
 ### Added - Phase 6.2: Jawed Jewellers Storefront Luxury Homepage
 - **Full 10-Section Luxury Homepage Architecture (`app/routes/home.tsx`)**:
   - Implemented the complete 10-section merchandising sequence identified during CaratLane REA research:
