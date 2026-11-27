@@ -50,7 +50,7 @@ Playwright will be configured in Phase 9 to validate critical user journeys:
 
 ## 3. Phase 4 POC Automated Smoke Test Results
 
-Executed on 2026-11-27 via `playwright test` against the local Cloudflare Workers `workerd` runtime (`http://127.0.0.1:8787`).
+Executed on 2026-11-27 via `playwright test` against the local Cloudflare Workers `workerd` runtime (`http://127.0.0.1:8787`) running React Router v8 Framework Mode.
 
 | Test ID | Scenario Description | Viewport | Assertion Target | Status | Duration |
 |---|---|---|---|---|---|

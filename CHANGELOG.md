@@ -7,6 +7,19 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased]
 
+### Corrected & Verified - Phase 4 Final Verification
+- **Framework Version Clarification**:
+  - Confirmed project is running **React Router v8 Framework Mode** (`react-router` `8.5.3`, `@react-router/dev` `8.5.3`). Corrected inconsistent documentation references to "v7".
+  - Confirmed `@react-router/cloudflare` is **not installed**; modern Cloudflare Workers integration is officially powered by `@cloudflare/vite-plugin` (`1.70.2`).
+- **Cloudflare Upload Size Measurement (`wrangler deploy --dry-run`)**:
+  - Measured exact dry-run Total Upload size: **788.21 KiB** (gzip **165.23 KiB**).
+  - Verified inclusion of all server build artifacts (`build/server/index.js` + 3 ESM chunks: `fog-of-war-DIxnrUZU.js` [126.92 KiB], `rolldown-runtime-nwr4M8im.js` [1.47 KiB], `server-build-CAoPthSo.js` [620.89 KiB]) and 13 static assets.
+  - Formally retracted obsolete "1 MB Free-tier limit" claim. Documented Cloudflare Workers' contemporary **64 MiB uncompressed script limit** (our POC uses ~1.2% of this limit).
+- **Supabase Latency Estimate Governance**:
+  - Re-labeled the 15–35ms Mumbai latency claim in `docs/SUPABASE_INTEGRATION_ASSESSMENT.md` as an unverified theoretical network estimate. Confirmed that no live Supabase connection or service was provisioned.
+- **Repository Hygiene**:
+  - Added `/bundled` to `.gitignore` to keep dry-run inspection artifacts untracked.
+
 ### Added - Phase 4: Architecture Validation & Cloudflare Technical Proof-of-Concept
 - **Cloudflare Workers & React Router Framework Mode Scaffolding**:
   - `package.json`: Configured with React Router v8.5.2 (unified v7+ framework mode), `@cloudflare/vite-plugin` v1.70.2, Tailwind CSS v4.2.2, TypeScript v5.9.3, Wrangler v4.168.0, and Playwright v1.65.1.

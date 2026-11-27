@@ -8,11 +8,11 @@ This document evaluates the approved and candidate technologies for CaratCraft, 
 
 | Layer | Component | Version / Target | Compatibility Status | Key Consideration / Risk |
 |---|---|---|---|---|
-| **Framework** | React Router Framework Mode | v8.5.2 (v7+ line) | **VERIFIED ACTIVE** | Unified Vite SSR plugin; builds client and server in < 800ms; seamless hydration |
+| **Framework** | React Router Framework Mode | v8.5.3 (v8 line) | **VERIFIED ACTIVE** | Unified Vite SSR plugin; builds client and server in < 800ms; seamless hydration |
 | **Language** | TypeScript | v5.9.3 (strict) | **VERIFIED ACTIVE** | Strict composite configs (`tsconfig.json`, `tsconfig.cloudflare.json`), full typegen |
 | **Styling** | Tailwind CSS | v4.2.2 | **VERIFIED ACTIVE** | `@tailwindcss/vite` integration; total compiled CSS 21.58 KB (gzip 4.89 KB) |
-| **Edge Runtime** | Cloudflare Workers | workerd (Wrangler v4.168.0) | **VERIFIED ACTIVE** | V8 Isolates; sub-50ms cold SSR; instant routing; verified on port 8787 |
-| **Database** | Supabase PostgreSQL | PostgreSQL 15+ | **ASSESSED READY** | Evaluated HTTPS PostgREST architecture; zero TCP pool exhaustion |
+| **Edge Runtime** | Cloudflare Workers | workerd (Wrangler v4.168.0) | **VERIFIED ACTIVE** | V8 Isolates; sub-50ms cold SSR; instant routing; verified on port 8787. 788.21 KiB total upload vs 64 MiB limit. |
+| **Database** | Supabase PostgreSQL | PostgreSQL 15+ | **ASSESSED READY** | Evaluated HTTPS PostgREST architecture; zero TCP pool exhaustion. Latency 15–35ms estimated unverified. |
 | **Authentication**| Supabase Auth | GoTrue (`@supabase/ssr`) | **ASSESSED READY** | Cookie-based edge session validation via request/response headers |
 | **Storage** | Supabase Storage | S3-compatible | **ASSESSED READY** | Presigned uploads and Cloudflare edge CDN caching model verified |
 | **Testing** | Playwright | v1.65.1 | **VERIFIED ACTIVE** | 16/16 smoke tests passed against local workerd runtime across Desktop and Mobile viewports |
@@ -23,12 +23,12 @@ This document evaluates the approved and candidate technologies for CaratCraft, 
 
 ## 2. Deep Dive: Layer-by-Layer Architecture
 
-### 2.1 React Router Framework Mode (v7) on Cloudflare Workers
+### 2.1 React Router Framework Mode (v8) on Cloudflare Workers
 
-React Router v7 merges Remix and React Router into a single full-stack meta-framework.
+React Router v8 represents the unified full-stack meta-framework evolved from Remix and React Router.
 - **Server-Side Rendering (SSR)**: Renders HTML on Cloudflare's edge network, optimizing Core Web Vitals (First Contentful Paint, Largest Contentful Paint) for jewellery e-commerce catalog pages.
 - **Loaders & Actions**: Route modules isolate server logic (`loader` for data fetching, `action` for mutations) that execute inside the Cloudflare Worker prior to client rendering.
-- **Cloudflare Vite Plugin**: `@cloudflare/vite-plugin` integrates with Vite to bundle server entries to `build/server` and client static assets to `build/client`.
+- **Cloudflare Vite Plugin**: `@cloudflare/vite-plugin` integrates with Vite to bundle server entries to `build/server` and client static assets to `build/client`. Note: The legacy `@react-router/cloudflare` package is superseded and not installed in this project.
 - **Platform Context Binding**: Environment variables, KV namespaces, and bindings are injected via `loadContext` into route loaders:
   ```typescript
   export async function loader({ context }: Route.LoaderArgs) {
@@ -72,7 +72,7 @@ React Router v7 merges Remix and React Router into a single full-stack meta-fram
 
 ## 4. Phase 2 Architecture Recommendation
 
-Proceed with **React Router Framework Mode (v7)** with `@react-router/cloudflare` and Vite as the primary full-stack architecture. It matches the project goals:
+Proceed with **React Router Framework Mode (v8)** with `@cloudflare/vite-plugin` and Vite as the primary full-stack architecture. It matches the project goals:
 1. Single TypeScript codebase for storefront, API, and Business Hub.
 2. Fast global edge deployment on Cloudflare.
 3. Full SSR capabilities for SEO and responsive performance.

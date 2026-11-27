@@ -7,11 +7,14 @@ This report provides the formal evaluation and empirical findings from the **Pha
 ## 1. Executive Summary
 
 Phase 4 evaluated and verified the end-to-end technical compatibility of the proposed technology architecture:
-- **Framework**: React Router Framework Mode (v7+ line with `@react-router/dev` v8.5.2 and unified SSR Vite plugin).
-- **Runtime**: Cloudflare Workers (workerd V8 Isolates via `@cloudflare/vite-plugin` v1.70.2 and Wrangler v4.168.0).
-- **Styling**: Tailwind CSS v4 (`@tailwindcss/vite` v4.2.2).
-- **Language**: TypeScript v5.9.3 (strict mode, composite project references, automated typegen).
-- **E2E Testing**: Playwright v1.65.1 with Chromium desktop and mobile emulation.
+- **Framework**: React Router v8 Framework Mode (`react-router` `8.5.3`, `@react-router/dev` `8.5.3` with unified SSR Vite plugin).
+- **Runtime**: Cloudflare Workers (`workerd` V8 Isolates via `@cloudflare/vite-plugin` `1.70.2` and Wrangler `4.168.0`).
+- **Styling**: Tailwind CSS v4 (`@tailwindcss/vite` `4.2.2`).
+- **Language**: TypeScript `5.9.3` (strict mode, composite project references, automated typegen).
+- **E2E Testing**: Playwright `1.65.1` with Chromium desktop and mobile emulation.
+
+> [!NOTE]
+> **Framework & Adapter Clarification**: The application unequivocally uses **React Router v8 Framework Mode** (specifically `8.5.3`), which is the latest stable release line evolved from the Remix ecosystem. The legacy `@react-router/cloudflare` package is **not installed**; modern Cloudflare Workers Vite integration is handled directly and officially by `@cloudflare/vite-plugin` (`cloudflare({ viteEnvironment: { name: "ssr" } })`).
 
 **Core Finding**: The architecture is fully compatible, stable, fast, and ready for application development. The minimal POC application was scaffolded, built, executed locally in Cloudflare's `workerd` runtime, and verified with 16 automated Playwright tests passing with zero errors across desktop and mobile viewports.
 
@@ -21,13 +24,13 @@ Phase 4 evaluated and verified the end-to-end technical compatibility of the pro
 
 | Technology Layer | Selected Component & Version | Empirical Validation Method | Status | Verified Capabilities / Observations |
 |---|---|---|---|---|
-| **Meta-Framework** | React Router Framework Mode (`react-router` `^8.5.2`, `@react-router/dev` `^8.5.2`) | Build, SSR hydration, resource route loader execution | **VERIFIED** | Full-stack server loaders, zero-hydration mismatch, client routing without full page reload. |
-| **Edge Runtime** | Cloudflare Workers (`workerd` V8 Isolates via Wrangler `^4.168.0`) | `wrangler dev` local server, HTTP probing on port 8787 | **VERIFIED** | Instant cold start, native Web API conformance (`Request`, `Response`, `Headers`), zero Node.js process dependency. |
-| **Vite Integration** | Vite `^8.0.3` + `@cloudflare/vite-plugin` `^1.70.2` | Production bundling (`react-router build`) | **VERIFIED** | Client assets compiled to `build/client` (222 KB gzip 69 KB); SSR bundle compiled to `build/server/index.js` (39.8 KB). |
-| **Design System** | Tailwind CSS `^4.2.2` + `@tailwindcss/vite` | Production CSS extraction and responsive grid rendering | **VERIFIED** | Total compiled CSS: 21.58 KB (gzip 4.89 KB); flawless responsive layout on 375px mobile screens. |
-| **Type Safety** | TypeScript `^5.9.3` | `wrangler types && react-router typegen && tsc -b` | **VERIFIED** | Route parameter types, loader data types, and worker bindings strictly typed with zero compilation warnings. |
-| **Code Quality** | ESLint `^10.15.0` (`@eslint/js`, `typescript-eslint`) | `npm run lint` | **VERIFIED** | Clean static analysis across all application and route source files. |
-| **E2E Testing** | Playwright `^1.65.1` (Chromium + Mobile Chrome) | Automated test suite execution against live `workerd` | **VERIFIED** | 16/16 test scenarios passed in 24.4s, testing SSR, dynamic state updates, 404 handling, and zero console errors. |
+| **Meta-Framework** | React Router Framework Mode (`react-router` `8.5.3`, `@react-router/dev` `8.5.3`) | Build, SSR hydration, resource route loader execution | **VERIFIED** | Full-stack server loaders, zero-hydration mismatch, client routing without full page reload. Unified v8 framework line. |
+| **Edge Runtime** | Cloudflare Workers (`workerd` V8 Isolates via Wrangler `4.168.0`) | `wrangler dev` local server, HTTP probing on port 8787 | **VERIFIED** | Instant cold start, native Web API conformance (`Request`, `Response`, `Headers`), zero Node.js process dependency. |
+| **Vite Integration** | Vite `8.4.0` + `@cloudflare/vite-plugin` `1.70.2` | Production bundling (`react-router build`) | **VERIFIED** | Client assets compiled to `build/client` (222 KB gzip 69 KB); SSR bundle compiled to `build/server/index.js` (39.8 KB). Supersedes legacy `@react-router/cloudflare`. |
+| **Design System** | Tailwind CSS `4.2.2` + `@tailwindcss/vite` | Production CSS extraction and responsive grid rendering | **VERIFIED** | Total compiled CSS: 21.58 KB (gzip 4.89 KB); flawless responsive layout on 375px mobile screens. |
+| **Type Safety** | TypeScript `5.9.3` | `wrangler types && react-router typegen && tsc -b` | **VERIFIED** | Route parameter types, loader data types, and worker bindings strictly typed with zero compilation warnings. |
+| **Code Quality** | ESLint `10.15.0` (`@eslint/js`, `typescript-eslint`) | `npm run lint` | **VERIFIED** | Clean static analysis across all application and route source files. |
+| **E2E Testing** | Playwright `1.65.1` (Chromium + Mobile Chrome) | Automated test suite execution against live `workerd` | **VERIFIED** | 16/16 test scenarios passed in 24.4s, testing SSR, dynamic state updates, 404 handling, and zero console errors. |
 
 ---
 
@@ -69,11 +72,19 @@ build/server/assets/server-build-CAoPthSo.js      635.79 kB │ gzip: 128.92 kB 
 ✓ built in 292ms
 ```
 
-### Key Metrics:
+### Key Metrics & Dry-Run Bundle Measurements:
 - **Total Client JS**: ~370 KB uncompressed (gzip ~118 KB total).
 - **Route Chunk Sizes**: Individual route modules are tiny (~6 KB each), ensuring fast route transitions.
 - **CSS Footprint**: 21.58 KB uncompressed (4.89 KB gzipped).
 - **Total Build Time**: ~724 ms across client and SSR bundles.
+
+### 3.1 Cloudflare Dry-Run Deployment Output (`wrangler deploy --outdir bundled --dry-run`)
+An empirical dry-run verification was executed via `npx.cmd wrangler deploy --outdir bundled --dry-run` to inspect the exact package uploaded to Cloudflare Workers:
+- **Actual Total Upload Size**: **788.21 KiB** (Gzip: **165.23 KiB**).
+- **Server Build Artifact**: **Included** (`build/server/index.js` + 3 attached worker modules: `assets/fog-of-war-DIxnrUZU.js` [126.92 KiB], `assets/rolldown-runtime-nwr4M8im.js` [1.47 KiB], `assets/server-build-CAoPthSo.js` [620.89 KiB]).
+- **Client Static Assets**: 13 files from `build/client` attached.
+- **Worker Script Size Limit Analysis**: Cloudflare Workers currently enforces an uncompressed script limit of **64 MiB** (and 10 MiB compressed) across standard worker deployments. Our total uncompressed upload of **788.21 KiB** constitutes **less than 1.2%** of this 64 MiB limit.
+- **Outdated Limits Retracted**: Any legacy documentation citing a "1 MB Free-tier limit" is obsolete; Cloudflare's contemporary platform permits up to 64 MiB uncompressed worker assets.
 
 ---
 
@@ -113,9 +124,9 @@ Supabase integration was assessed against edge runtime constraints:
 |---|---|---|---|---|---|
 | **R-P4-01** | Windows Node.js CA validation error during npm package resolution | High | High | Enforce `$env:NODE_OPTIONS = "--use-system-ca"` across all Windows developer and CI scripts. | **RESOLVED** |
 | **R-P4-02** | PowerShell script execution restrictions with `.ps1` | Medium | High | Always invoke package manager via `npm.cmd` and `npx.cmd`. | **RESOLVED** |
-| **R-P4-03** | React Router v7+ version naming evolution | Medium | Medium | Pin explicit version range in `package.json` (`react-router` `^8.5.2` / `@react-router/dev` `^8.5.2`) using official Cloudflare C3 preset. | **RESOLVED** |
+| **R-P4-03** | React Router v8 Framework Mode adoption & version consistency | Low | Low | Standardized on React Router v8 (`8.5.3`) with `@cloudflare/vite-plugin` (`1.70.2`). Documented that `@react-router/cloudflare` is superseded. | **RESOLVED** |
 | **R-P4-04** | Accidental use of Node.js-only libraries in loaders | High | Low | Enforce strict lint rules and verify builds against `wrangler dev` in local V8 isolate. | **CONTROLLED** |
-| **R-P4-05** | Cloudflare Workers bundle size limits (Free tier: 1MB, Paid: 10MB) | High | Low | Current server bundle is 39.85 KB (gzip 9.5 KB), well within even the 1MB free tier limit. | **CONTROLLED** |
+| **R-P4-05** | Cloudflare Workers script limits (64 MiB uncompressed limit) | High | Low | Actual Total Upload is 788.21 KiB (gzip 165.23 KiB), representing ~1.2% of Cloudflare's 64 MiB limit. Outdated 1 MB limit claim retracted. | **CONTROLLED** |
 
 ---
 

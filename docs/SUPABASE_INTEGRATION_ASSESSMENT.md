@@ -122,12 +122,13 @@ Sensitive keys (`SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) are injected v
 
 ---
 
-## 8. Latency & Geographic Alignment
+## 8. Latency & Geographic Alignment (Estimated / Unverified)
 
-To ensure low latency for Indian retail shoppers:
-- **Cloudflare Edge**: Requests terminate at the nearest Indian Anycast edge PoP (Mumbai, Delhi, Bengaluru, Chennai, Hyderabad, Kolkata).
-- **Supabase Region**: The demonstration database will be provisioned in the **Mumbai (ap-south-1)** AWS region.
-- **Round-Trip Time**: Edge-to-Supabase latency within India is typically 15–35ms over HTTPS.
+To evaluate potential performance for Indian retail shoppers:
+- **Cloudflare Edge**: Inbound shopper traffic terminates at the nearest Indian Anycast edge PoP (Mumbai, Delhi, Bengaluru, Chennai, Hyderabad, Kolkata).
+- **Supabase Region Target**: The planned demonstration database will target the **Mumbai (ap-south-1)** AWS region.
+- **Round-Trip Time (Theoretical Estimate)**: Based on typical domestic Indian network transit benchmarks between Cloudflare Anycast edge nodes and AWS Mumbai, edge-to-database HTTP latency is estimated at approximately 15–35ms.
+- **Verification Boundary**: This 15–35ms estimate is strictly theoretical and has **not** been measured or verified against a live database instance. In strict compliance with Phase 4 non-production boundaries, no live Supabase project was created, no network connection was established, and no paid or cloud services were activated.
 
 ---
 
@@ -143,4 +144,5 @@ flowchart LR
     CDN --> Storage["Supabase Storage Bucket"]
 ```
 
-This pattern provides maximum security, zero infrastructure maintenance, fast edge rendering, and clean separation of concerns.
+This pattern provides maximum security, zero infrastructure maintenance, fast edge rendering, and clean separation of concerns. All real-world network latency metrics will be empirically measured and verified in Phase 7 when database integration is formally authorized.
+

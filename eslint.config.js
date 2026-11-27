@@ -7,6 +7,7 @@ export default [
   {
     ignores: [
       "build/**",
+      "bundled/**",
       ".react-router/**",
       ".wrangler/**",
       "dist/**",

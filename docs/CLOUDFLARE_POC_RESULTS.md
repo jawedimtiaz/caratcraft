@@ -23,8 +23,9 @@ The Cloudflare Workers technical proof-of-concept (POC) verified that React Rout
 | **Node.js Version** | v26.13.1 |
 | **npm Version** | 11.20.0 (invoked via `npm.cmd`) |
 | **Wrangler Version** | 4.168.0 |
-| **Vite Version** | 8.0.3 (using Vite Environment API v8.4.0) |
-| **React Router** | 8.5.2 (Unified Framework Mode) |
+| **Vite Version** | 8.4.0 (Vite Environment API) |
+| **React Router** | 8.5.3 (v8 Framework Mode via `@react-router/dev` 8.5.3) |
+| **Cloudflare Vite Plugin** | @cloudflare/vite-plugin 1.70.2 (supersedes legacy @react-router/cloudflare) |
 | **Tailwind CSS** | 4.2.2 |
 | **Local Runtime Port** | `http://127.0.0.1:8787` |
 | **Local workerd Compatibility Date** | `2026-11-23` |
@@ -130,6 +131,46 @@ Running 16 tests using 1 worker
 
   16 passed (24.4s)
 ```
+
+### 5.4 Dry-Run Deployment & Worker Upload Measurements
+
+Executed via `npx.cmd wrangler deploy --outdir bundled --dry-run` to inspect the exact bundle packaged for Cloudflare edge execution:
+
+```
+ ⛅️ wrangler 4.168.0
+────────────────────
+Using redirected Wrangler configuration.
+ - Configuration being used: "build\server\wrangler.json"
+ - Original user's configuration: "wrangler.jsonc"
+ - Deploy configuration file: ".wrangler\deploy\config.json"
+Attaching additional modules:
+┌─────────────────────────────────────┬──────┬────────────┐
+│ Name                                │ Type │ Size       │
+├─────────────────────────────────────┼──────┼────────────┤
+│ assets/fog-of-war-DIxnrUZU.js       │ esm  │ 126.92 KiB │
+├─────────────────────────────────────┼──────┼────────────┤
+│ assets/rolldown-runtime-nwr4M8im.js │ esm  │ 1.47 KiB   │
+├─────────────────────────────────────┼──────┼────────────┤
+│ assets/server-build-CAoPthSo.js     │ esm  │ 620.89 KiB │
+├─────────────────────────────────────┼──────┼────────────┤
+│ Total (3 modules)                   │      │ 749.29 KiB │
+└─────────────────────────────────────┴──────┴────────────┘
+✨ Read 13 files from the assets directory C:\Users\user\Projects\caratcraft\build\client
+Total Upload: 788.21 KiB / gzip: 165.23 KiB
+Your Worker has access to the following bindings:
+Binding                                                  Resource                  
+env.VALUE_FROM_CLOUDFLARE ("Hello from Cloudflare")      Environment Variable      
+
+--dry-run: exiting now.
+```
+
+#### Upload Measurement Analysis:
+- **Total Upload Size**: **788.21 KiB** (Gzip: **165.23 KiB**).
+- **Server Build Artifact**: Conclusively verified as included (`build/server/index.js` plus 3 ESM modules totalling 749.29 KiB).
+- **Static Assets Attached**: 13 client files from `build/client`.
+- **Cloudflare Workers Script Limit Compliance**: Cloudflare Workers currently permits worker script payloads up to **64 MiB** uncompressed (and 10 MiB compressed). The CaratCraft POC upload size of 788.21 KiB represents **~1.2% of the permissible 64 MiB limit**, confirming vast headroom for full storefront and Business Hub logic.
+- **Correction of Outdated Limits**: All previous claims or assumptions citing an outdated "1 MB Free-tier limit" are formally retracted as obsolete.
+
 
 ---
 
