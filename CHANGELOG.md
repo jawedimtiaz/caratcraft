@@ -7,35 +7,45 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased]
 
-### Added - Phase 6.4: Premium Product Detail Page (PDP) & Variant Switcher Implementation
+## [Phase 6.4] - 2026-11-27
+
+### Accepted - Phase 6.4: Premium Product Detail Page (PDP) & Variant Switcher Implementation
+- **Status & Acceptance**:
+  - Formally accepted following corrective verification under commit `205278468520d11861e6c59395fce6f9cca2e97f`.
+  - Full suite verified: 212 Playwright executions (196 passed, 16 intentional desktop-only skips under mobile-chrome, 0 failed). TypeScript, ESLint, and production build cleanly passed.
 - **Dynamic Storefront PDP Route (`app/routes/product.tsx`)**:
   - Implemented `/product/:slug` route featuring dynamic product lookup, canonical fallback, and graceful 404 not-found state with catalogue recovery actions.
-  - Implemented measured asymmetric desktop layout (~67% media column / ~33% sticky configuration buy box at 1440px) and clean single-column vertical stack on mobile.
+  - Implemented measured asymmetric desktop layout (~67% media column / ~33% sticky configuration buy box; verified via browser telemetry at 69.07% / 30.93% on 1440px and 1280px with 0px overflow) and clean single-column vertical stack on mobile.
   - Reused `GlobalHeader` and `FooterFoundation` with semantic breadcrumbs: `Home > Jewellery > Category > Product Title`.
 - **High-Fidelity Media Gallery (`app/components/pdp/product-gallery.tsx`)**:
-  - Built 1:1 square media viewport with 4 distinct studio angles (Pedestal Studio View, 45° Profile, On-Body Scale, Craftsmanship Macro).
+  - Built 1:1 square media viewport with 4 distinct studio angles (Pedestal Studio View, Profile Angle, On-Body Scale, Craftsmanship Macro).
+  - Enhanced macro craftsmanship SVG engraving to display `750 • JJ ATELIER (DEMO)` preventing confusion with government assay stamps or Bureau of Indian Standards (BIS) hallmarks.
   - Implemented thumbnail rail with active swatch indicators, desktop prev/next chevrons, keyboard arrow navigation (`ArrowLeft` / `ArrowRight`), and accessible enlarged image viewer dialog with focus trap and Escape key dismissal.
   - Developed touch-friendly mobile swipe carousel with circular dot indicators and fractional counter (`1/4`).
 - **Multi-Axis Variant Configurator (`app/components/pdp/product-configurator.tsx`)**:
   - Implemented metallic swatches (`app/components/pdp/metal-selector.tsx`) for Yellow Gold, Rose Gold, White Gold, and Platinum.
   - Implemented segmented gold purity pills (`app/components/pdp/purity-selector.tsx`) for 14KT, 18KT, and 22KT with fine gold percentages.
   - Implemented diamond quality selector (`app/components/pdp/diamond-quality-selector.tsx`) for FG-SI, GH-VS, and VVS grades on diamond pieces.
-  - Implemented Indian ring size selector (`app/components/pdp/ring-size-selector.tsx`) for sizes 5–25 with millimeter inner circumference (`mm circ.`) and inner diameter (`mm dia.`), distinguishing in-stock sizes 10–18 from made-to-order sizes.
+  - Implemented Indian ring size selector (`app/components/pdp/ring-size-selector.tsx`) for sizes 5–25 with millimeter inner circumference (`mm circ.`) and inner diameter (`mm dia.`), clearly labeling sizes 10–18 as `Demo stock` and outer sizes as `Simulated order`.
   - Implemented mandatory ring size validation on ring pieces, preventing unselected purchases with scroll-into-view and assertive alerts.
   - Built accessible Ring Size Guide modal (`app/components/pdp/ring-size-guide-modal.tsx`) with manual ribbon measurement tutorial, dual-column mm chart, and international conversions.
   - Ensured dependent variant constraint logic blocks invalid combinations (`opacity-40 cursor-not-allowed`) without breaking valid state.
 - **Transparent Pricing Engine (`app/utils/product-pricing.ts`, `app/components/pdp/product-price.tsx`, `app/components/pdp/price-breakdown.tsx`)**:
-  - Implemented deterministic synthetic pricing model calculating Metal Value + Diamond Value + Gemstone Value + Net Making Charges (with 50% promotional discount) + 3% Statutory GST.
+  - Implemented deterministic synthetic pricing model calculating Metal Value + Diamond Value + Gemstone Value + Net Making Charges (with 50% promotional discount) + Simulated 3% GST calculation.
   - Formatted prices in INR with strikethrough retail MRP and discount badges.
-  - Built collapsible itemized Price Breakup accordion displaying pure precious metal rates and craftsmanship deductions.
-  - Displayed mandatory demonstration notice: *"Illustrative demonstration pricing only. Not a live jewellery quotation or billing calculation."*
+  - Built collapsible itemized Price Breakup accordion displaying pure precious metal rates, craftsmanship deductions, and Simulated 3% GST (`Illustrative demo tax calculation (Not statutory billing)`).
+  - Displayed mandatory demonstration notice: *"Illustrative demonstration pricing and simulated GST calculation only. Not a live jewellery quotation, tax invoice, or billing calculation. No statutory tax compliance claimed."*
+- **Explicit Synthetic Ratings & Social Proof Disclosures (`app/components/pdp/product-header-info.tsx`)**:
+  - Replaced ambiguous customer review counts with explicit demonstration disclosures: `★ 4.9 • Demo rating • 84 sample reviews • Demo stock & Artisan craft`.
+  - Zero genuine reviews or fabricated verification claims present.
 - **Simulated Indian PIN Code Checker (`app/components/pdp/delivery-checker.tsx`)**:
   - Built 6-digit Indian PIN code input with format validation.
   - Calculates simulated delivery dates (Express 2-day delivery for metros, Standard 4–5 day delivery for non-metros) and showroom trial availability.
   - Displayed honest notice: *"Demonstration estimate only. No live courier or inventory service is connected."*
 - **Technical Specifications & Educational Guidance (`app/components/pdp/product-specifications.tsx`, `app/components/pdp/product-guidance.tsx`)**:
   - Itemized specifications table (SKU, Collection, Style, Occasion, Precious Metal, Diamonds, Dimensions).
-  - Incorporated neutral craftsmanship and quality standards note without unverified BIS, lab certification, or warranty claims.
+  - Clarified gemstone specifications to explicitly avoid unverified provenance claims (e.g. `Emerald-tone gemstone · Fictional demonstration specification`).
+  - Incorporated craftsmanship & quality standards note explicitly safeguarding: *"Demonstration Notice: Independent educational description and fictional atelier markings. Does not constitute an official Bureau of Indian Standards (BIS) hallmarking certificate, government assay stamp, live gemological laboratory report, insurance policy, or commercial warranty."*
   - Authored educational guidance cards for diamond buying (4Cs) and fine jewellery care.
 - **Purchase & Wishlist Demonstration Interactions (`app/components/pdp/demonstration-feedback-modal.tsx`, `app/components/pdp/sticky-mobile-purchase-bar.tsx`)**:
   - Prominent high-contrast Deep Emerald `Add to Bag` button and Wishlist heart toggle.
@@ -46,7 +56,7 @@ and this project adheres to strict evidence-based verification before marking ta
   - Supports browser refresh, direct deep-linking, and back/forward history traversal.
 - **Automated Test Suite (`tests/product-detail.spec.ts`)**:
   - Authored 30 comprehensive Playwright test scenarios (60 test runs across Desktop Chromium and Mobile Chrome).
-  - Full suite regression executed: 212 tests total (196 passed, 16 skipped, 0 failed). Zero horizontal overflow across 4 viewports ($1440 \times 900$, $1280 \times 720$, $390 \times 844$, $375 \times 812$).
+  - Validated four-viewport responsiveness with zero horizontal overflow across Desktop Ultra (1440×900), Desktop Compact (1280×720), Mobile Standard (390×844), and Mobile Compact (375×812).
 - **Evidence-Based Reference Research (`docs/REA_PHASE_6_4_PDP_RESEARCH.md`)**:
   - Captured and analyzed empirical browser scenarios on CaratLane's live Product Detail Pages across 4 viewports using REA (`capture_browser_scenario`) and Playwright CDP:
     - Diamond Ring (*Intertwined Loop Diamond Ring*, SKU `JR13134-1YS300`): Primary Evidence ID `ev_c724db8daa0ad0bf001ed7a05c177b8b83f6033f85892b3969d95b016916983a`.
@@ -55,7 +65,7 @@ and this project adheres to strict evidence-based verification before marking ta
   - Reconciled desktop asymmetric 2-column layout to empirical ~67% / ~33% split (952px media column / 452px sticky configuration column inside 1424.8px container) and mobile single-column stack.
   - Documented square 1:1 image gallery with 4 to 8 high-res assets, inline magnification zoom interactions, video slide integrations, and mobile touch swipe carousels.
   - Reconciled multi-axis variant mechanics: Metal (Yellow, Rose, White Gold, Platinum), Purity (14KT, 18KT, 22KT), Diamond Clarity (FG-SI, GH-VS, VVS), and Indian standard Ring Sizes 5-25 with millimeter inner circumference ($c = \pi \times d$) and diameter ($d = c / \pi$) distinction (e.g. Size 12 = 51.8 mm circ. / 16.5 mm dia.), noting catalogue filter gamut (1-30) and core stock (10-18).
-  - Reverse engineered transparent itemized pricing architecture under dual-tabbed `[PRODUCT DETAILS]` and `[PRICE BREAKUP]` interface: Net Gold Weight (g) $\times$ Karat Rate + Diamond Value + Making Charges (with promo discount) + 3% Statutory GST.
+  - Reverse engineered transparent itemized pricing architecture under dual-tabbed `[PRODUCT DETAILS]` and `[PRICE BREAKUP]` interface.
   - Profiled 6-digit Indian PIN code delivery checker with simulated delivery timelines, Try at Home consultation booking, and Find in Store showroom inventory checks.
   - Analyzed mobile responsive shopping experience: sticky bottom purchase bar with live price and Add to Bag CTA, bottom sheet customization drawers, and minimum $44 \times 44\text{px}$ touch targets.
 - **Storefront PDP Requirements Specification (`docs/PHASE_6_4_PDP_REQUIREMENTS.md`)**:

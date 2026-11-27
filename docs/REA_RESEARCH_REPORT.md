@@ -92,3 +92,10 @@ This document records the installation, configuration, health verification, and 
 ## 6. Phase 6.2 Homepage Deep-Dive Follow-Up
 
 In Phase 6.2, a dedicated homepage deep-dive investigation was conducted using REA's `capture_browser_scenario` across 4 viewport resolutions (1440x900, 1280x720, 390x844, 375x812) with progressive scroll hydration. Complete findings, section inventory, responsive comparisons, and the proposed Jawed Jewellers implementation plan are documented in [`docs/REA_PHASE_6_2_HOMEPAGE_RESEARCH.md`](./REA_PHASE_6_2_HOMEPAGE_RESEARCH.md).
+
+---
+
+## 7. Phase 6.4 Product Detail Page (PDP) Implementation Cross-Reference
+
+In Phase 6.4, an empirical investigation of CaratLane's live Product Detail Pages was conducted using REA and Playwright across diamond ring, solitaire, and earring targets (Evidence IDs: `ev_c724db8daa0ad0bf001ed7a05c177b8b83f6033f85892b3969d95b016916983a`, `ev_df953f6bf40c90a58451e09c4fd30bbcdb2f9251b6a893e93969e71406caf8d5`, `ev_c0e3e30f5f763247cc8056e1cfdf3f673367d3e59efcaec3d50c57c259816c31`).
+The resulting independent Jawed Jewellers Product Detail Page implementation (`app/routes/product.tsx`, `app/components/pdp/`) has been formally verified and **ACCEPTED** under commit `205278468520d11861e6c59395fce6f9cca2e97f`. Full research findings and functional specifications are documented in [`docs/REA_PHASE_6_4_PDP_RESEARCH.md`](./REA_PHASE_6_4_PDP_RESEARCH.md) and [`docs/PHASE_6_4_PDP_REQUIREMENTS.md`](./PHASE_6_4_PDP_REQUIREMENTS.md).

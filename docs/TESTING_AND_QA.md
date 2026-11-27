@@ -183,13 +183,13 @@ All 24 required test scenarios were directly automated and executed via Playwrig
 
 ## 8. Phase 6.4 Product Detail Page (PDP) Automated Test Results
 
-Executed on 2026-11-27 via `npx playwright test tests/product-detail.spec.ts` against local Cloudflare Workers `workerd` runtime (`http://127.0.0.1:8787`).
+Executed and verified during Phase 6.4 testing and corrective acceptance review against local Cloudflare Workers `workerd` runtime (`http://127.0.0.1:8787`).
 Suite includes `tests/product-detail.spec.ts` (30 scenarios, 60 total test runs across Chromium Desktop and Mobile Chrome):
 
 | Test ID | Scenario Description | Viewport | Target / Assertion | Status | Duration |
 |---|---|---|---|---|---|
 | **PDP-01** | Dynamic PDP Route Rendering | Desktop Chrome | `/product/noor-celestial-diamond-band` loads with 200 OK and luxury title | **PASS** | ~3.0s |
-| **PDP-02** | Product Title, SKU & Badges | Desktop Chrome | Title, SKU badge, rating badge, and merchandising tag are visible | **PASS** | ~2.1s |
+| **PDP-02** | Product Title, SKU, Ratings & Disclosures | Desktop Chrome | Title, SKU badge, rating badge, `Demo rating`, `sample reviews`, and `Demo stock` visible | **PASS** | ~2.1s |
 | **PDP-03** | Invalid Product Slug Graceful 404 | Desktop Chrome | Non-existent slug renders 404 container with catalogue recovery links | **PASS** | ~1.1s |
 | **PDP-04** | Gallery 1:1 Aspect Ratio & Counter | Desktop Chrome | Gallery renders square aspect ratio with fractional counter (1/4) | **PASS** | ~1.7s |
 | **PDP-05** | Thumbnail Selection & Active Angle | Desktop Chrome | Thumbnail click swaps main image and updates active angle badge | **PASS** | ~1.7s |
@@ -205,11 +205,11 @@ Suite includes `tests/product-detail.spec.ts` (30 scenarios, 60 total test runs 
 | **PDP-15** | Ring Size Guide Modal Open/Close | Desktop Chrome | Modal opens, shows manual measurement tutorial, closes via button/Esc | **PASS** | ~2.0s |
 | **PDP-16** | Dual-Column Size Metric Table | Desktop Chrome | Size guide table displays both Inner Circumference (mm) & Inner Diameter (mm) | **PASS** | ~2.1s |
 | **PDP-17** | Category Tailoring (Non-Ring) | Desktop Chrome | Non-ring products (earrings) do not render ring size selectors | **PASS** | ~1.8s |
-| **PDP-18** | Transparent Price Breakup Table | Desktop Chrome | Itemized accordion displays Gold, Diamonds, Making (with discount), 3% GST | **PASS** | ~1.8s |
-| **PDP-19** | Mandatory Pricing Disclosure | Desktop Chrome | Visible disclosure: "Illustrative demonstration pricing only..." | **PASS** | ~1.9s |
+| **PDP-18** | Transparent Price Breakup Table | Desktop Chrome | Itemized accordion displays Gold, Diamonds, Making (with discount), Simulated 3% GST | **PASS** | ~1.8s |
+| **PDP-19** | Mandatory Pricing Disclosure | Desktop Chrome | Visible disclosure: "Illustrative demonstration pricing and simulated GST calculation only..." | **PASS** | ~1.9s |
 | **PDP-20** | Indian PIN Code Validation | Desktop Chrome | 6-digit PIN input rejects invalid length, calculates simulated delivery | **PASS** | ~2.5s |
 | **PDP-21** | Delivery Simulation Disclosure | Desktop Chrome | Notice: "Demonstration estimate only. No live courier connected." | **PASS** | ~1.9s |
-| **PDP-22** | Technical Specifications Table | Desktop Chrome | Itemized specs with neutral craftsmanship note (no unverified claims) | **PASS** | ~1.9s |
+| **PDP-22** | Technical Specifications Table | Desktop Chrome | Itemized specs with neutral craftsmanship note explicitly safeguarding no BIS/lab/warranty claims | **PASS** | ~1.9s |
 | **PDP-23** | Add to Bag Demonstration Modal | Desktop Chrome | Action opens honest demonstration modal explaining Phase 6.5 | **PASS** | ~1.8s |
 | **PDP-24** | Wishlist Demonstration Modal | Desktop Chrome | Wishlist toggle opens honest demonstration feedback modal | **PASS** | ~2.1s |
 | **PDP-25** | Related Products Recommendations | Desktop Chrome | Curated recommendations grid renders designs from same category | **PASS** | ~1.8s |
@@ -217,15 +217,46 @@ Suite includes `tests/product-detail.spec.ts` (30 scenarios, 60 total test runs 
 | **PDP-27** | Refresh Preserves Variant State | Desktop Chrome | Browser reload restores exact variant configuration from URL | **PASS** | ~2.2s |
 | **PDP-28** | Browser Back/Forward Traversal | Desktop Chrome | Browser history navigation restores prior variant selections | **PASS** | ~2.1s |
 | **PDP-29** | Mobile Sticky Purchase Bar | Mobile Standard | Fixed bottom purchase bar (<768px) displays live price and CTA | **PASS** | ~1.8s |
-| **PDP-30a**| Zero Overflow: Desktop Ultra | 1440 × 900 | `scrollWidth <= clientWidth` | **PASS** | ~1.9s |
-| **PDP-30b**| Zero Overflow: Desktop Compact | 1280 × 720 | `scrollWidth <= clientWidth` | **PASS** | ~1.7s |
-| **PDP-30c**| Zero Overflow: Mobile Standard | 390 × 844 | `scrollWidth <= clientWidth` | **PASS** | ~1.6s |
-| **PDP-30d**| Zero Overflow: Mobile Compact | 375 × 812 | `scrollWidth <= clientWidth` | **PASS** | ~1.5s |
-| **FULL**   | Full Test Suite Regression | Chromium & Mobile | 212 total tests: 196 passed, 16 skipped, 0 failed across all suites | **PASS** | ~7.4m |
-| **PLP-23** | Homepage Category Integration | Desktop Chrome | Category rail card clicks navigate cleanly to `/catalogue?category=...` | **PASS** | ~2.4s |
-| **PLP-24** | Honest Demo Modals (Wishlist & Bag) | Desktop Chrome | Heart and Add to Bag buttons open honest demonstration notice modals | **PASS** | ~1.9s |
-| **REG-01..98**| Full Regression Suite | Desktop & Mobile | All 98 prior tests (Nav, Home, POC, DS) pass identically with zero breaks | **PASS** | ~3.5m |
+| **PDP-30a**| Zero Overflow & Asymmetric 67/33 Ratio: Desktop Ultra | 1440 × 900 | Gallery: 812.28px (69.07%), Config: 363.72px (30.93%), Gap: 40px, `scrollWidth <= clientWidth` | **PASS** | ~1.9s |
+| **PDP-30b**| Zero Overflow & Asymmetric 67/33 Ratio: Desktop Compact | 1280 × 720 | Gallery: 812.28px (69.07%), Config: 363.72px (30.93%), Gap: 40px, `scrollWidth <= clientWidth` | **PASS** | ~1.7s |
+| **PDP-30c**| Zero Overflow: Mobile Standard | 390 × 844 | Single-column vertical stack (358px width), `scrollWidth <= clientWidth` | **PASS** | ~1.6s |
+| **PDP-30d**| Zero Overflow: Mobile Compact | 375 × 812 | Single-column vertical stack (343px width), `scrollWidth <= clientWidth` | **PASS** | ~1.5s |
+| **FULL**   | Full Test Suite Regression | Chromium & Mobile | 212 total tests: 196 passed, 16 skipped, 0 failed across all suites | **PASS** | ~8.0m |
 
-**Total Test Suite Result**: **136 passed, 16 skipped (4 desktop-only mega-menu on mobile + 12 desktop-only PLP tests on mobile), 0 failed** across 152 total test executions. Zero TypeScript errors, zero ESLint warnings.
+### 8.1 Full Playwright Execution Breakdown Across Suites (Reported Acceptance Results)
+
+- **Total Test Executions**: **212**
+- **Passed**: **196**
+- **Skipped**: **16** (Intentionally guarded desktop-only tests running under mobile-chrome; 0 failures)
+- **Failed**: **0**
+
+| Suite | File | Project `chromium` | Project `mobile-chrome` | Total Executions | Status |
+|---|---|:---:|:---:|:---:|:---:|
+| Smoke POC | `tests/poc.spec.ts` | 8 Passed, 0 Skipped | 8 Passed, 0 Skipped | 16 | 16 Passed, 0 Skipped |
+| Luxury Design System | `tests/design-system.spec.ts` | 11 Passed, 0 Skipped | 11 Passed, 0 Skipped | 22 | 22 Passed, 0 Skipped |
+| Luxury Homepage | `tests/homepage.spec.ts` | 17 Passed, 0 Skipped | 17 Passed, 0 Skipped | 34 | 34 Passed, 0 Skipped |
+| Global Navigation & Mega-Menu | `tests/navigation.spec.ts` | 13 Passed, 0 Skipped | 9 Passed, 4 Skipped | 26 | 22 Passed, 4 Skipped |
+| Catalogue & PLP | `tests/catalogue.spec.ts` | 27 Passed, 0 Skipped | 15 Passed, 12 Skipped | 54 | 42 Passed, 12 Skipped |
+| Product Detail Page (PDP) | `tests/product-detail.spec.ts` | 30 Passed, 0 Skipped | 30 Passed, 0 Skipped | 60 | 60 Passed, 0 Skipped |
+| **Combined Total** | **6 Test Files** | **106 Passed, 0 Skipped** | **90 Passed, 16 Skipped** | **212** | **196 Passed, 16 Skipped** |
+
+### 8.2 Detailed Justification of Intentional Skips (16 Total on `mobile-chrome`)
+
+1. **`tests/navigation.spec.ts` (4 skips)**:
+   - Lines 58, 75, 91, 114: Desktop mega-menu interactions (`test.skip(Boolean(isMobile || ...), "Desktop mega-menu is exclusive to viewports >= 768px")`).
+   - *Reason*: On mobile viewports, category discovery is accessed via the mobile navigation drawer (`MobileNavDrawer`) rather than desktop mega-menu dropdowns.
+2. **`tests/catalogue.spec.ts` (12 skips)**:
+   - Lines 65, 112, 143, 166, 187, 210, 238: Desktop persistent filter sidebar (`test.skip(isMobile, "Desktop sidebar testing")`).
+   - Line 255: Desktop sort dropdown (`test.skip(isMobile, "Desktop sorting dropdown")`).
+   - Lines 328, 345, 364: Desktop URL filter serialization/reload/history (`test.skip(isMobile, ...)`).
+   - Line 473: Desktop empty-state layout (`test.skip(isMobile, "Desktop empty state testing")`).
+   - *Reason*: On mobile viewports, catalogue faceted filtering and sorting are handled via the dedicated 2-pane mobile filter drawer (`MobileFilterDrawer`), which is validated by mobile tests 17 and 18.
+
+### 8.3 Quality Pipeline Verification (Reported Acceptance Results)
+
+- **TypeScript Typecheck (`npm.cmd run typecheck`)**: Exit code 0 (Pass).
+- **ESLint (`npm.cmd run lint`)**: Exit code 0 (Pass; zero warnings, zero errors).
+- **Production Build (`npm.cmd run build`)**: Exit code 0 (Pass; client 168 modules, server 160 modules).
+- **Accepted Implementation Commit**: `205278468520d11861e6c59395fce6f9cca2e97f`.
 
 
