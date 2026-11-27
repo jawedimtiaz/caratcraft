@@ -1,4 +1,4 @@
-# Implementation Tracker — Phase 1 & Roadmap
+# Implementation Tracker — Phases & Roadmap
 
 This document tracks execution status, evidence, and acceptance gating across all project phases.
 
@@ -16,16 +16,32 @@ This document tracks execution status, evidence, and acceptance gating across al
 | **P1.6** | **GitHub Repository Setup** | **DONE** | Local Git repository initialized on branch `main`. Verified remote repository `https://github.com/jawedimtiaz/caratcraft.git` via `git ls-remote` (exists and reachable). |
 | **P1.7** | **Phase 1 Acceptance Report** | **DONE** | Final verification report produced with environment status, REA evidence, stack recommendations, and Phase 2 gating checklist. |
 
-**Phase 1 Overall Status**: **READY FOR APPROVAL**
+**Phase 1 Status**: **ACCEPTED & COMPLETE**
 
 ---
 
-## Phase 2 — REA-Assisted Reference Research (Next Phase)
+## Phase 2 — REA-Assisted Reference Research
+
+| Task ID | Task Description | Status | Evidence & Deliverable Reference |
+|---|---|---|---|
+| **P2.1** | **Pre-Flight & REA Verification** | **DONE** | Verified REA MCP session health via `binary_session` (`evidence_format: 2`, 263 tools active). Located system Chrome at `C:\Program Files\Google\Chrome\Application\chrome.exe`. |
+| **P2.2** | **Investigation A: Homepage & Navigation** | **DONE** | Executed desktop scenario against `https://www.caratlane.com/`. Captured header, hero carousel, assurance badges, collections, and footer.<br>Evidence: `ev_bb39f129afa13660a0955236878ef20880c60cb7bf6c766dbed8db1132c5c0d8`.<br>Deliverables: `docs/CARATLANE_HOMEPAGE_ANALYSIS.md`, `docs/CARATLANE_NAVIGATION_ANALYSIS.md`. |
+| **P2.3** | **Investigation B: Category & Catalogue Listing** | **DONE** | Executed PLP scenario against `https://www.caratlane.com/jewellery/rings.html`. Captured 21 filter facets, sorting models, product cards, dual pricing, and infinite scrolling.<br>Evidence: `ev_10506f9a1e7c8c9328ec166e23a17c66c9702592ec683dda8a62c3cf7ab81dc9`.<br>Deliverable: `docs/CARATLANE_PRODUCT_CATALOGUE_ANALYSIS.md`. |
+| **P2.4** | **Investigation C: Product Detail Page (PDP)** | **DONE** | Executed PDP scenario against `https://www.caratlane.com/jewellery/zip-lines-diamond-band-jr07559-ygs300.html`. Captured multi-axis variants (14K/18K, yellow/white/rose gold, SI/VVS diamond grades, ring sizes), pricing, pincode checker, and video consultation CTAs.<br>Evidence: `ev_2eb8f21b450d36e358657e05ace74110b982a25c7c628f1c9c38e3c1fd1d98ed`.<br>Deliverable: `docs/CARATLANE_PRODUCT_DETAIL_ANALYSIS.md`. |
+| **P2.5** | **Investigation D & E: Search, Shopping & Showroom** | **DONE** | Executed store locator scenario on `https://www.caratlane.com/stores`. Captured city store hub counts, in-store services (old gold exchange, BOPIS, customization), and delivery checker.<br>Evidence: `ev_ee5e23fa6d61c9c1923659b5e615595ac29e0dc5a591fcdf51f577377b33489c`.<br>Deliverable: `docs/CARATLANE_CUSTOMER_JOURNEY.md`. |
+| **P2.6** | **Investigation F: Responsive & Mobile Layout** | **DONE** | Executed mobile scenarios (375x812, DPR 2.0) across homepage and PLP. Captured mobile drawer, 2-column product grid, bottom floating action bar (`Sort` / `Filter (N)`), and bottom sheets.<br>Evidence: `ev_f3e82c1e9c4760de7c117e744bcdec5d2720d9626e65d712201000f9046ef62f`, `ev_9e9a4094b4330b4c4e821fe6f63ec654a4f02aac94006de9c70dd710580a8b02`.<br>Deliverable: `docs/CARATLANE_MOBILE_ANALYSIS.md`. |
+| **P2.7** | **Clean-Room Functional Specification** | **DONE** | Authored comprehensive CaratCraft functional specification for **Jawed Jewellers** including feature comparison matrix, client-side pricing formula, Business Hub CRM lead stages, and demo boundaries.<br>Deliverables: `docs/CARATCRAFT_FUNCTIONAL_SPECIFICATION.md`, `docs/REA_RESEARCH_REPORT.md`. |
+
+**Phase 2 Overall Status**: **READY FOR APPROVAL**
+
+---
+
+## Phase 3 — Requirements & User Journey Specification (Next Phase)
 
 | Task ID | Task Description | Status | Planned Scope |
 |---|---|---|---|
-| **P2.1** | **Header & Navigation Research** | Pending Approval | Observe category hierarchies and mega-menu interactions on reference target. |
-| **P2.2** | **Faceted Filter & PLP Research** | Pending Approval | Capture facet filter structures (price, metal, weight, purity) and sorting models. |
-| **P2.3** | **PDP Customization Flow** | Pending Approval | Analyze variant switching (metal, carat, size) and specification presentation. |
-| **P2.4** | **Showroom Services & Booking** | Pending Approval | Investigate public appointment and consultation booking flows. |
-| **P2.5** | **Research Synthesis & Clean-Room Specs** | Pending Approval | Synthesize findings into CaratCraft clean-room technical specifications. |
+| **P3.1** | **User Stories & Acceptance Criteria** | Planned | Formalize shopper and showroom staff user stories with Gherkin scenarios. |
+| **P3.2** | **Wireframe Flow Mapping** | Planned | Map ASCII/Mermaid wireframe flows for Storefront and Business Hub pages. |
+| **P3.3** | **Interactive State Specifications** | Planned | Specify loading, error, empty, active, and form validation states. |
+| **P3.4** | **Synthetic Demo Dataset Definition** | Planned | Define seed catalogue items, categories, collections, mock pincodes, and demo branches. |
+| **P3.5** | **Phase 3 Acceptance Gate** | Planned | Review specifications with user before design system implementation. |
