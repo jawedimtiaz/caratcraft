@@ -137,13 +137,13 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
 
         {/* Informational demonstration notice */}
         <div className="mt-6 pt-4 border-t border-neutral-100 flex items-center justify-between text-[11px] text-neutral-500">
-          <span>Demonstration navigation hierarchy for Jawed Jewellers • Fictional catalogue categories</span>
+          <span>Planned demonstration category • Full catalogue filtering scheduled for Phase 6.3</span>
           <Link
             to="/poc/product"
             onClick={onClose}
             className="text-[#064e3b] hover:underline font-medium"
           >
-            Explore Interactive Ring Customiser &rarr;
+            Explore Product Variant POC &rarr;
           </Link>
         </div>
       </Container>

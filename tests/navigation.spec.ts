@@ -38,7 +38,7 @@ test.describe("CaratCraft Phase 6.1 — Global Navigation & Luxury Mega-Menu", (
       ];
 
       for (const cat of categories) {
-        await expect(page.getByRole("menuitem", { name: cat, exact: true })).toBeVisible();
+        await expect(page.getByRole("button", { name: cat, exact: true })).toBeVisible();
       }
     }
   });

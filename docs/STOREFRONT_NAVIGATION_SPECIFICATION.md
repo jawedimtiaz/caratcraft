@@ -54,7 +54,7 @@ graph TD
 ## 3. Desktop Mega-Menu Behaviour
 
 ### 3.1 Interaction Model
-- **Trigger**: Category buttons in the primary desktop navigation bar (`role="menuitem"`, `aria-haspopup="true"`).
+- **Trigger**: Category buttons in the primary desktop navigation bar (`<button type="button">` with `aria-expanded` and `aria-controls`). Standard website navigation semantics with `Tab` and `Shift+Tab` keyboard navigation, avoiding application-style `role="menubar"` / `role="menuitem"` patterns.
 - **Toggle Mechanism**:
   - Clicking an inactive category opens its mega-menu (`aria-expanded="true"`) and sets active state.
   - Clicking the currently active category button closes the menu (`aria-expanded="false"`).
@@ -106,11 +106,11 @@ In strict compliance with project operating principles, Phase 6.1 does not inven
 
 ## 6. Route Destinations & Governance
 
-In compliance with the project rule against broken links:
-- **Existing Active POC**: Rings / Noor Diamond Band links point directly to the existing valid route `/poc/product` (tagged with `"Active POC"` badges).
+In compliance with the project rule against broken links and honest capability descriptions:
+- **Interactive Product Variant Demonstration**: Rings / Noor Diamond Band links point directly to the existing valid route `/poc/product` (tagged with `"Active POC"` badges). This route is an **interactive product variant demonstration** (proving dynamic pricing recalculation across 3 metal/purity variants: 14KT Yellow, 18KT Yellow, 18KT Rose Gold), not a complete bespoke ring customizer.
 - **Existing Showcase**: Design System links point directly to `/design-system`.
 - **Existing Operations**: Business Hub links point directly to `/business-hub`.
-- **Forthcoming Catalogue Destinations**: All general sub-links map to valid homepage routes with query parameters (`/?category=rings&style=solitaire`, etc.). Clicking these links executes client-side navigation without 404 errors or broken page states.
+- **Planned Catalogue Destinations**: Category query-parameter URLs (`/?category=rings&style=solitaire`, etc.) are **planned catalogue destinations**. Actual catalogue filtering, faceted search, and product discovery are scheduled for **Phase 6.3**. These links are not currently operational as active catalogue filters; they route safely to the demonstration homepage with query parameters to satisfy the non-broken-link invariant without claiming unimplemented inventory or filtering capabilities.
 
 ---
 
@@ -118,7 +118,7 @@ In compliance with the project rule against broken links:
 
 | Accessibility Area | Implementation Details | Validation Status |
 |---|---|---|
-| **Semantic Navigation** | `<header>`, `<nav aria-label="Main Storefront Categories">`, `<ul role="menubar">`, `<button role="menuitem">`. | **VERIFIED** |
+| **Semantic Navigation** | `<header>`, `<nav aria-label="Main Storefront Categories">`, `<ul>`, `<li>`, and `<button type="button">` with `aria-expanded` and `aria-controls`. Standard website navigation using native `Tab` and `Shift+Tab` keyboard traversal without application-style `role="menubar"` or `role="menuitem"` patterns. | **VERIFIED** |
 | **ARIA State Tracking** | `aria-expanded` toggles dynamically on mega-menu and mobile accordion buttons; `aria-controls` binds triggers to menus. | **VERIFIED** |
 | **Dialog Accessibility** | `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, `aria-describedby` on Search Overlay, Mobile Drawer, and Utility Modals. | **VERIFIED** |
 | **Focus Trapping** | Custom zero-dependency focus trapping in Search Overlay and Mobile Drawer; Tab never leaks to background DOM. | **VERIFIED** |

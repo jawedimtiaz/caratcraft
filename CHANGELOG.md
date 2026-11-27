@@ -7,6 +7,15 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased]
 
+### Fixed - Phase 6.1 Navigation Accessibility & Semantics Correction
+- **Semantic Website Navigation Pattern (`app/components/navigation/global-header.tsx`)**:
+  - Removed application-style `role="menubar"`, `role="none"`, `role="menuitem"`, and `aria-haspopup="true"` from desktop navigation.
+  - Aligned navigation with standard accessible website conventions using semantic `<nav aria-label="Main Storefront Categories">`, standard `<ul>` and `<li>`, and `<button type="button">` triggers with `aria-expanded` and `aria-controls`.
+  - Preserved standard browser keyboard traversal with `Tab` and `Shift+Tab`, plus `Escape` dismissal and focus restoration to the trigger button.
+- **Accurate Scope & Destination Descriptions (`app/components/navigation/navigation-data.ts`, `app/components/navigation/mega-menu.tsx`, `docs/STOREFRONT_NAVIGATION_SPECIFICATION.md`)**:
+  - Clarified that `/poc/product` is an interactive product variant demonstration (proving dynamic pricing recalculation across 3 metal/purity variants: 14KT Yellow, 18KT Yellow, 18KT Rose Gold), rather than a full bespoke ring customizer.
+  - Clarified that category query-parameter URLs (`/?category=...`) are planned catalogue destinations with active catalogue filtering and product discovery scheduled for Phase 6.3.
+
 ### Added - Phase 6.1: Global Navigation & Luxury Mega-Menu
 - **Master Global Storefront Header (`app/components/navigation/global-header.tsx`)**:
   - Implemented responsive header combining brand micro-bar (`"Explore Our Collections • Crafted for Every Occasion • Personal Showroom Assistance"`), Jawed Jewellers wordmark, 8 desktop category menuitems, utility action buttons (Search, Wishlist, Shopping Bag), and mobile hamburger trigger.

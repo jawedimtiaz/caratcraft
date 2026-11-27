@@ -163,19 +163,17 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
           className="hidden md:flex items-center justify-center border-t border-neutral-100 py-1"
           aria-label="Main Storefront Categories"
         >
-          <ul className="flex items-center gap-1 lg:gap-2 flex-wrap justify-center" role="menubar">
+          <ul className="flex items-center gap-1 lg:gap-2 flex-wrap justify-center">
             {STOREFRONT_NAVIGATION.map((cat: CategoryNavData) => {
               const isOpen = activeMegaMenu === cat.id;
               const menuId = `mega-menu-${cat.id}`;
               return (
-                <li key={cat.id} role="none" className="relative">
+                <li key={cat.id} className="relative">
                   <button
                     ref={(el) => {
                       categoryBtnRefs.current[cat.id] = el;
                     }}
                     type="button"
-                    role="menuitem"
-                    aria-haspopup="true"
                     aria-expanded={isOpen}
                     aria-controls={menuId}
                     id={`nav-btn-${cat.id}`}
