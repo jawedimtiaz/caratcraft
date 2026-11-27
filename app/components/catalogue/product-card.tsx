@@ -110,7 +110,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           {/* Product Title */}
           <h3 className="font-serif text-sm sm:text-base font-medium text-[#0F172A] line-clamp-1 group-hover:text-[#B45309] transition-colors">
             <Link
-              to="/poc/product"
+              to={`/product/${product.slug}`}
               data-testid={`product-link-${product.id}`}
               className="focus:outline-none focus:underline"
             >

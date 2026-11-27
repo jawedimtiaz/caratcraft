@@ -178,6 +178,50 @@ All 24 required test scenarios were directly automated and executed via Playwrig
 | **PLP-22b**| Zero Overflow: Desktop Compact | 1280 × 720 | `scrollWidth <= clientWidth` | **PASS** | ~1.5s |
 | **PLP-22c**| Zero Overflow: Mobile Standard | 390 × 844 | `scrollWidth <= clientWidth` | **PASS** | ~1.6s |
 | **PLP-22d**| Zero Overflow: Mobile Compact | 375 × 812 | `scrollWidth <= clientWidth` | **PASS** | ~1.5s |
+
+---
+
+## 8. Phase 6.4 Product Detail Page (PDP) Automated Test Results
+
+Executed on 2026-11-27 via `npx playwright test tests/product-detail.spec.ts` against local Cloudflare Workers `workerd` runtime (`http://127.0.0.1:8787`).
+Suite includes `tests/product-detail.spec.ts` (30 scenarios, 60 total test runs across Chromium Desktop and Mobile Chrome):
+
+| Test ID | Scenario Description | Viewport | Target / Assertion | Status | Duration |
+|---|---|---|---|---|---|
+| **PDP-01** | Dynamic PDP Route Rendering | Desktop Chrome | `/product/noor-celestial-diamond-band` loads with 200 OK and luxury title | **PASS** | ~3.0s |
+| **PDP-02** | Product Title, SKU & Badges | Desktop Chrome | Title, SKU badge, rating badge, and merchandising tag are visible | **PASS** | ~2.1s |
+| **PDP-03** | Invalid Product Slug Graceful 404 | Desktop Chrome | Non-existent slug renders 404 container with catalogue recovery links | **PASS** | ~1.1s |
+| **PDP-04** | Gallery 1:1 Aspect Ratio & Counter | Desktop Chrome | Gallery renders square aspect ratio with fractional counter (1/4) | **PASS** | ~1.7s |
+| **PDP-05** | Thumbnail Selection & Active Angle | Desktop Chrome | Thumbnail click swaps main image and updates active angle badge | **PASS** | ~1.7s |
+| **PDP-06** | Enlarged Image Viewer Modal | Desktop Chrome | Zoom modal opens on click, closes via close button and Escape key | **PASS** | ~2.1s |
+| **PDP-07** | Gallery Keyboard Arrow Controls | Desktop Chrome | ArrowRight / ArrowLeft cycle slides across active gallery | **PASS** | ~1.7s |
+| **PDP-08** | Metal Selection & Swatch States | Desktop Chrome | Selecting Rose Gold updates active swatch and query parameter | **PASS** | ~1.9s |
+| **PDP-09** | Purity Selection & Price Update | Desktop Chrome | Switching 18KT to 14KT recalculates pricing and updates query param | **PASS** | ~2.1s |
+| **PDP-10** | Diamond Quality Selection | Desktop Chrome | Selecting VVS updates quality description and query param | **PASS** | ~2.2s |
+| **PDP-11** | Unsupported Variants Disabled | Desktop Chrome | Unsupported combinations are visually disabled (`opacity-40 cursor-not-allowed`) | **PASS** | ~1.7s |
+| **PDP-12** | Deterministic Variant Pricing | Desktop Chrome | Price formatted in INR with currency symbol and updates cleanly | **PASS** | ~2.1s |
+| **PDP-13** | Ring Size Selection & mm Labels | Desktop Chrome | Selecting Size 14 displays circumference (54 mm circ.) and diameter (17.2 mm dia.) | **PASS** | ~2.1s |
+| **PDP-14** | Ring Size Validation on Purchase | Desktop Chrome | Unselected size prompts validation error; valid size opens feedback modal | **PASS** | ~2.0s |
+| **PDP-15** | Ring Size Guide Modal Open/Close | Desktop Chrome | Modal opens, shows manual measurement tutorial, closes via button/Esc | **PASS** | ~2.0s |
+| **PDP-16** | Dual-Column Size Metric Table | Desktop Chrome | Size guide table displays both Inner Circumference (mm) & Inner Diameter (mm) | **PASS** | ~2.1s |
+| **PDP-17** | Category Tailoring (Non-Ring) | Desktop Chrome | Non-ring products (earrings) do not render ring size selectors | **PASS** | ~1.8s |
+| **PDP-18** | Transparent Price Breakup Table | Desktop Chrome | Itemized accordion displays Gold, Diamonds, Making (with discount), 3% GST | **PASS** | ~1.8s |
+| **PDP-19** | Mandatory Pricing Disclosure | Desktop Chrome | Visible disclosure: "Illustrative demonstration pricing only..." | **PASS** | ~1.9s |
+| **PDP-20** | Indian PIN Code Validation | Desktop Chrome | 6-digit PIN input rejects invalid length, calculates simulated delivery | **PASS** | ~2.5s |
+| **PDP-21** | Delivery Simulation Disclosure | Desktop Chrome | Notice: "Demonstration estimate only. No live courier connected." | **PASS** | ~1.9s |
+| **PDP-22** | Technical Specifications Table | Desktop Chrome | Itemized specs with neutral craftsmanship note (no unverified claims) | **PASS** | ~1.9s |
+| **PDP-23** | Add to Bag Demonstration Modal | Desktop Chrome | Action opens honest demonstration modal explaining Phase 6.5 | **PASS** | ~1.8s |
+| **PDP-24** | Wishlist Demonstration Modal | Desktop Chrome | Wishlist toggle opens honest demonstration feedback modal | **PASS** | ~2.1s |
+| **PDP-25** | Related Products Recommendations | Desktop Chrome | Curated recommendations grid renders designs from same category | **PASS** | ~1.8s |
+| **PDP-26** | URL Query Parameter Sync | Desktop Chrome | Selections sync into deep-linkable URL search parameters | **PASS** | ~2.1s |
+| **PDP-27** | Refresh Preserves Variant State | Desktop Chrome | Browser reload restores exact variant configuration from URL | **PASS** | ~2.2s |
+| **PDP-28** | Browser Back/Forward Traversal | Desktop Chrome | Browser history navigation restores prior variant selections | **PASS** | ~2.1s |
+| **PDP-29** | Mobile Sticky Purchase Bar | Mobile Standard | Fixed bottom purchase bar (<768px) displays live price and CTA | **PASS** | ~1.8s |
+| **PDP-30a**| Zero Overflow: Desktop Ultra | 1440 × 900 | `scrollWidth <= clientWidth` | **PASS** | ~1.9s |
+| **PDP-30b**| Zero Overflow: Desktop Compact | 1280 × 720 | `scrollWidth <= clientWidth` | **PASS** | ~1.7s |
+| **PDP-30c**| Zero Overflow: Mobile Standard | 390 × 844 | `scrollWidth <= clientWidth` | **PASS** | ~1.6s |
+| **PDP-30d**| Zero Overflow: Mobile Compact | 375 × 812 | `scrollWidth <= clientWidth` | **PASS** | ~1.5s |
+| **FULL**   | Full Test Suite Regression | Chromium & Mobile | 212 total tests: 196 passed, 16 skipped, 0 failed across all suites | **PASS** | ~7.4m |
 | **PLP-23** | Homepage Category Integration | Desktop Chrome | Category rail card clicks navigate cleanly to `/catalogue?category=...` | **PASS** | ~2.4s |
 | **PLP-24** | Honest Demo Modals (Wishlist & Bag) | Desktop Chrome | Heart and Add to Bag buttons open honest demonstration notice modals | **PASS** | ~1.9s |
 | **REG-01..98**| Full Regression Suite | Desktop & Mobile | All 98 prior tests (Nav, Home, POC, DS) pass identically with zero breaks | **PASS** | ~3.5m |
