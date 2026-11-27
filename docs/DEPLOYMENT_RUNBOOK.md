@@ -1,0 +1,67 @@
+# Deployment Runbook & Environment Operations
+
+This document establishes the deployment strategy, environment separation, safety guardrails, and demo reset procedures for CaratCraft.
+
+> [!WARNING]
+> **Phase 1 Restriction**: No deployment to Cloudflare or production hosting is authorised during Phase 1. This document serves as the operational guide for Phase 10 demo deployment.
+
+---
+
+## 1. Deployment Architecture
+
+```mermaid
+flowchart TD
+    UserBrowser["Shopper & Staff Browsers"] --> CFEdge["Cloudflare Global Anycast Edge"]
+    subgraph CloudflareWorker["Cloudflare Worker Runtime (V8 Isolate)"]
+        RequestHandler["React Router Server Request Handler"]
+        StaticAssets["Static Asset Pipeline (/build/client)"]
+    end
+    CFEdge --> RequestHandler
+    CFEdge --> StaticAssets
+    RequestHandler --> PostgREST["HTTPS PostgREST API"]
+    subgraph SupabasePlatform["Supabase Managed Platform"]
+        PostgREST --> PostgresDB["PostgreSQL Database (RLS Enforced)"]
+        SupabaseAuth["Supabase GoTrue Auth"]
+        SupabaseStorage["Supabase Media Storage"]
+    end
+    RequestHandler --> SupabaseAuth
+    StaticAssets -.-> SupabaseStorage
+```
+
+---
+
+## 2. Non-Production Demo Safeguards
+
+To prevent accidental confusion with a production e-commerce store:
+1. **Persistent Visual Demo Watermark**: A floating top banner and footer note declaring:
+   `"DEMO ENVIRONMENT — Jawed Jewellers Demonstration Platform by Jawed Web Studio. Fictional demo records only. No real orders are fulfilled."`
+2. **Simulated Payment Gateways Only**: Payment gateways remain in mock mode. Clicking "Pay" triggers an interactive demo confirmation modal rather than reaching external payment provider checkout screens.
+3. **Simulated Communication**: Form submissions and WhatsApp actions display in-app toast notifications simulating message dispatch; no live SMS or WhatsApp messages are transmitted.
+4. **Isolated Database Tenancy**: Demo data operates on a standalone demo database containing synthetic records with no real client customer data.
+
+---
+
+## 3. Demo Data Reset Runbook
+
+During client presentations, prospective clients or evaluators may create test enquiries, schedule appointments, or add items to cart. To restore CaratCraft to pristine demonstration condition:
+
+### Procedure:
+1. Access the Business Hub at `/admin` using demonstration credentials.
+2. Navigate to **Settings > Demo Controls**.
+3. Click **Reset Demonstration Data**.
+4. The server action executes the database reset transaction:
+   - Purges all records from `appointments`, `enquiries`, `enquiry_activities`, `demo_order_items`, and `demo_orders`.
+   - Re-inserts the default demonstration seed dataset (8 pre-configured enquiries, 4 upcoming showroom appointments, 5 sample completed orders).
+   - Preserves core catalog products and category structures.
+
+---
+
+## 4. Phase 10 Deployment Execution Checklist
+
+When authorized to deploy the demo in Phase 10:
+- [ ] Verify `npm.cmd run typecheck` and `npm.cmd run lint` pass with zero errors.
+- [ ] Run Playwright smoke tests against local preview server (`npm.cmd run test:e2e`).
+- [ ] Confirm environment variables in Cloudflare dashboard (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `DEMO_WATERMARK=true`).
+- [ ] Deploy worker bundle via `npx.cmd wrangler deploy`.
+- [ ] Validate live demo URL on mobile and desktop viewports.
+- [ ] Verify rollback command: `npx.cmd wrangler rollback <deployment-id>`.
