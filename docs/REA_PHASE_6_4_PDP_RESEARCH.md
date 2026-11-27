@@ -73,8 +73,9 @@ A diverse cross-section of representative fine jewellery categories was selected
 
 ### 4.1 Desktop Two-Column Layout Proportions
 On desktop ($1440\text{px}$ and $1280\text{px}$), the PDP employs an asymmetric 2-column layout inside `main` (`1424.8px` wide at `1440x900`):
-- **Left Column (Media & Imagery)**: Measures `952px` wide (~66.8% of `main`), displaying a 2-column grid of `472px x 472px` (`1:1`) media tiles with an `8px` gutter (`x=0` and `x=480`).
-- **Right Column (Product Information & Purchasing Controls)**: Starts at `x=972.8px` (~33.2% of `main`, ~452px container / ~320–400px content width). Remains sticky alongside the gallery, ensuring purchasing controls and pricing remain immediately actionable while scrolling down the media grid.
+- **Left Column (Media & Imagery)**: Measures `952px` wide (~66.8% of `main`, corresponding to approximately 8 columns in a 12-column grid), displaying a 2-column grid of `472px x 472px` (`1:1`) media tiles with an `8px` gutter (`x=0` and `x=480`).
+- **Right Column (Product Information & Purchasing Controls)**: Starts at `x=972.8px` (~33.2% of `main`, ~452px container width, corresponding to approximately 4 columns in a 12-column grid). Remains sticky alongside the gallery, ensuring purchasing controls and pricing remain immediately actionable while scrolling down the media grid.
+- **Proportion Reconciliation Note**: Earlier heuristic notes estimated this division as roughly 58%/42% (or 7/5 columns); precise viewport DOM element bounding telemetry confirms the exact desktop measured ratio is **~67% / 33% (952px / 452px)**.
 - **Responsive Switch Point**: At ~`847px` container width (and mobile `390x844`), the page transitions into a clean single-column vertical stack with top anchor jump tabs (`Customise | Delivery & Stores | Details | Reviews`), a single full-width swipe carousel, and a sticky bottom CTA bar.
 
 ### 4.2 Top-to-Bottom Section Sequence
@@ -188,7 +189,7 @@ On desktop ($1440\text{px}$ and $1280\text{px}$), the PDP employs an asymmetric 
 ## 8. Scenario E: Ring Size & Customisation
 
 1. **Available Size Options (Observed & Verified)**:
-   - Indian standard ring sizes ranging from **Size 5 (`44.8 mm`) through Size 25 (`64.7 mm`)** (21 distinct sizes total).
+   - Indian standard ring sizes on the investigated diamond ring PDP (`JR13134-1YS300`) range from **Size 5 (`44.8 mm`) through Size 25 (`64.7 mm`)** (21 distinct sizes total).
    - Each size displays inner circumference in millimeters:
      - `Size 5 (44.8 mm)`
      - `Size 10 (50.0 mm)`
@@ -198,15 +199,31 @@ On desktop ($1440\text{px}$ and $1280\text{px}$), the PDP employs an asymmetric 
      - `Size 20 (60.0 mm)`
      - `Size 25 (64.7 mm)`
    - Each size card displays real-time inventory status: `in Stock!`, `Only 1 left!`, `Only 2 left!`, or `Made to Order`.
-2. **Size Selection Mechanics & Dynamic Impact**:
+
+2. **Crucial Distinction: Inner Circumference vs. Inner Diameter**:
+   - **Observable Measurement Metric**: CaratLane's UI label `12 (51.8 mm)` displays **inner circumference** ($c = \pi \times d$).
+   - **Corresponding Inner Diameter**: The inner diameter ($d = c / \pi$) for Size 12 is $\frac{51.8}{\pi} \approx 16.5\text{ mm}$.
+   - **Physical Clarification**: Stating $51.8\text{ mm}$ as "diameter" was an anatomical impossibility (over $5\text{ cm}$ wide, wider than a wrist). Both units must be clearly distinguished in specifications and sizing charts:
+     - Metric circumference: `mm circ.`
+     - Metric diameter: `mm dia.`
+
+3. **Comparative Product & Surface Size Ranges**:
+   - **Investigated Product Detail Page (PDP)**: Sizes **5 to 25** (21 distinct sizes, $44.8\text{ mm}$ to $64.7\text{ mm}$ circumference).
+   - **Catalogue / PLP Filter Sidebar**: Sizes **1 to 30** (broadest catalogue gamut spanning children's rings, toe rings, and oversized men's bands).
+   - **Core Fast-Shipping Demonstration Stock**: Sizes **10 to 18** (the standard commercial bell curve; peripheral sizes 5–9 and 19–25 are manufactured made-to-order).
+   - **Resolution of Previous 6–25 Heuristic**: The initial `6–25` notation was an unverified heuristic prior to exact variant enumeration; the verified DOM exhibits sizes 5–25.
+
+4. **Size Selection Mechanics & Dynamic Impact**:
    - Size is pre-selected by default to **Size 12**.
    - Inside the `CUSTOMISE` drawer, clicking a different size dynamically recalculates:
      - **Price**: On 18KT Yellow Gold, switching from Size 12 to Size 20 increased the estimated price from `₹69,492` to `₹71,076` (and MRP from `₹75,627` to `₹77,486`) due to an increase in precious metal weight from `2.480g` to `3.030g`.
      - **Delivery Timeline**: In-stock sizes (Size 12) qualify for `Free Delivery Tomorrow 3PM-4PM` (for metro PIN 110001), whereas made-to-order sizes (Size 20) push the delivery estimate to ~3-4 weeks (`Free Delivery by 22nd Dec`).
-3. **Ring Size Guide & Educational Modals**:
+
+5. **Ring Size Guide & Educational Modals**:
    - **`LEARN HOW`**: Positioned below the variant bar on the PDP; opens an instructional video tutorial demonstrating manual measurement using a ribbon and millimeter ruler.
    - **`Size Guide`**: Positioned inside the `CUSTOMISE` drawer; opens a multi-tab modal allowing customers to order a free physical Ring Sizer (`Order Now`, delivered in 4–5 business days) or consult the sizing chart.
-4. **Validation Behavior**:
+
+6. **Validation Behavior**:
    - The reference PDP always initializes with an active default size (Size 12) to prevent dead-end cart clicks. In CaratCraft, size selection for rings will be explicitly prompted if unselected.
 
 ---
@@ -358,12 +375,12 @@ The specifications section is structured as a 2-tab interface (`[PRODUCT DETAILS
 
 | Observation ID | Scenario | Product / URL | Primary Evidence ID | Classification | Key Finding / Observation Summary |
 |---|---|---|---|---|---|
-| `OBS-PDP-6.4-01` | A: Structure | `JR13134-1YS300` | `ev_c724db8daa0ad0bf...` | **OBSERVED** | 58/42% asymmetric 2-column layout; sticky right-hand product panel; H1 title + rating. |
+| `OBS-PDP-6.4-01` | A: Structure | `JR13134-1YS300` | `ev_c724db8daa0ad0bf...` | **OBSERVED** | Asymmetric 2-column split (Left Gallery 952px / ~67%, Right Buy Box 452px / ~33% inside 1424.8px desktop container); sticky right-hand product panel; H1 title + rating. |
 | `OBS-PDP-6.4-02` | B: Gallery | `JR13134-1YS300` | `ev_c724db8daa0ad0bf...` | **OBSERVED** | 4 high-res square 1:1 image assets; inline zoom interaction; alternate model & pedestal shots. |
 | `OBS-PDP-6.4-03` | B: Media Rail | `UE07964-8Y0000` | `ev_c0e3e30f5f763247...` | **OBSERVED** | 8 thumbnail slides including video slide and colorPill metal finish slide. |
 | `OBS-PDP-6.4-04` | C: Metal | `JR13134-1YS300` | `ev_c724db8daa0ad0bf...` | **OBSERVED** | Metal options (Yellow, White, Rose Gold) update price, SKU suffix, and image rendering. |
 | `OBS-PDP-6.4-05` | D: Purity | `JR13134-1YS300` | `ev_c724db8daa0ad0bf...` | **OBSERVED** | 14KT vs 18KT gold purity selection recalculates gold weight (g) and total retail price. |
-| `OBS-PDP-6.4-06` | E: Ring Size | `JR13134-1YS300` | `ev_c724db8daa0ad0bf...` | **OBSERVED** | Indian sizes 6–25 with mm inner diameter; size guide modal with measuring instructions. |
+| `OBS-PDP-6.4-06` | E: Ring Size | `JR13134-1YS300` | `ev_c724db8daa0ad0bf...` | **OBSERVED** | Indian sizes 5–25 with mm inner circumference (e.g. Size 12 = 51.8 mm circ. / ~16.5 mm inner diameter); size guide modal with measuring instructions. |
 | `OBS-PDP-6.4-07` | F: Pricing | `JR13134-1YS300` | `ev_c724db8daa0ad0bf...` | **OBSERVED** | Selling price (₹57,720) vs MRP (₹61,812); promotional banner "Flat 50% off on Making Charges". |
 | `OBS-PDP-6.4-08` | F: Breakup | `JR13134-1YS300` | `ev_c724db8daa0ad0bf...` | **OBSERVED** | Two-tab interface (`PRODUCT DETAILS` and `PRICE BREAKUP`); itemized Gold, Diamond, Making, GST. |
 | `OBS-PDP-6.4-09` | G: Specs | `JR13134-1YS300` | `ev_c724db8daa0ad0bf...` | **OBSERVED** | Exact specifications: Net wt 2.480g, Gross wt 2.524g, 40 diamonds (0.221ct, FG-SI), Width 7.74mm. |
@@ -392,7 +409,7 @@ All components to be located under `app/components/pdp/`:
 - `ring-size-guide-modal.tsx`: Interactive measurement guide with mm circumference chart and international conversion.
 - `delivery-pincode-checker.tsx`: 6-digit Indian pincode input with simulated delivery estimates (2-day metro vs 4-day rest of India).
 - `price-breakdown-table.tsx`: Transparent itemized cost breakdown (Gold, Diamond, Making Charges, 3% GST).
-- `product-specifications-accordion.tsx`: Collapsible details (Gross/Net weight, Stone specs, Dimensions, Hallmark).
+- `product-specifications-accordion.tsx`: Collapsible details (Gross/Net weight, Stone specs, Dimensions, Craftsmanship & Quality Standards).
 - `related-products-carousel.tsx`: Catalogue-driven recommendation slider with navigation chevrons.
 - `sticky-mobile-purchase-bar.tsx`: Fixed bottom bar for viewports $< 768\text{px}$ with live price and Add to Bag button.
 
