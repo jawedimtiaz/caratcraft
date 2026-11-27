@@ -11,7 +11,7 @@ This document evaluates the approved and candidate technologies for CaratCraft, 
 | **Framework** | React Router Framework Mode | v8.5.3 (v8 line) | **VERIFIED ACTIVE** | Unified Vite SSR plugin; builds client and server in < 800ms; seamless hydration |
 | **Language** | TypeScript | v5.9.3 (strict) | **VERIFIED ACTIVE** | Strict composite configs (`tsconfig.json`, `tsconfig.cloudflare.json`), full typegen |
 | **Styling** | Tailwind CSS | v4.2.2 | **VERIFIED ACTIVE** | `@tailwindcss/vite` integration; total compiled CSS 21.58 KB (gzip 4.89 KB) |
-| **Edge Runtime** | Cloudflare Workers | workerd (Wrangler v4.168.0) | **VERIFIED ACTIVE** | V8 Isolates; sub-50ms cold SSR; instant routing; verified on port 8787. 788.21 KiB total upload vs 64 MiB limit. |
+| **Edge Runtime** | Cloudflare Workers | workerd (Wrangler v4.168.0) | **VERIFIED ACTIVE** | V8 Isolates; sub-50ms cold SSR; instant routing; verified on port 8787. 788.21 KiB Total Upload represents approximately 1.20% of 64 MiB uncompressed limit (no compressed limit; gzip is informational). |
 | **Database** | Supabase PostgreSQL | PostgreSQL 15+ | **ASSESSED READY** | Evaluated HTTPS PostgREST architecture; zero TCP pool exhaustion. Latency 15–35ms estimated unverified. |
 | **Authentication**| Supabase Auth | GoTrue (`@supabase/ssr`) | **ASSESSED READY** | Cookie-based edge session validation via request/response headers |
 | **Storage** | Supabase Storage | S3-compatible | **ASSESSED READY** | Presigned uploads and Cloudflare edge CDN caching model verified |

@@ -168,8 +168,8 @@ env.VALUE_FROM_CLOUDFLARE ("Hello from Cloudflare")      Environment Variable
 - **Total Upload Size**: **788.21 KiB** (Gzip: **165.23 KiB**).
 - **Server Build Artifact**: Conclusively verified as included (`build/server/index.js` plus 3 ESM modules totalling 749.29 KiB).
 - **Static Assets Attached**: 13 client files from `build/client`.
-- **Cloudflare Workers Script Limit Compliance**: Cloudflare Workers currently permits worker script payloads up to **64 MiB** uncompressed (and 10 MiB compressed). The CaratCraft POC upload size of 788.21 KiB represents **~1.2% of the permissible 64 MiB limit**, confirming vast headroom for full storefront and Business Hub logic.
-- **Correction of Outdated Limits**: All previous claims or assumptions citing an outdated "1 MB Free-tier limit" are formally retracted as obsolete.
+- **Cloudflare Workers Script Limit Compliance**: Cloudflare Workers enforces a **64 MiB uncompressed Worker script limit** across both Free and Paid plans, with no compressed-size limit. Wrangler `Total Upload` is the authoritative measurement (gzip size is informational only). The CaratCraft POC upload size of 788.21 KiB represents **approximately 1.20% of the permissible 64 MiB limit**, confirming vast headroom for full storefront and Business Hub logic.
+- **Correction of Outdated Limits**: All previous claims or assumptions citing an outdated "1 MB Free-tier limit" or "10 MB compressed limit" are formally retracted as obsolete.
 
 
 ---

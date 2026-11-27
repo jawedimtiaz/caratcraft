@@ -72,8 +72,8 @@ Before executing full Cloudflare deployment in Phase 10, the following proof-of-
 1. **Local Worker Emulation (`wrangler dev`)**:
    - Verify that `npm run dev` with `@cloudflare/vite-plugin` successfully executes SSR loaders in a simulated workerd environment on Windows 11.
 2. **Bundle Size Budget**:
-   - Cloudflare Workers Free/Standard tier enforces a 1MB compressed worker script limit.
-   - Verify that the compiled server bundle (`build/server/index.js`) remains well below 800KB gzipped by keeping business logic modular and tree-shakeable.
+   - Cloudflare Workers enforces a 64 MiB uncompressed worker script limit across Free and Paid plans (with no compressed limit; gzip is informational).
+   - Verify that the compiled server bundle (`build/server/index.js`) remains lean by keeping business logic modular and tree-shakeable.
 3. **Environment Bindings Check**:
    - Ensure environment variables (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `VITE_DEMO_MODE`) are passed cleanly via `context.cloudflare.env`.
 

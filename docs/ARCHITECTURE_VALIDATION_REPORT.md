@@ -83,8 +83,8 @@ An empirical dry-run verification was executed via `npx.cmd wrangler deploy --ou
 - **Actual Total Upload Size**: **788.21 KiB** (Gzip: **165.23 KiB**).
 - **Server Build Artifact**: **Included** (`build/server/index.js` + 3 attached worker modules: `assets/fog-of-war-DIxnrUZU.js` [126.92 KiB], `assets/rolldown-runtime-nwr4M8im.js` [1.47 KiB], `assets/server-build-CAoPthSo.js` [620.89 KiB]).
 - **Client Static Assets**: 13 files from `build/client` attached.
-- **Worker Script Size Limit Analysis**: Cloudflare Workers currently enforces an uncompressed script limit of **64 MiB** (and 10 MiB compressed) across standard worker deployments. Our total uncompressed upload of **788.21 KiB** constitutes **less than 1.2%** of this 64 MiB limit.
-- **Outdated Limits Retracted**: Any legacy documentation citing a "1 MB Free-tier limit" is obsolete; Cloudflare's contemporary platform permits up to 64 MiB uncompressed worker assets.
+- **Worker Script Size Limit Analysis**: Cloudflare Workers currently enforces an uncompressed Worker script limit of **64 MiB**, applying equally across both Free and Paid plans with no compressed-size limit. Wrangler's `Total Upload` is the authoritative measurement (the gzip size is informational only). Our total uncompressed upload of **788.21 KiB** constitutes **approximately 1.20%** of this 64 MiB limit.
+- **Outdated Limits Retracted**: Any legacy documentation citing a "1 MB Free-tier limit" or "10 MB compressed limit" is obsolete; Cloudflare's contemporary platform permits up to 64 MiB uncompressed worker script size across all tiers.
 
 ---
 
@@ -126,7 +126,7 @@ Supabase integration was assessed against edge runtime constraints:
 | **R-P4-02** | PowerShell script execution restrictions with `.ps1` | Medium | High | Always invoke package manager via `npm.cmd` and `npx.cmd`. | **RESOLVED** |
 | **R-P4-03** | React Router v8 Framework Mode adoption & version consistency | Low | Low | Standardized on React Router v8 (`8.5.3`) with `@cloudflare/vite-plugin` (`1.70.2`). Documented that `@react-router/cloudflare` is superseded. | **RESOLVED** |
 | **R-P4-04** | Accidental use of Node.js-only libraries in loaders | High | Low | Enforce strict lint rules and verify builds against `wrangler dev` in local V8 isolate. | **CONTROLLED** |
-| **R-P4-05** | Cloudflare Workers script limits (64 MiB uncompressed limit) | High | Low | Actual Total Upload is 788.21 KiB (gzip 165.23 KiB), representing ~1.2% of Cloudflare's 64 MiB limit. Outdated 1 MB limit claim retracted. | **CONTROLLED** |
+| **R-P4-05** | Cloudflare Workers script limits (64 MiB uncompressed limit) | High | Low | Actual Total Upload is 788.21 KiB (gzip 165.23 KiB informational), representing approximately 1.20% of Cloudflare's 64 MiB limit (applies to Free and Paid plans with no compressed-size limit). Outdated 1 MB and 10 MB limit claims retracted. | **CONTROLLED** |
 
 ---
 

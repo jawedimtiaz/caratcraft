@@ -14,7 +14,10 @@ and this project adheres to strict evidence-based verification before marking ta
 - **Cloudflare Upload Size Measurement (`wrangler deploy --dry-run`)**:
   - Measured exact dry-run Total Upload size: **788.21 KiB** (gzip **165.23 KiB**).
   - Verified inclusion of all server build artifacts (`build/server/index.js` + 3 ESM chunks: `fog-of-war-DIxnrUZU.js` [126.92 KiB], `rolldown-runtime-nwr4M8im.js` [1.47 KiB], `server-build-CAoPthSo.js` [620.89 KiB]) and 13 static assets.
-  - Formally retracted obsolete "1 MB Free-tier limit" claim. Documented Cloudflare Workers' contemporary **64 MiB uncompressed script limit** (our POC uses ~1.2% of this limit).
+  - Finalized Cloudflare Workers size limits: documented the contemporary **64 MiB uncompressed script limit** applying equally across Free and Paid plans with **no compressed-size limit**.
+  - Confirmed Wrangler `Total Upload` is the authoritative measurement (gzip is informational only).
+  - Corrected calculation to state that 788.21 KiB represents **approximately 1.20%** of the 64 MiB limit.
+  - Formally retracted all obsolete references to "1 MB Free-tier limit" and "10 MB compressed limit".
 - **Supabase Latency Estimate Governance**:
   - Re-labeled the 15–35ms Mumbai latency claim in `docs/SUPABASE_INTEGRATION_ASSESSMENT.md` as an unverified theoretical network estimate. Confirmed that no live Supabase connection or service was provisioned.
 - **Repository Hygiene**:
