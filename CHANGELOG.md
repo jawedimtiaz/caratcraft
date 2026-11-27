@@ -7,6 +7,13 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased]
 
+### Added - Phase 6.2 REA Homepage Deep-Dive Research
+- **Evidence-Based Reference Research (`docs/REA_PHASE_6_2_HOMEPAGE_RESEARCH.md`)**:
+  - Executed progressive-scroll browser scenario captures using REA on `https://www.caratlane.com/` across 4 viewports: Desktop 1440x900 (`ev_9b9f34b7399e6f9bc7b6fad2cdcf85ea8e637d18ef021bdc04a73769eeede69d`), Desktop 1280x720 (`ev_2174a7519ddee3fd8c100bce4226d4ae49a7e956ce1646b6643a9e7f4035e3e8`), Mobile 390x844 (`ev_abf9ee4e06036655efe738268a808522af1e0b44b4d685f40db3e6554d008a5e`), and Mobile 375x812 (`ev_87ba0e05ace36529c3a21aed425f1452166427c97e8259bba4db3c4f3b5ec6f4`).
+  - Documented master 12-section layout sequence from Global Header down to SEO footer cloud.
+  - Analyzed responsive patterns: horizontal touch snap-scroll for Popular Categories, 16:6 desktop vs 1:1 mobile hero crop, dual-tabbed product showcase ("Picks for You": Latest vs Bestsellers), and mobile footer accordion disclosures.
+  - Specified 10-section implementation architecture for Jawed Jewellers reusing Phase 5 design tokens and Phase 6.1 global navigation.
+
 ### Fixed - Phase 6.1 Navigation Accessibility & Semantics Correction
 - **Semantic Website Navigation Pattern (`app/components/navigation/global-header.tsx`)**:
   - Removed application-style `role="menubar"`, `role="none"`, `role="menuitem"`, and `aria-haspopup="true"` from desktop navigation.

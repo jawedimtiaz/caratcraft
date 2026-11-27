@@ -40,6 +40,10 @@ This document records the installation, configuration, health verification, and 
 | **OBS-STR-01**| `https://www.caratlane.com/stores` | Desktop (1280x720) | 10.38s | `ev_ee5e23fa6d61c9c1923659b5e615595ac29e0dc5a591fcdf51f577377b33489c` | **HIGH** (Controlled Replay) |
 | **OBS-MOB-01**| `https://www.caratlane.com/` | Mobile (375x812, DPR 2) | 10.60s | `ev_f3e82c1e9c4760de7c117e744bcdec5d2720d9626e65d712201000f9046ef62f` | **HIGH** (Controlled Replay) |
 | **OBS-MOB-02**| `https://www.caratlane.com/jewellery/rings.html` | Mobile (375x812, DPR 2) | 12.22s | `ev_9e9a4094b4330b4c4e821fe6f63ec654a4f02aac94006de9c70dd710580a8b02` | **HIGH** (Controlled Replay) |
+| **OBS-HP-6.2-01** | `https://www.caratlane.com/` | Desktop (1440x900) | 16.20s | `ev_9b9f34b7399e6f9bc7b6fad2cdcf85ea8e637d18ef021bdc04a73769eeede69d` | **HIGH** (Controlled Replay) |
+| **OBS-HP-6.2-02** | `https://www.caratlane.com/` | Desktop (1280x720) | 15.80s | `ev_2174a7519ddee3fd8c100bce4226d4ae49a7e956ce1646b6643a9e7f4035e3e8` | **HIGH** (Controlled Replay) |
+| **OBS-HP-6.2-03** | `https://www.caratlane.com/` | Mobile (390x844, DPR 3) | 16.50s | `ev_abf9ee4e06036655efe738268a808522af1e0b44b4d685f40db3e6554d008a5e` | **HIGH** (Controlled Replay) |
+| **OBS-HP-6.2-04** | `https://www.caratlane.com/` | Mobile (375x812, DPR 2) | 15.40s | `ev_87ba0e05ace36529c3a21aed425f1452166427c97e8259bba4db3c4f3b5ec6f4` | **HIGH** (Controlled Replay) |
 
 ---
 
@@ -82,3 +86,9 @@ This document records the installation, configuration, health verification, and 
 - **Network Payload Inspections**: Passive inspection adhered to privacy redaction guidelines; raw API request/response bodies containing proprietary schemas were not harvested.
 - **Transactional Gating**: Checkout submission, real payment processing, SMS OTP delivery, and live account authentication were not performed to strictly comply with ethical research guidelines.
 - **Backend Architecture**: Pricing engine algorithms, warehouse ERP synchronisation, and gold rate recalculation cron jobs are backend proprietary logic and remain categorized as `[UNKNOWN]`.
+
+---
+
+## 6. Phase 6.2 Homepage Deep-Dive Follow-Up
+
+In Phase 6.2, a dedicated homepage deep-dive investigation was conducted using REA's `capture_browser_scenario` across 4 viewport resolutions (1440x900, 1280x720, 390x844, 375x812) with progressive scroll hydration. Complete findings, section inventory, responsive comparisons, and the proposed Jawed Jewellers implementation plan are documented in [`docs/REA_PHASE_6_2_HOMEPAGE_RESEARCH.md`](./REA_PHASE_6_2_HOMEPAGE_RESEARCH.md).
