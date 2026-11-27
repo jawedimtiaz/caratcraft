@@ -32,16 +32,36 @@ This document tracks execution status, evidence, and acceptance gating across al
 | **P2.6** | **Investigation F: Responsive & Mobile Layout** | **DONE** | Executed mobile scenarios (375x812, DPR 2.0) across homepage and PLP. Captured mobile drawer, 2-column product grid, bottom floating action bar (`Sort` / `Filter (N)`), and bottom sheets.<br>Evidence: `ev_f3e82c1e9c4760de7c117e744bcdec5d2720d9626e65d712201000f9046ef62f`, `ev_9e9a4094b4330b4c4e821fe6f63ec654a4f02aac94006de9c70dd710580a8b02`.<br>Deliverable: `docs/CARATLANE_MOBILE_ANALYSIS.md`. |
 | **P2.7** | **Clean-Room Functional Specification** | **DONE** | Authored comprehensive CaratCraft functional specification for **Jawed Jewellers** including feature comparison matrix, client-side pricing formula, Business Hub CRM lead stages, and demo boundaries.<br>Deliverables: `docs/CARATCRAFT_FUNCTIONAL_SPECIFICATION.md`, `docs/REA_RESEARCH_REPORT.md`. |
 
-**Phase 2 Overall Status**: **READY FOR APPROVAL**
+**Phase 2 Status**: **ACCEPTED & COMPLETE**
 
 ---
 
-## Phase 3 — Requirements & User Journey Specification (Next Phase)
+## Phase 3 — Requirements, User Journeys & Implementation Blueprint
+
+| Task ID | Task Description | Status | Evidence & Deliverable Reference |
+|---|---|---|---|
+| **P3.1** | **User Personas & Role Permissions** | **DONE** | Defined 6 detailed personas (Shopper, Registered Customer, Consultant, Showroom Manager, Catalog Admin, Agency Admin) with explicit demo vs production permission boundaries.<br>Deliverable: `docs/USER_PERSONAS.md`. |
+| **P3.2** | **Storefront Functional Requirements** | **DONE** | Authored comprehensive specifications across all 16 public storefront areas (Homepage, Navigation, PLP, Search/Filters/Sort, Cards, PDP, Gallery, Variants, Stones, Pricing Breakup, Wishlist, Bag Drawer, Pincode Checker, Enquiries, Appointments, Store Locator).<br>Deliverable: `docs/STOREFRONT_REQUIREMENTS.md`. |
+| **P3.3** | **Business Hub Functional Requirements** | **DONE** | Authored complete specifications across all 11 back-office modules (Executive Dashboard, Catalogue CRUD, Collections, Customers, Lead Kanban Pipeline, Staff Assignment, Follow-Up Timeline, Appointments, Branches, Staff Roster, Demo Orders, Demo Reset).<br>Deliverable: `docs/BUSINESS_HUB_REQUIREMENTS.md`. |
+| **P3.4** | **Gherkin Acceptance Scenarios** | **DONE** | Formalized executable user stories (`Given-When-Then`) directly mapping personas to Playwright test specifications.<br>Deliverable: `docs/USER_STORIES_AND_ACCEPTANCE_CRITERIA.md`. |
+| **P3.5** | **Complete Customer Journey Maps** | **DONE** | Authored 9 Mermaid flowcharts covering storefront discovery, checkout, showroom booking, and CRM operations, with deferred production boundaries clearly marked.<br>Deliverable: `docs/CUSTOMER_JOURNEYS.md`. |
+| **P3.6** | **Interactive UI States Specification** | **DONE** | Specified 8 interaction states (Initial, Loading, Success, Empty, Validation Error, Server Error, Disabled, Confirmation) for all key forms, selectors, drawers, and tables. Zero decorative controls.<br>Deliverable: `docs/UI_INTERACTION_STATES.md`. |
+| **P3.7** | **Jewellery Pricing Engine Specification**| **DONE** | Defined independent demo pricing model with 5 distinct formulas (Plain Gold, Diamond Studded, Gemstones, Solitaires, Silver) with transparent breakup mathematics and rounding rules.<br>Deliverable: `docs/JEWELLERY_PRICING_SPECIFICATION.md`. |
+| **P3.8** | **Synthetic Demonstration Datasets** | **DONE** | Created structured JSON datasets containing fictional Indian jewellery records (3 Branches, 5 Staff, 8 Categories, 6 Collections, Products, Variants, Customers, Enquiries, Appointments, Demo Orders).<br>Deliverable: `docs/SYNTHETIC_DEMO_DATA.md`. |
+| **P3.9** | **Non-Functional Requirements** | **DONE** | Documented measurable NFR criteria across 12 domains: Performance (LCP $\le 2.0s$), WCAG 2.1 AA Accessibility, SEO, Edge V8 Isolate constraints, Security, and Demo isolation.<br>Deliverable: `docs/NON_FUNCTIONAL_REQUIREMENTS.md`. |
+| **P3.10**| **Architecture Readiness Review** | **DONE** | Evaluated React Router v7 on Cloudflare Workers, HTTPS PostgREST data access, bundle size budgets, and zero architecture alteration requirement.<br>Deliverable: `docs/ARCHITECTURE_READINESS_REVIEW.md`. |
+| **P3.11**| **Master Implementation Blueprint** | **DONE** | Synthesized overall system architecture, route map, component hierarchy, state flow, and execution roadmap for Phases 4 through 12.<br>Deliverable: `docs/CARATCRAFT_IMPLEMENTATION_BLUEPRINT.md`. |
+
+**Phase 3 Overall Status**: **READY FOR APPROVAL**
+
+---
+
+## Phase 4 — Luxury Design System & Interactive Prototype (Next Phase)
 
 | Task ID | Task Description | Status | Planned Scope |
 |---|---|---|---|
-| **P3.1** | **User Stories & Acceptance Criteria** | Planned | Formalize shopper and showroom staff user stories with Gherkin scenarios. |
-| **P3.2** | **Wireframe Flow Mapping** | Planned | Map ASCII/Mermaid wireframe flows for Storefront and Business Hub pages. |
-| **P3.3** | **Interactive State Specifications** | Planned | Specify loading, error, empty, active, and form validation states. |
-| **P3.4** | **Synthetic Demo Dataset Definition** | Planned | Define seed catalogue items, categories, collections, mock pincodes, and demo branches. |
-| **P3.5** | **Phase 3 Acceptance Gate** | Planned | Review specifications with user before design system implementation. |
+| **P4.1** | **Tailwind Luxury Token Configuration** | Planned | Configure brand colour palette (Deep Emerald `#064E3B`, Warm Gold `#D97706`, Soft Champagne `#FEF3C7`, Velvet Dark `#0F172A`), typography scales, and custom luxury shadows. |
+| **P4.2** | **Core Component Library Implementation** | Planned | Implement accessible, reusable UI components (`Button`, `Badge`, `Modal`, `Drawer`, `Toast`, `Input`). |
+| **P4.3** | **Interactive Prototype Wireframes** | Planned | Build interactive visual prototype demonstrating PDP variant switching and Business Hub Kanban drag-and-drop. |
+| **P4.4** | **Cross-Device Visual Validation** | Planned | Verify prototype aesthetics and contrast across desktop and simulated mobile viewports. |
+| **P4.5** | **Phase 4 Acceptance Gate** | Planned | Review interactive prototype with user before commencing Phase 5 Storefront development. |

@@ -7,6 +7,32 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased]
 
+### Added - Phase 3: Requirements, User Journeys & Implementation Blueprint
+- **User Personas & Permissions Matrix**:
+  - `docs/USER_PERSONAS.md`: Detailed profiles for Shopper, Registered Customer, Showroom Consultant, Showroom Manager, Catalog Admin, and Agency Admin with clear demo vs production permission boundaries.
+- **Functional Requirements Specifications**:
+  - `docs/STOREFRONT_REQUIREMENTS.md`: Complete functional requirements across all 16 public storefront areas (Homepage, Navigation, PLP, Search/Filters/Sort, Cards, PDP, Gallery, Variants, Stones, Pricing Breakup, Wishlist, Bag Drawer, Pincode Checker, Enquiries, Appointments, Store Locator).
+  - `docs/BUSINESS_HUB_REQUIREMENTS.md`: Complete functional requirements across all 11 back-office modules (Executive Dashboard, Catalogue CRUD, Collections, Customers, Lead Kanban Pipeline, Staff Assignment, Follow-Up Timeline, Appointments, Branches, Staff Roster, Demo Orders, Demo Reset).
+- **Executable User Stories & Acceptance Criteria**:
+  - `docs/USER_STORIES_AND_ACCEPTANCE_CRITERIA.md`: Formal Gherkin scenarios (`Given-When-Then`) covering variant customization, faceted filters, pincode lookup, VIP appointments, checkout, lead assignment, product publishing, and demo reset.
+- **End-to-End Customer Journey Maps**:
+  - `docs/CUSTOMER_JOURNEYS.md`: 9 detailed Mermaid flowcharts mapping customer and operational flows, explicitly marking deferred future production integrations.
+- **Interactive UI States Specification**:
+  - `docs/UI_INTERACTION_STATES.md`: Complete state matrix defining 8 operational states (Initial, Loading, Success, Empty, Validation Error, Server Error, Disabled, Confirmation) across all major UI components. Zero decorative controls.
+- **Jewellery Pricing Engine Specification**:
+  - `docs/JEWELLERY_PRICING_SPECIFICATION.md`: Independent configurable demo pricing model with 5 distinct formulas for Plain Gold, Diamond Studded, Gemstones, Solitaires, and Silver jewellery, complete with tax and rounding rules.
+- **Synthetic Demonstration Datasets**:
+  - `docs/SYNTHETIC_DEMO_DATA.md`: Structured JSON seed datasets containing fictional Indian jewellery records (3 Branches, 5 Staff, 8 Categories, 6 Collections, Products, Variants, Customers, Enquiries, Appointments, Demo Orders).
+- **Non-Functional Requirements**:
+  - `docs/NON_FUNCTIONAL_REQUIREMENTS.md`: Measurable criteria across 12 domains: Performance (LCP $\le 2.0s$), WCAG 2.1 AA Accessibility, SEO, Edge V8 Isolate constraints, Security, and Demo isolation.
+- **Architecture Readiness Review**:
+  - `docs/ARCHITECTURE_READINESS_REVIEW.md`: Evaluated React Router v7 on Cloudflare Workers, HTTPS PostgREST data access, bundle size budgets, and zero architecture alteration requirement.
+- **Master Implementation Blueprint**:
+  - `docs/CARATCRAFT_IMPLEMENTATION_BLUEPRINT.md`: Comprehensive system blueprint synthesizing route map, component hierarchy, state flow, and execution roadmap for Phases 4 through 12.
+- **Project Tracking Updates**:
+  - `docs/IMPLEMENTATION_TRACKER.md`: Marked Phase 3 tasks complete and detailed Phase 4 scope.
+  - `docs/PROJECT_MASTER_PLAN.md`: Updated 12-phase roadmap status.
+
 ### Added - Phase 2: REA-Powered Reference Research
 - **Structured REA Investigation Evidence Records**:
   - `OBS-HP-01` (Desktop Homepage): Evidence `ev_bb39f129afa13660a0955236878ef20880c60cb7bf6c766dbed8db1132c5c0d8`.
