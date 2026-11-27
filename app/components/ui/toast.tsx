@@ -84,7 +84,7 @@ export const ToastViewport: React.FC<ToastProps> = ({ toasts, onDismiss }) => {
               type="button"
               onClick={() => onDismiss(toast.id)}
               aria-label="Dismiss notification"
-              className="cursor-pointer -mr-1 -mt-1 p-1 rounded-md text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#b45309]"
+              className="cursor-pointer -mr-1 -mt-1 p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#b45309]"
             >
               <svg
                 className="w-4 h-4"

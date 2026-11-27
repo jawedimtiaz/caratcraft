@@ -10,23 +10,23 @@ export const FooterFoundation: React.FC = () => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             <div>
               <span className="text-xl" aria-hidden="true">💎</span>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#064e3b] mt-1">100% Certified</h4>
-              <p className="text-[11px] text-neutral-600 mt-0.5">SGL, IGI & GIA Lab Graded</p>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#064e3b] mt-1">Explore Our Collections</h4>
+              <p className="text-[11px] text-neutral-600 mt-0.5">Curated demonstration catalogue</p>
             </div>
             <div>
-              <span className="text-xl" aria-hidden="true">🏷️</span>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#064e3b] mt-1">BIS Hallmarked</h4>
-              <p className="text-[11px] text-neutral-600 mt-0.5">14KT, 18KT & 22KT Pure Gold</p>
+              <span className="text-xl" aria-hidden="true">✨</span>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#064e3b] mt-1">Jewellery Design</h4>
+              <p className="text-[11px] text-neutral-600 mt-0.5">Contemporary & heritage motifs</p>
             </div>
             <div>
-              <span className="text-xl" aria-hidden="true">🛡️</span>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#064e3b] mt-1">Insured Shipping</h4>
-              <p className="text-[11px] text-neutral-600 mt-0.5">Doorstep delivery nationwide</p>
+              <span className="text-xl" aria-hidden="true">🤝</span>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#064e3b] mt-1">Personal Showroom Assistance</h4>
+              <p className="text-[11px] text-neutral-600 mt-0.5">Consultation & guidance workflows</p>
             </div>
             <div>
-              <span className="text-xl" aria-hidden="true">🏬</span>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#064e3b] mt-1">Showroom VIP</h4>
-              <p className="text-[11px] text-neutral-600 mt-0.5">Patna & Regional Flagships</p>
+              <span className="text-xl" aria-hidden="true">🌟</span>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#064e3b] mt-1">Crafted for Every Occasion</h4>
+              <p className="text-[11px] text-neutral-600 mt-0.5">Celebration & everyday concepts</p>
             </div>
           </div>
         </Container>

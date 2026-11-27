@@ -15,7 +15,7 @@ export const HeaderFoundation: React.FC<HeaderFoundationProps> = ({
     <header className="border-b border-neutral-200 bg-white sticky top-0 z-40 shadow-xs">
       {/* Top micro bar */}
       <div className="bg-[#064e3b] text-white text-[11px] py-1.5 px-4 text-center tracking-wider font-medium">
-        <span>Complimentary Insured Pan-India Express Delivery &bull; BIS Hallmarked 100% Certified Natural Jewellery</span>
+        <span>Explore Our Collections &bull; Crafted for Every Occasion &bull; Personal Showroom Assistance</span>
       </div>
 
       <Container size="lg">

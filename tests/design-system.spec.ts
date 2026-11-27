@@ -76,7 +76,7 @@ test.describe("CaratCraft Phase 5 — Design System & Core UI Components", () =>
     await expect(page.getByTestId("badge-success")).toHaveText("In Stock • Ships in 24 Hrs");
     await expect(page.getByTestId("badge-warning")).toHaveText("Only 2 Left in Patna");
     await expect(page.getByTestId("badge-error")).toHaveText("Made to Order (14 Days)");
-    await expect(page.getByTestId("badge-info")).toHaveText("SGL Certified Natural");
+    await expect(page.getByTestId("badge-info")).toHaveText("Showroom Assistance");
   });
 
   // Test 5: Input controls, typing and accessible validation
@@ -145,8 +145,8 @@ test.describe("CaratCraft Phase 5 — Design System & Core UI Components", () =>
     await expect(dialog).not.toBeVisible();
   });
 
-  // Test 7: Drawer open, interaction and dismissal
-  test("7. Drawer opens, displays cart contents, and dismisses on Escape", async ({
+  // Test 7: Drawer open, focus trap, interaction, and dismissal with focus restoration
+  test("7. Drawer opens, traps focus, handles Escape and restores trigger focus", async ({
     page,
   }) => {
     await page.goto("/design-system");
@@ -160,15 +160,36 @@ test.describe("CaratCraft Phase 5 — Design System & Core UI Components", () =>
     await expect(drawer).toHaveAttribute("aria-modal", "true");
     await expect(page.getByText("Noor Diamond Band").first()).toBeVisible();
 
-    // Press Escape to dismiss
+    // Verify initial focus enters the drawer (close button is focused)
+    const closeBtn = page.getByRole("button", { name: "Close drawer" });
+    await expect(closeBtn).toBeFocused();
+
+    // Verify keyboard focus trap: Tab to next element
+    await page.keyboard.press("Tab");
+    const checkoutBtn = page.getByTestId("btn-drawer-checkout");
+    await expect(checkoutBtn).toBeFocused();
+
+    // Tab wraps back to first element (close button)
+    await page.keyboard.press("Tab");
+    await expect(closeBtn).toBeFocused();
+
+    // Shift+Tab wraps back to last element (checkout button)
+    await page.keyboard.press("Shift+Tab");
+    await expect(checkoutBtn).toBeFocused();
+
+    // Press Escape to dismiss drawer
     await page.keyboard.press("Escape");
     await expect(drawer).not.toBeVisible();
+
+    // Verify focus restoration to original trigger
+    await expect(openBtn).toBeFocused();
 
     // Reopen and close via close button
     await openBtn.click();
     await expect(drawer).toBeVisible();
-    await page.getByRole("button", { name: "Close drawer" }).click();
+    await closeBtn.click();
     await expect(drawer).not.toBeVisible();
+    await expect(openBtn).toBeFocused();
   });
 
   // Test 8: Toast notifications trigger and dismiss
@@ -235,5 +256,47 @@ test.describe("CaratCraft Phase 5 — Design System & Core UI Components", () =>
     await dsLink.click();
     await expect(page).toHaveURL(/\/design-system/);
     await expect(page.getByTestId("showcase-title")).toBeVisible();
+  });
+
+  // Test 11: Touch target sizes meet minimum 44x44px standard
+  test("11. Touch targets meet minimum 44x44 CSS pixels across button variants and icon controls", async ({
+    page,
+  }) => {
+    await page.goto("/design-system");
+
+    // Small action button
+    const smBtn = page.getByRole("button", { name: /Small Action/i });
+    await expect(smBtn).toBeVisible();
+    const smBox = await smBtn.boundingBox();
+    expect(smBox).not.toBeNull();
+    expect(smBox!.height).toBeGreaterThanOrEqual(44);
+    expect(smBox!.width).toBeGreaterThanOrEqual(44);
+
+    // Medium button
+    const mdBtn = page.getByTestId("btn-primary");
+    const mdBox = await mdBtn.boundingBox();
+    expect(mdBox).not.toBeNull();
+    expect(mdBox!.height).toBeGreaterThanOrEqual(44);
+    expect(mdBox!.width).toBeGreaterThanOrEqual(44);
+
+    // Drawer close button
+    const openDrawerBtn = page.getByTestId("btn-open-drawer");
+    await openDrawerBtn.click();
+    const drawerCloseBtn = page.getByRole("button", { name: "Close drawer" });
+    await expect(drawerCloseBtn).toBeVisible();
+    const drawerCloseBox = await drawerCloseBtn.boundingBox();
+    expect(drawerCloseBox).not.toBeNull();
+    expect(drawerCloseBox!.height).toBeGreaterThanOrEqual(44);
+    expect(drawerCloseBox!.width).toBeGreaterThanOrEqual(44);
+    await page.keyboard.press("Escape");
+
+    // Toast dismiss button
+    await page.getByTestId("btn-toast-info").click();
+    const toastDismissBtn = page.getByRole("button", { name: "Dismiss notification" }).first();
+    await expect(toastDismissBtn).toBeVisible();
+    const toastDismissBox = await toastDismissBtn.boundingBox();
+    expect(toastDismissBox).not.toBeNull();
+    expect(toastDismissBox!.height).toBeGreaterThanOrEqual(44);
+    expect(toastDismissBox!.width).toBeGreaterThanOrEqual(44);
   });
 });

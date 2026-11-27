@@ -57,7 +57,7 @@ export default function DesignSystemShowcase(_props: Route.ComponentProps) {
       <HeaderFoundation badgeText="Internal Design System Showcase">
         <Link
           to="/"
-          className="text-xs font-semibold text-[#064e3b] hover:text-[#043628] flex items-center gap-1 py-1.5 px-3 rounded-lg border border-emerald-200 bg-emerald-50/60"
+          className="text-xs font-semibold text-[#064e3b] hover:text-[#043628] flex items-center gap-1 py-2 px-3 min-h-[44px] min-w-[44px] rounded-lg border border-emerald-200 bg-emerald-50/60"
         >
           &larr; Storefront POC
         </Link>
@@ -115,8 +115,8 @@ export default function DesignSystemShowcase(_props: Route.ComponentProps) {
                 <h3 className="font-bold text-sm text-[#0f172a]">Deep Emerald</h3>
                 <p className="text-xs text-neutral-500">Primary Brand Token</p>
                 <div className="mt-2 pt-2 border-t border-neutral-100 text-[11px] space-y-0.5 text-neutral-600">
-                  <p>Text on White: <strong className="text-emerald-800">9.6:1 (AAA)</strong></p>
-                  <p>White on Emerald: <strong className="text-emerald-800">9.6:1 (AAA)</strong></p>
+                  <p>Text on White: <strong className="text-emerald-800">9.72:1 (AAA)</strong></p>
+                  <p>White on Emerald: <strong className="text-emerald-800">9.72:1 (AAA)</strong></p>
                 </div>
               </div>
 
@@ -128,8 +128,8 @@ export default function DesignSystemShowcase(_props: Route.ComponentProps) {
                 <h3 className="font-bold text-sm text-[#0f172a]">Heritage Gold</h3>
                 <p className="text-xs text-neutral-500">Accent & Focus Ring</p>
                 <div className="mt-2 pt-2 border-t border-neutral-100 text-[11px] space-y-0.5 text-neutral-600">
-                  <p>Text on White: <strong className="text-emerald-800">5.4:1 (AA)</strong></p>
-                  <p>On Champagne: <strong className="text-emerald-800">4.6:1 (AA)</strong></p>
+                  <p>Text on White: <strong className="text-emerald-800">5.02:1 (AA)</strong></p>
+                  <p>On Champagne: <strong className="text-emerald-800">4.51:1 (AA)</strong></p>
                 </div>
               </div>
 
@@ -141,8 +141,8 @@ export default function DesignSystemShowcase(_props: Route.ComponentProps) {
                 <h3 className="font-bold text-sm text-[#0f172a]">Soft Champagne</h3>
                 <p className="text-xs text-neutral-500">Subtle Background Tint</p>
                 <div className="mt-2 pt-2 border-t border-neutral-100 text-[11px] space-y-0.5 text-neutral-600">
-                  <p>Emerald on Tint: <strong className="text-emerald-800">8.2:1 (AAA)</strong></p>
-                  <p>Dark Slate on Tint: <strong className="text-emerald-800">14.2:1 (AAA)</strong></p>
+                  <p>Emerald on Tint: <strong className="text-emerald-800">8.73:1 (AAA)</strong></p>
+                  <p>Dark Slate on Tint: <strong className="text-emerald-800">16.03:1 (AAA)</strong></p>
                 </div>
               </div>
 
@@ -154,7 +154,7 @@ export default function DesignSystemShowcase(_props: Route.ComponentProps) {
                 <h3 className="font-bold text-sm text-[#0f172a]">Velvet Dark Slate</h3>
                 <p className="text-xs text-neutral-500">Primary Heading & Body</p>
                 <div className="mt-2 pt-2 border-t border-neutral-100 text-[11px] space-y-0.5 text-neutral-600">
-                  <p>Text on White: <strong className="text-emerald-800">16.5:1 (AAA)</strong></p>
+                  <p>Text on White: <strong className="text-emerald-800">17.85:1 (AAA)</strong></p>
                   <p>Maximum readability</p>
                 </div>
               </div>
@@ -196,7 +196,7 @@ export default function DesignSystemShowcase(_props: Route.ComponentProps) {
               <div className="border-b border-neutral-100 pb-4">
                 <span className="text-[11px] font-mono text-neutral-400">Heading 1 (30px/36px serif)</span>
                 <h1 className="font-serif text-2xl md:text-3xl font-bold text-[#064e3b] mt-1">
-                  Handcrafted Eternity Bands in 18KT Hallmarked Gold
+                  Handcrafted Eternity Bands & Fine Jewellery Concepts
                 </h1>
               </div>
 
@@ -210,7 +210,7 @@ export default function DesignSystemShowcase(_props: Route.ComponentProps) {
               <div className="border-b border-neutral-100 pb-4">
                 <span className="text-[11px] font-mono text-neutral-400">Body Large (16px/24px sans)</span>
                 <p className="font-sans text-base text-neutral-700 mt-1 max-w-3xl">
-                  Every piece crafted at Jawed Jewellers undergoes rigorous gemmological certification by independent labs, ensuring uncompromised purity, brilliant diamond fire, and enduring heirloom value.
+                  Explore our curated jewellery design concepts, showcasing traditional and contemporary motifs crafted for every demonstration occasion.
                 </p>
               </div>
 
@@ -225,7 +225,7 @@ export default function DesignSystemShowcase(_props: Route.ComponentProps) {
               <div>
                 <span className="text-[11px] font-mono text-neutral-400">Overline / Badge Label (11px uppercase tracking-widest)</span>
                 <p className="text-[11px] font-bold uppercase tracking-widest text-[#b45309] mt-0.5">
-                  BIS 916 HALLMARKED &bull; 100% CONFLICT-FREE NATURAL DIAMONDS
+                  CRAFTED FOR EVERY OCCASION &bull; PERSONAL SHOWROOM ASSISTANCE
                 </p>
               </div>
             </div>
@@ -273,7 +273,7 @@ export default function DesignSystemShowcase(_props: Route.ComponentProps) {
                   B. Sizing Scale
                 </h4>
                 <div className="flex flex-wrap items-center gap-3">
-                  <Button size="sm" variant="primary">Small Action (36px)</Button>
+                  <Button size="sm" variant="primary">Small Action (44px target)</Button>
                   <Button size="md" variant="primary">Standard Medium (44px)</Button>
                   <Button size="lg" variant="primary">Featured Large (48px)</Button>
                 </div>
@@ -327,7 +327,7 @@ export default function DesignSystemShowcase(_props: Route.ComponentProps) {
                 Made to Order (14 Days)
               </Badge>
               <Badge variant="info" withDot data-testid="badge-info">
-                SGL Certified Natural
+                Showroom Assistance
               </Badge>
             </div>
           </section>

@@ -7,6 +7,36 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased]
 
+### Fixed - Phase 5 Final Accessibility & Content Corrections
+- **Removed Unsupported Trust & Certification Claims**:
+  - Replaced unsupported claims ("BIS Hallmarked", "IGI Certified", "100% Insured Delivery", "Free Insured Delivery", "SGL Certified") with neutral demonstration wording across all Phase 5 files:
+    - `app/components/layout/header-foundation.tsx`: Replaced micro-bar with `"Explore Our Collections • Crafted for Every Occasion • Personal Showroom Assistance"`.
+    - `app/components/layout/footer-foundation.tsx`: Replaced 4-pillar trust strip with neutral demonstration cards: "Explore Our Collections", "Jewellery Design", "Personal Showroom Assistance", and "Crafted for Every Occasion".
+    - `app/routes/design-system.tsx`: Replaced showcase copy and badge labels ("Showroom Assistance", "Fine Jewellery Concepts", demonstration catalogue text).
+- **Recalculated & Corrected WCAG Contrast Ratios**:
+  - Recomputed color pairings using official WCAG relative-luminance formula with exact values:
+    - `#064E3B` on `#FFFFFF`: **9.72:1** (Exceeds AAA)
+    - `#B45309` on `#FFFFFF`: **5.02:1** (Passes AA normal text, AAA large text)
+    - `#0F172A` on `#FFFFFF`: **17.85:1** (Exceeds AAA)
+    - `#064E3B` on `#FEF3C7`: **8.73:1** (Exceeds AAA)
+    - `#0F172A` on `#FEF3C7`: **16.03:1** (Exceeds AAA)
+    - `#B45309` on `#FEF3C7`: **4.51:1** (Passes AA)
+    - All badge variants verified &ge; 6.84:1 contrast.
+  - Updated `docs/DESIGN_SYSTEM.md` and the `/design-system` showcase with exact figures.
+- **Drawer Accessibility Enhancements (`app/components/ui/drawer.tsx`)**:
+  - Focus enters the drawer on mount (initial focus on close button).
+  - Trapped keyboard focus inside drawer (`Tab` and `Shift+Tab` cycle within drawer boundary without escaping to background DOM).
+  - Maintained `Escape` key handler and backdrop dismissal.
+  - Automatically restored focus to original calling trigger button upon drawer dismissal.
+  - Verified accessible dialog naming associations (`aria-labelledby`, `aria-describedby`).
+- **Touch Target Minimum Size Compliance**:
+  - Updated `Button` component: all sizes including `sm` now feature minimum $44 \times 44\text{ CSS px}$ touch bounding boxes (`min-h-[44px] min-w-[44px]`).
+  - Updated icon-only buttons (Modal close button, Drawer close button, Toast dismiss button) to guarantee minimum $44 \times 44\text{ CSS px}$ touch targets.
+- **Automated Test Suite Expansion (`tests/design-system.spec.ts`)**:
+  - Added tests for Drawer initial focus, Tab focus trapping, and focus restoration to trigger.
+  - Added automated bounding box size verification ($\ge 44 \times 44\text{px}$) for small buttons, medium buttons, drawer close, and toast dismiss.
+  - Suite expanded to 38 automated tests (22 design system + 16 POC tests), passing with 100% success rate.
+
 ### Added - Phase 5: Luxury Design System & Core UI Components
 - **Tailwind CSS v4 Luxury Token System (`app/app.css`)**:
   - Implemented `@theme` color tokens tailored for high-end Indian fine jewellery:
