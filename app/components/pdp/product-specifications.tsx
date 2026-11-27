@@ -66,7 +66,7 @@ export const ProductSpecifications: React.FC<ProductSpecificationsProps> = ({
           Every piece in our catalogue reflects timeless artistry, hand-finished contours, and exacting precious metal standards. Explore our collections for personal showroom consultations and pieces crafted for every milestone.
         </p>
         <p className="text-[10px] text-[#64748B] mt-1.5 italic">
-          Demonstration Notice: Independent educational description. Does not constitute a live assay office certificate, insurance policy, or commercial warranty.
+          Demonstration Notice: Independent educational description and fictional atelier markings. Does not constitute an official Bureau of Indian Standards (BIS) hallmarking certificate, government assay stamp, live gemological laboratory report, insurance policy, or commercial warranty.
         </p>
       </div>
     </section>

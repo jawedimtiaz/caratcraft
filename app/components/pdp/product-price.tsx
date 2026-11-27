@@ -81,7 +81,7 @@ export const ProductPrice: React.FC<ProductPriceProps> = ({
           <span aria-hidden="true">🏷️</span> {makingChargeOffer}
         </span>
         <span data-testid="pdp-tax-notice" className="italic">
-          (Inclusive of all taxes & 3% GST)
+          (Illustrative demo pricing · Simulated 3% GST calculation)
         </span>
       </div>
 
@@ -91,7 +91,7 @@ export const ProductPrice: React.FC<ProductPriceProps> = ({
         className="text-[11px] leading-relaxed text-[#64748B] bg-white/80 p-2 rounded border border-[#E2E8F0]"
       >
         <span className="font-semibold text-[#0F172A]">Pricing Disclosure:</span>{" "}
-        Illustrative demonstration pricing only. Not a live jewellery quotation or billing calculation.
+        Illustrative demonstration pricing and simulated GST calculation only. Not a live jewellery quotation, tax invoice, or billing calculation. No statutory tax compliance claimed.
       </div>
     </section>
   );

@@ -85,21 +85,26 @@ export const ProductHeaderInfo: React.FC<ProductHeaderInfoProps> = ({ product })
         {product.subtitle}
       </p>
 
-      {/* Ratings & Social Proof Strip */}
-      <div className="flex items-center gap-3 pt-1 border-b border-[#F1F5F9] pb-3">
+      {/* Ratings & Social Proof Strip (Demonstration Disclosed) */}
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3 pt-1 border-b border-[#F1F5F9] pb-3 text-xs">
         <div
           data-testid="pdp-rating-badge"
-          className="flex items-center gap-1 bg-[#FEF3C7] text-[#92400E] px-2 py-0.5 rounded text-xs font-bold"
+          className="flex items-center gap-1 bg-[#FEF3C7] text-[#92400E] px-2 py-0.5 rounded font-bold"
         >
           <span aria-hidden="true">★</span>
           <span>{product.rating.toFixed(1)}</span>
         </div>
-        <span className="text-xs text-[#64748B]">
-          ({product.reviewCount} customer reviews)
+        <span aria-hidden="true" className="text-[#CBD5E1]">•</span>
+        <span data-testid="pdp-rating-disclosure-label" className="font-medium text-[#475569]">
+          Demo rating
         </span>
         <span aria-hidden="true" className="text-[#CBD5E1]">•</span>
-        <span className="text-xs font-medium text-[#064E3B]">
-          In Stock & Handcrafted
+        <span data-testid="pdp-review-count-label" className="text-[#64748B]">
+          {product.reviewCount} sample reviews
+        </span>
+        <span aria-hidden="true" className="text-[#CBD5E1]">•</span>
+        <span data-testid="pdp-header-stock-label" className="font-medium text-[#064E3B]">
+          Demo stock & Artisan craft
         </span>
       </div>
     </div>

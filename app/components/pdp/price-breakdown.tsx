@@ -123,10 +123,10 @@ export const PriceBreakdown: React.FC<PriceBreakdownProps> = ({
                   </td>
                 </tr>
 
-                {/* 6. Statutory GST */}
+                {/* 6. Simulated GST */}
                 <tr>
-                  <td className="p-2.5 font-medium text-[#0F172A]">3% Statutory GST</td>
-                  <td className="p-2.5">Statutory Central & State GST</td>
+                  <td className="p-2.5 font-medium text-[#0F172A]">Simulated 3% GST</td>
+                  <td className="p-2.5">Illustrative demo tax calculation (Not statutory billing)</td>
                   <td className="p-2.5 text-right font-mono font-medium text-[#0F172A]">
                     {formatCurrencyINR(breakup.gstAmount)}
                   </td>
@@ -135,7 +135,7 @@ export const PriceBreakdown: React.FC<PriceBreakdownProps> = ({
                 {/* 7. Total All-Inclusive Price */}
                 <tr className="bg-[#FEF3C7]/60 font-bold border-t-2 border-[#B45309]">
                   <td className="p-2.5 text-[#0F172A]" colSpan={2}>
-                    Total All-Inclusive Selling Price
+                    Total Illustrative Selling Price
                   </td>
                   <td className="p-2.5 text-right font-mono text-sm text-[#064E3B]">
                     {formatCurrencyINR(breakup.totalPrice)}
@@ -151,7 +151,7 @@ export const PriceBreakdown: React.FC<PriceBreakdownProps> = ({
             className="text-[11px] leading-relaxed text-[#64748B] bg-[#FAF8F5] p-2.5 rounded border border-[#E2E8F0]"
           >
             <span className="font-semibold text-[#0F172A]">Transparency Note:</span>{" "}
-            Illustrative demonstration pricing only. Not a live jewellery quotation or billing calculation.
+            Illustrative demonstration pricing and simulated GST calculation only. Not a live jewellery quotation, tax invoice, or billing calculation. No claim of statutory tax compliance.
           </div>
         </div>
       )}

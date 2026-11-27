@@ -69,13 +69,13 @@ function createAngleSvg(
              <rect x="-35" y="-120" width="70" height="260" rx="35" fill="#FDE68A" opacity="0.35" />
              <ellipse cx="0" cy="10" rx="55" ry="24" fill="none" stroke="url(#metalGrad_${angleType})" stroke-width="20" />
              <circle cx="0" cy="-14" r="12" fill="#064E3B" />`
-          : `<!-- Extreme Macro Setting Detail -->
+          : `<!-- Extreme Macro Setting Detail (Demonstration atelier monogram) -->
              <circle cx="0" cy="0" r="140" fill="none" stroke="url(#metalGrad_${angleType})" stroke-width="36" />
              <circle cx="0" cy="-50" r="45" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="4" />
              <circle cx="0" cy="-50" r="32" fill="#F8FAFC" />
              <line x1="-30" y1="-80" x2="-20" y2="-65" stroke="${metalFill}" stroke-width="6" stroke-linecap="round" />
              <line x1="30" y1="-80" x2="20" y2="-65" stroke="${metalFill}" stroke-width="6" stroke-linecap="round" />
-             <text x="0" y="55" font-family="sans-serif" font-size="12" font-weight="700" fill="#64748B" text-anchor="middle" letter-spacing="3">750 • JJ</text>`
+             <text x="0" y="55" font-family="sans-serif" font-size="11" font-weight="700" fill="#64748B" text-anchor="middle" letter-spacing="2">750 • JJ ATELIER (DEMO)</text>`
       }
     </g>
     <!-- View Badge -->
@@ -681,7 +681,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     sku: "JJ-NK-301",
     slug: "rani-sahiba-emerald-choker",
     title: "Rani Sahiba Emerald Choker",
-    subtitle: "Regal choker necklace featuring Zambian emerald cabochons and polki motifs",
+    subtitle: "Regal choker necklace featuring emerald-tone cabochons and polki motifs (Demo model)",
     category: "necklaces",
     metal: "Yellow Gold",
     purity: "22 KT",
@@ -704,7 +704,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     collection: "Rani Sahiba",
     weightGrams: 28.5,
     weightRange: ">6g",
-    description: "An opulent royal choker handcrafted in authentic 22KT gold adorned with hand-carved natural emerald stones.",
+    description: "An opulent royal choker handcrafted in authentic-look 22KT gold adorned with hand-carved emerald-tone stones (Fictional demonstration piece).",
     createdAt: "2026-11-06T10:00:00Z",
     isRing: false, // NO RING SIZE!
     defaultMetal: "Yellow Gold",
@@ -752,8 +752,8 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
       {
         title: "Gemstones",
         attributes: [
-          { name: "Primary Stone", value: "Natural Zambian Emeralds" },
-          { name: "Gemstone Weight", value: "5.70 ct" },
+          { name: "Primary Stone", value: "Emerald-tone gemstone · Fictional demonstration specification" },
+          { name: "Gemstone Weight", value: "5.70 ct (Simulated)" },
         ],
       },
     ],

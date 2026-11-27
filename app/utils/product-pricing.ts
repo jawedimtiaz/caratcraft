@@ -128,7 +128,7 @@ export function calculatePriceBreakup(
   // Subtotal before taxes
   const subtotal = metalValue + diamondValue + gemstoneValue + makingChargesNet;
 
-  // Statutory GST (3% uniform in India on fine jewellery)
+  // Simulated GST (3% illustrative demonstration rate modeling fine jewellery)
   const gstAmount = Math.round(subtotal * 0.03);
 
   // Final all-inclusive selling price

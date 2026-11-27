@@ -115,7 +115,7 @@ export const RingSizeSelector: React.FC<RingSizeSelectorProps> = ({
                   opt.inStock ? "text-[#064E3B]" : "text-[#B45309]"
                 }`}
               >
-                {opt.inStock ? "In Stock" : "Order"}
+                {opt.inStock ? "Demo stock" : "Simulated order"}
               </span>
             </button>
           );
@@ -124,8 +124,8 @@ export const RingSizeSelector: React.FC<RingSizeSelectorProps> = ({
 
       {/* Sizing Annotation Note */}
       <div className="flex items-center justify-between text-[11px] text-[#64748B] pt-1 border-t border-[#F1F5F9]">
-        <span>Standard in-stock: Sizes 10–18</span>
-        <span>Extended made-to-order: 5–9, 19–25</span>
+        <span>Illustrative availability: Sizes 10–18 (Demo stock)</span>
+        <span>Simulated made-to-order: 5–9, 19–25</span>
       </div>
     </div>
   );

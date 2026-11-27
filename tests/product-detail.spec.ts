@@ -14,13 +14,16 @@ test.describe("CaratCraft Phase 6.4 — Premium Product Detail Page (PDP)", () =
     await expect(page.getByTestId("pdp-breadcrumbs")).toBeVisible();
   });
 
-  // Test 2: Product title, SKU, and breadcrumbs
+  // Test 2: Product title, SKU, and ratings are displayed prominently with clear demo disclosures
   test("2. Product title, SKU, and ratings are displayed prominently", async ({ page }) => {
     await page.goto(`/product/${FLAGSHIP_SLUG}`);
 
     await expect(page.getByTestId("pdp-product-title")).toHaveText("Noor Celestial Diamond Band");
     await expect(page.getByTestId("pdp-sku-badge")).toContainText("JJ-RG-101");
     await expect(page.getByTestId("pdp-rating-badge")).toBeVisible();
+    await expect(page.getByTestId("pdp-rating-disclosure-label")).toHaveText("Demo rating");
+    await expect(page.getByTestId("pdp-review-count-label")).toContainText("sample reviews");
+    await expect(page.getByTestId("pdp-header-stock-label")).toContainText("Demo stock");
     await expect(page.getByTestId("pdp-merchandising-badge")).toHaveText("Bestseller");
   });
 
@@ -235,7 +238,7 @@ test.describe("CaratCraft Phase 6.4 — Premium Product Detail Page (PDP)", () =
     await expect(table).toBeVisible();
     await expect(table).toContainText("Precious Metal");
     await expect(table).toContainText("Making Charges");
-    await expect(table).toContainText("3% Statutory GST");
+    await expect(table).toContainText("Simulated 3% GST");
   });
 
   // Test 19: Synthetic pricing disclosure
@@ -245,8 +248,9 @@ test.describe("CaratCraft Phase 6.4 — Premium Product Detail Page (PDP)", () =
     const disclosure = page.getByTestId("pdp-pricing-disclosure");
     await expect(disclosure).toBeVisible();
     await expect(disclosure).toContainText(
-      "Illustrative demonstration pricing only. Not a live jewellery quotation or billing calculation."
+      "Illustrative demonstration pricing and simulated GST calculation only."
     );
+    await expect(disclosure).toContainText("No statutory tax compliance claimed.");
   });
 
   // Test 20: PIN-code validation
@@ -283,7 +287,14 @@ test.describe("CaratCraft Phase 6.4 — Premium Product Detail Page (PDP)", () =
 
     const specsSection = page.locator("[data-testid='pdp-specifications-section']:visible");
     await expect(specsSection).toBeVisible();
-    await expect(page.locator("[data-testid='craftsmanship-standards-note']:visible")).toBeVisible();
+    const craftNote = page.locator("[data-testid='craftsmanship-standards-note']:visible");
+    await expect(craftNote).toBeVisible();
+    await expect(craftNote).toContainText("Bureau of Indian Standards (BIS)");
+
+    // Also verify non-ring gemstone product specifications
+    await page.goto("/product/rani-sahiba-emerald-choker");
+    const chokerSpecs = page.locator("[data-testid='pdp-specifications-section']:visible");
+    await expect(chokerSpecs).toContainText("Emerald-tone gemstone · Fictional demonstration specification");
   });
 
   // Test 23: Add to Bag demonstration feedback
@@ -382,8 +393,8 @@ test.describe("CaratCraft Phase 6.4 — Premium Product Detail Page (PDP)", () =
     await expect(page.getByTestId("sticky-add-to-bag-button")).toBeVisible();
   });
 
-  // Test 30: Four-viewport zero horizontal overflow verification
-  test("30. Four standard viewports render with zero horizontal overflow", async ({ page }) => {
+  // Test 30: Four-viewport zero horizontal overflow & desktop 67/33 layout verification
+  test("30. Four standard viewports render with zero horizontal overflow", async ({ page, isMobile }) => {
     const viewports = [
       { width: 1440, height: 900 },
       { width: 1280, height: 720 },
@@ -402,6 +413,29 @@ test.describe("CaratCraft Phase 6.4 — Premium Product Detail Page (PDP)", () =
         scrollWidth,
         `Horizontal overflow detected at viewport ${vp.width}x${vp.height} (scrollWidth: ${scrollWidth}, clientWidth: ${clientWidth})`
       ).toBeLessThanOrEqual(clientWidth + 1); // 1px rounding tolerance
+
+      // On desktop viewports (1440x900 and 1280x720), verify asymmetric 67/33 layout
+      if (vp.width >= 1024 && !isMobile) {
+        const mediaCol = page.getByTestId("pdp-media-column");
+        const configCol = page.getByTestId("pdp-configuration-column");
+        const mediaBox = await mediaCol.boundingBox();
+        const configBox = await configCol.boundingBox();
+
+        expect(mediaBox).toBeTruthy();
+        expect(configBox).toBeTruthy();
+
+        if (mediaBox && configBox) {
+          const totalWidth = mediaBox.width + configBox.width;
+          const mediaRatio = mediaBox.width / totalWidth;
+          const configRatio = configBox.width / totalWidth;
+
+          // Asymmetric ratio should be approximately 67% media (0.64-0.70) and 33% config (0.30-0.36)
+          expect(mediaRatio).toBeGreaterThan(0.63);
+          expect(mediaRatio).toBeLessThan(0.70);
+          expect(configRatio).toBeGreaterThan(0.30);
+          expect(configRatio).toBeLessThan(0.37);
+        }
+      }
     }
   });
 });

@@ -132,7 +132,7 @@ export const RingSizeGuideModal: React.FC<RingSizeGuideModalProps> = ({
                               : "bg-[#B45309]/10 text-[#B45309]"
                           }`}
                         >
-                          {row.inStock ? "In Stock (Fast Ship)" : "Made to Order"}
+                          {row.inStock ? "Demo stock (Illustrative)" : "Simulated Order"}
                         </span>
                       </td>
                     </tr>
