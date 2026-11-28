@@ -110,4 +110,17 @@ Reference architecture research observed persistent wishlist bookmarking allowin
 - **SSR Neutrality & Synchronisation**: Neutral server render followed by client-side hydration in `useEffect`, supplemented with real-time cross-tab synchronisation via the native `storage` event.
 - **Boundaries**: Client-side demonstration persistence only; no backend, database, or live customer-account integration.
 
-The resulting implementation (`app/types/commerce.ts`, `app/utils/wishlist-storage.ts`, `app/context/wishlist-context.tsx`, `app/root.tsx`) has been formally verified and **ACCEPTED** under commit `8b91463`.
+The resulting implementation (`app/types/commerce.ts`, `app/utils/wishlist-storage.ts`, `app/context/wishlist-context.tsx`, `app/root.tsx`) has been formally verified and **ACCEPTED** under commit `8b91463` (documentation checkpoint: `635e1214f0037fd76f58e3932106838a2dc21d55`).
+
+---
+
+## 9. Phase 6.5.3 Wishlist UI & Interactions Implementation Cross-Reference
+
+Reference architecture research observed customer wishlist interactions integrated across storefront touchpoints—navigation headers, catalogue product cards, and configurator buy boxes—backed by a dedicated saved-items destination page. In Phase 6.5.3, an independent, accessible wishlist user interface was established for Jawed Jewellers:
+- **Global Header Badge & Entry**: Live dynamic badge counter rendering saved design tallies; semantic route link navigating directly to `/wishlist`.
+- **Catalogue Product Card Toggles**: Accessible heart icon buttons with `aria-pressed`, active ruby fill styling, and event propagation suppression ensuring card clicks do not trigger unintentional navigation to PDP.
+- **PDP Configurator & Sticky Bar Synchronization**: Bidirectional synchronization between the primary desktop configurator and mobile floating sticky bar, capturing multi-axis `SelectedConfiguration` snapshots as `preferredConfiguration`.
+- **Dedicated Storefront `/wishlist` Destination**: Responsive 1-to-3 column grid featuring canonical product hydration from synthetic catalogue data, fallback snapshot rendering, dual pricing, configuration chips, item removal, and an elegant empty state with direct catalogue exploration links.
+- **Boundaries**: Strictly front-end demonstration UI backed by the Phase 6.5.2 client-side storage architecture (`caratcraft_wishlist_v1`). Zero shopping bag, cart drawer, checkout, payment processing, or live customer-account integrations.
+
+The resulting implementation (`app/routes/wishlist.tsx`, `app/components/navigation/global-header.tsx`, `app/components/catalogue/product-card.tsx`, `app/components/pdp/product-configurator.tsx`, `app/components/pdp/sticky-mobile-purchase-bar.tsx`, `app/routes/product.tsx`, `app/routes.ts`, `tests/wishlist-ui.spec.ts`) has been formally verified and **ACCEPTED** under commit `f0f78d3b7362512ac82471639da689419629213b` (direct parent: `635e1214f0037fd76f58e3932106838a2dc21d55`).

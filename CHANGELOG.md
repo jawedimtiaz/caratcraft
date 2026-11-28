@@ -7,11 +7,58 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased]
 
+## [Phase 6.5.3] - 2026-11-28
+
+### Accepted - Phase 6.5.3: Wishlist UI & Interactions Implementation
+- **Status & Acceptance**:
+  - Formally accepted following comprehensive verification under implementation commit `f0f78d3b7362512ac82471639da689419629213b` (direct parent: `635e1214f0037fd76f58e3932106838a2dc21d55`).
+  - Quality verification: 32 dedicated Playwright wishlist UI tests passed (0 failed). Regression verification: 150 passed, 16 intentional mobile skips, 0 failed across Navigation, Wishlist State, Catalogue, and Product Detail Page suites (combined 182 passed, 16 skipped, 0 failed). TypeScript (0 errors), ESLint (0 errors, 0 warnings), and production build passed cleanly (Client: 172 modules, Server: 163 modules).
+  - Scope: Local commit only. Zero remote push. Zero deployment. No live payment, shopping bag drawer, cart checkout, customer authentication or external messaging.
+- **Global Header Counter & Entry (`app/components/navigation/global-header.tsx`)**:
+  - Connected `useWishlist()` hook to the storefront navigation header.
+  - Rendered real-time dynamic count badge (`data-testid="header-wishlist-badge"`) displaying live saved item tally only when hydrated and `wishlistCount > 0`.
+  - Replaced temporary demonstration modal trigger with semantic navigation `<Link to="/wishlist" data-testid="btn-wishlist-entry">`.
+  - Implemented dynamic accessible label (`Wishlist, X saved designs`).
+- **Catalogue Product Card Heart Interaction (`app/components/catalogue/product-card.tsx`)**:
+  - Connected `useWishlist()` with product-level toggle (`toggleWishlist(product)`).
+  - Implemented accessible button with `aria-pressed` reflecting saved status and dynamic label (`Add [Title] to wishlist` vs `Remove [Title] from wishlist`).
+  - Styled active heart with luxury ruby fill (`fill="#991B1B" text-[#991B1B]`) when saved.
+  - Implemented `e.preventDefault()` and `e.stopPropagation()` preventing accidental navigation to the PDP when clicking the heart button.
+- **Product Detail Page Wishlist Integration (`app/routes/product.tsx`, `app/components/pdp/product-configurator.tsx`, `app/components/pdp/sticky-mobile-purchase-bar.tsx`)**:
+  - Integrated `isWishlisted(product.id)` and `toggleWishlist(product, selection)` into PDP master layout.
+  - Preserved multi-axis configuration snapshot (`metal`, `purity`, `diamondQuality`, `ringSize`) as `preferredConfiguration` in stored `WishlistItem`.
+  - Synchronised desktop configurator button (`pdp-wishlist-button`) and mobile sticky bottom purchase bar button (`sticky-wishlist-button`) with unified state and ruby styling.
+- **Dedicated Storefront Wishlist Route (`app/routes/wishlist.tsx`, `app/routes.ts`)**:
+  - Registered `/wishlist` route in application routing hierarchy.
+  - Built responsive page layout with luxury breadcrumbs (`Home / Wishlist`), title (`My Wishlist`), and design count badge.
+  - Implemented canonical product hydration resolving full assets from `SYNTHETIC_CATALOGUE_PRODUCTS` by `productId`/`productSlug`, with defensive fallback to stored snapshot attributes.
+  - Displayed dual pricing (synthetic offer price vs fictional standard retail price) and configuration chips (`Rose Gold`, `18 KT`, `VVS`, `Size 14`).
+  - Implemented direct PDP link button (`View Design`) and item removal button (`wishlist-remove-btn-[id]`).
+  - Designed empty state (`wishlist-empty-state`) with luxury icon, informative guidance, and direct catalogue browsing link (`browse-catalogue-link`).
+- **Automated Test Suite (`tests/wishlist-ui.spec.ts`)**:
+  - Authored 16 dedicated Playwright test scenarios (32 test runs across Desktop Chromium and Mobile Chrome):
+    1. Header wishlist counter initially hidden/zero.
+    2. Adding a catalogue product updates header counter to 1.
+    3. Saved heart state appears visually and accessibly on product card.
+    4. Clicking heart again removes product from wishlist.
+    5. Product-card heart click does not trigger unintended card navigation.
+    6. Header wishlist icon navigates cleanly to `/wishlist`.
+    7. Wishlist route displays saved products accurately in responsive grid.
+    8. Wishlist product links navigate to correct PDP.
+    9. Remove control removes saved product from `/wishlist`.
+    10. Header count updates immediately after removal on `/wishlist`.
+    11. Empty wishlist state displays descriptive messaging and catalogue link.
+    12. PDP wishlist interaction saves correct product.
+    13. PDP selected configuration snapshot is preserved in wishlist state.
+    14. Desktop and mobile PDP wishlist buttons remain synchronised.
+    15. Wishlist state persists across browser page reloads.
+    16. Keyboard operation and accessible labels across all wishlist controls.
+
 ## [Phase 6.5.2] - 2026-11-28
 
 ### Accepted - Phase 6.5.2: Wishlist State & Storage Architecture Implementation
 - **Status & Acceptance**:
-  - Formally accepted following comprehensive verification under commit `8b91463`.
+  - Formally accepted following comprehensive verification under commit `8b91463` (documentation checkpoint: `635e1214f0037fd76f58e3932106838a2dc21d55`).
   - Quality verification: 26 dedicated Playwright wishlist state tests passed (0 failed). Regression verification: 102 passed, 12 intentional mobile skips, 0 failed across Catalogue and Product Detail Page suites (combined 128 passed, 12 skipped, 0 failed). TypeScript (0 errors), ESLint (0 errors, 0 warnings), and production build passed cleanly (Client: 170 modules, Server: 162 modules).
   - Scope: Local commit only. Zero remote push. Zero deployment. No live payment, inventory, customer authentication or external messaging.
 - **Shared Commerce Types (`app/types/commerce.ts`)**:

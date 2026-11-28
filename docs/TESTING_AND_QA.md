@@ -298,7 +298,60 @@ Suite includes `tests/wishlist-state.spec.ts` (13 scenarios across Desktop Chrom
 - **TypeScript Typecheck (`npm run typecheck`)**: Exit code 0 (Pass; `wrangler types && react-router typegen && tsc -b`).
 - **ESLint (`npm run lint`)**: Exit code 0 (Pass; zero warnings, zero errors).
 - **Production Build (`npm run build`)**: Exit code 0 (Pass; client 170 modules, server 162 modules).
-- **Accepted Implementation Commit**: `8b91463` (`feat(storefront): establish persistent wishlist state`).
+- **Accepted Implementation Commit**: `8b91463` (`feat(storefront): establish persistent wishlist state`; documentation checkpoint: `635e1214f0037fd76f58e3932106838a2dc21d55`).
+
+---
+
+## 10. Phase 6.5.3 Wishlist UI & Interactions Test Evidence
+
+Executed on 2026-11-28 via Playwright against the local Cloudflare Workers `workerd` runtime (`http://127.0.0.1:8787`).
+Suite includes `tests/wishlist-ui.spec.ts` (16 scenarios across Desktop Chromium and Mobile Chrome; 32 assertions total).
+
+> [!NOTE]
+> **Reporting Distinction**: The test evidence below documents the verified execution results reported by the Phase 6.5.3 implementation and read-only verification runs.
+
+| Test ID | Scenario Description | Target / Assertion | Status |
+|---|---|---|:---:|
+| **WL-UI-01** | Header Counter Initial State | Badge hidden when count is 0; accessible label reflects 0 items | **PASS** |
+| **WL-UI-02** | Catalogue Addition Updates Header | Adding a design increments header badge tally to 1 | **PASS** |
+| **WL-UI-03** | Catalogue Card Heart Saved State | Visual ruby fill and `aria-pressed="true"` reflect saved state | **PASS** |
+| **WL-UI-04** | Toggle Removal from Product Card | Clicking heart again removes design, resets badge, and sets `aria-pressed="false"` | **PASS** |
+| **WL-UI-05** | Prevention of Unintended Navigation | Clicking heart button uses `stopPropagation()` ensuring URL remains on `/catalogue` | **PASS** |
+| **WL-UI-06** | Header Navigation to `/wishlist` | Clicking header wishlist link navigates cleanly to `/wishlist` route | **PASS** |
+| **WL-UI-07** | Wishlist Route Populated Grid | Saved designs render in responsive grid with title, specs, and dual pricing | **PASS** |
+| **WL-UI-08** | Product Links from Wishlist to PDP | "View Design" button navigates cleanly to target `/product/:slug` PDP | **PASS** |
+| **WL-UI-09** | Item Removal from Wishlist Route | Clicking "Remove" purges design and triggers empty state when last item removed | **PASS** |
+| **WL-UI-10** | Header Counter Updates on Route Removal | Removing item on `/wishlist` immediately decrements/hides header badge | **PASS** |
+| **WL-UI-11** | Wishlist Empty State Presentation | Informative guidance, luxury icon, and direct `/catalogue` link render when empty | **PASS** |
+| **WL-UI-12** | PDP Wishlist Interaction | Primary PDP wishlist button toggles saved state and updates header counter | **PASS** |
+| **WL-UI-13** | Preferred Configuration Snapshot | Multi-axis selection (metal, purity, size, diamond) preserved in wishlist state | **PASS** |
+| **WL-UI-14** | Desktop & Mobile PDP Button Sync | Desktop configurator button and mobile sticky bar button share unified state | **PASS** |
+| **WL-UI-15** | State Persistence Across Reloads | Full browser page reload preserves saved items and active card heart states | **PASS** |
+| **WL-UI-16** | Keyboard Operation & Accessibility | Complete `Tab`/`Enter` keyboard operability and accessible labelling verified | **PASS** |
+
+### 10.1 Test Execution Summary Across All Storefront Suites
+
+| Suite | File Path | Total Tests | Passed | Skipped | Failed |
+|---|---|---:|---:|---:|---:|
+| **Wishlist UI** | `tests/wishlist-ui.spec.ts` | 32 | 32 | 0 | 0 |
+| **Wishlist State** | `tests/wishlist-state.spec.ts` | 26 | 26 | 0 | 0 |
+| **Navigation** | `tests/navigation.spec.ts` | 26 | 22 | 4 | 0 |
+| **Catalogue & PLP** | `tests/catalogue.spec.ts` | 54 | 42 | 12 | 0 |
+| **Product Detail Page** | `tests/product-detail.spec.ts` | 60 | 60 | 0 | 0 |
+| **Grand Total** | | **198** | **182** | **16** | **0** |
+
+### 10.2 Explanation of Intentional Test Skips
+- **Navigation Suite (4 skips)**: Desktop-only mega-menu interactive tests (hover/focus switching, Escape key navigation) are guarded and skipped under `mobile-chrome`, where navigation is delivered via the mobile drawer accordion.
+- **Catalogue Suite (12 skips)**: Desktop persistent sidebar filter accordions, desktop sorting dropdown, and desktop URL serialization tests are guarded via `test.skip(isMobile, "Desktop...")` under `mobile-chrome`, as mobile filtering is completely delegated to the 2-pane `MobileFilterDrawer`.
+- **Product Detail Page Suite (0 skips)**: All 30 PDP test scenarios execute and pass across both Desktop Chromium and Mobile Chrome (60 total passed runs). Zero tests are skipped.
+- **Test Attribution Clarification**: In the initial Phase 6.5.3 implementation report, the 12 skips from `tests/catalogue.spec.ts` were inadvertently misattributed to PDP in prose text (stating 50 passed, 12 skipped for PDP, and 52 passed for catalogue). Subsequent isolated executions during the read-only verification confirmed conclusively that `tests/catalogue.spec.ts` has 42 passed and 12 skipped, while `tests/product-detail.spec.ts` has 60 passed and 0 skipped. Neither test file was altered in Phase 6.5.3.
+
+### 10.3 Quality Pipeline Verification (Reported Acceptance Results)
+- **TypeScript Typecheck (`npm run typecheck`)**: Exit code 0 (Pass; `wrangler types && react-router typegen && tsc -b`).
+- **ESLint (`npm run lint`)**: Exit code 0 (Pass; zero warnings, zero errors).
+- **Production Build (`npm run build`)**: Exit code 0 (Pass; client 172 modules, server 163 modules).
+- **Accepted Implementation Commit**: `f0f78d3b7362512ac82471639da689419629213b` (direct parent: `635e1214f0037fd76f58e3932106838a2dc21d55`).
+- **Implementation Scope**: Local commit only. Zero remote push. Zero deployment. No live payment processing, cart checkout, or external customer data.
 
 
 

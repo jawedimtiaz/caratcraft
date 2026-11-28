@@ -3,7 +3,7 @@
 This document establishes the deployment strategy, environment separation, safety guardrails, and demo reset procedures for CaratCraft.
 
 > [!WARNING]
-> **Governance & Pre-Release Safeguard**: No deployment to Cloudflare or production hosting is authorised at this stage (Phase 6.5.2 accepted checkpoint: commit `8b91463`). No remote push and no deployment have occurred. This document serves as the operational runbook for the planned Phase 10 demo deployment.
+> **Governance & Pre-Release Safeguard**: No deployment to Cloudflare or production hosting is authorised at this stage (Phase 6.5.3 accepted checkpoint: commit `f0f78d3b7362512ac82471639da689419629213b`; Phase 6.5.2 documentation checkpoint: `635e1214f0037fd76f58e3932106838a2dc21d55`). No remote push and no deployment have occurred. This document serves as the operational runbook for the planned Phase 10 demo deployment.
 
 ---
 
