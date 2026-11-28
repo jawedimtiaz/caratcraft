@@ -8,6 +8,7 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/root";
+import { CartProvider } from "~/context/cart-context";
 import { WishlistProvider } from "~/context/wishlist-context";
 import "./app.css";
 
@@ -45,7 +46,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <WishlistProvider>
-      <Outlet />
+      <CartProvider>
+        <Outlet />
+      </CartProvider>
     </WishlistProvider>
   );
 }

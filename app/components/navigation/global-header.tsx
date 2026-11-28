@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { Container } from "~/components/layout/container";
 import { Modal } from "~/components/ui/modal";
 import { Button } from "~/components/ui/button";
+import { useCart } from "~/context/cart-context";
 import { useWishlist } from "~/context/wishlist-context";
 import { STOREFRONT_NAVIGATION, type CategoryNavData } from "./navigation-data";
 import { MegaMenu } from "./mega-menu";
@@ -21,8 +22,9 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   const [isSearchOpen, setIsSearchOpen] = React.useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = React.useState(false);
 
-  // Wishlist context counter
+  // Wishlist and Cart context counters
   const { wishlistCount } = useWishlist();
+  const { itemCount: cartCount, isHydrated: isCartHydrated } = useCart();
 
   // Demo utility state for Shopping Bag
   const [isBagModalOpen, setIsBagModalOpen] = React.useState(false);
@@ -156,14 +158,30 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             <button
               type="button"
               onClick={() => setIsBagModalOpen(true)}
-              aria-label="Shopping Bag (0 items)"
+              aria-label={
+                isCartHydrated && cartCount > 0
+                  ? `Shopping Bag, ${cartCount} ${cartCount === 1 ? "item" : "items"}`
+                  : "Shopping Bag (0 items)"
+              }
               data-testid="btn-bag-entry"
               className="cursor-pointer p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-neutral-600 hover:text-[#064e3b] hover:bg-neutral-100 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#b45309] relative"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
               </svg>
-              <span className="sr-only">Shopping bag: 0 items</span>
+              {isCartHydrated && cartCount > 0 && (
+                <span
+                  data-testid="header-bag-badge"
+                  className="absolute -top-1 -right-1 bg-[#064E3B] text-white text-[10px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center ring-2 ring-white shadow-xs"
+                >
+                  {cartCount}
+                </span>
+              )}
+              <span className="sr-only">
+                {isCartHydrated && cartCount > 0
+                  ? `Shopping bag, ${cartCount} ${cartCount === 1 ? "item" : "items"}`
+                  : "Shopping bag: 0 items"}
+              </span>
             </button>
 
             {/* Quick Link to Business Hub */}
