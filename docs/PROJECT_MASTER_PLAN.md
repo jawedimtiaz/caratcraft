@@ -60,7 +60,7 @@ The following capabilities are explicitly deferred to future bespoke production 
 | **Phase 3** | **Requirements & Journeys**| User stories, edge cases, interaction states, and detailed wireframe flows. | **COMPLETE** |
 | **Phase 4** | **Architecture Validation & POC** | React Router Framework Mode Cloudflare Workers POC, 4 test routes, Playwright smoke tests, Supabase assessment. | **COMPLETE** |
 | **Phase 5** | **Design System & Core UI Components** | Luxury tokens, Cormorant Garamond / Inter typography, 6 accessible UI components, layout foundations, `/design-system` showcase. | **COMPLETE** |
-| **Phase 6** | **Storefront Development** | React Router routes for Homepage, PLP with faceted filters, PDP with dynamic pricing, Wishlist, Bag Drawer, and Appointment Booking (P6.1 Global Navigation, P6.2 Luxury Homepage, P6.3 Product Listing Page, P6.4 Product Detail Page complete & accepted; P6.5.1 Architecture & Requirements accepted; P6.5.2 Wishlist State & Storage Architecture complete & accepted [docs checkpoint: `635e1214f0037fd76f58e3932106838a2dc21d55`]; P6.5.3 Wishlist UI & Interactions complete & accepted [commit `f0f78d3b7362512ac82471639da689419629213b`]; P6.5.4 Shopping Bag State & Persistence next). | **In Progress** |
+| **Phase 6** | **Storefront Development** | React Router routes for Homepage, PLP with faceted filters, PDP with dynamic pricing, Wishlist, Bag Drawer, and Appointment Booking (P6.1 Global Navigation, P6.2 Luxury Homepage, P6.3 Product Listing Page, P6.4 Product Detail Page complete & accepted; P6.5.1 Architecture & Requirements accepted; P6.5.2 Wishlist State & Storage Architecture complete & accepted [docs checkpoint: `635e1214f0037fd76f58e3932106838a2dc21d55`]; P6.5.3 Wishlist UI & Interactions complete & accepted [commit `f0f78d3b7362512ac82471639da689419629213b`]; P6.5.4 Shopping Bag State & Persistence complete & accepted [commit `bb0c75f6b4952424ccebae17722a25424981983c`]; P6.5.5 Mini-Cart Drawer & Bag Page next). | **In Progress** |
 | **Phase 7** | **Business Hub Development** | Back-office dashboard, product catalog management, lead tracking, and appointment management. | Planned |
 | **Phase 7** | **Data & Auth Integration** | Supabase schema migrations, PostgREST client wiring, RLS security policies, and demo auth. | Planned |
 | **Phase 8** | **Commerce Workflows** | Simulated checkout, pincode lookup, enquiry routing, and demo data reset tooling. | Planned |
@@ -79,3 +79,22 @@ A phase is only accepted when:
 3. Tests, lint, and typechecks pass without regression.
 4. `docs/IMPLEMENTATION_TRACKER.md` and `CHANGELOG.md` are updated.
 5. User approval is obtained before advancing to subsequent phases.
+
+---
+
+## 7. Phase 6.5.4 Formal Acceptance & Follow-Up Register
+
+### 7.1 Formal Acceptance Record
+- **Phase**: Phase 6.5.4 — Shopping Bag State & Persistence Architecture
+- **Accepted Implementation Commit**: `bb0c75f6b4952424ccebae17722a25424981983c` (`feat(storefront): establish persistent shopping bag state`)
+- **Direct Parent Commit**: `fc7e1627838e5d2b2050659cbbdc5004930e7747` (`docs(project): record Phase 6.5.3 acceptance`)
+- **Governance Review**: Architecture approved, implementation completed, read-only verification executed, and formal owner acceptance granted by Jawed Web Studio.
+- **Deployment Boundaries**: Strictly local implementation. Zero remote push to GitHub. Zero deployment to Cloudflare Workers. No production activation, live checkout, real payment gateway, or external CRM integrations.
+- **Next Planned Phase**: Phase 6.5.5 — Mini-Cart Drawer & Shopping Bag Page.
+
+### 7.2 Accepted Follow-Up Observations Register
+The following two technical observations from the Phase 6.5.4 post-implementation read-only verification are formally recorded as non-blocking follow-up actions for future implementation phases:
+1. **Follow-Up 1 — Canonical Ring-Size Validation**:
+   The current `addToCart` implementation in `app/context/cart-context.tsx` checks ring requirement via payload `product.isRing` or category name inference (`category === "rings" || category === "solitaires"`). In Phase 6.5.5/6.5.6 when integrating UI triggers, this should be refined to resolve canonical `ProductDetail.isRing` upfront from `getProductDetailBySlug(product.slug)` before applying fallback inference.
+2. **Follow-Up 2 — Diagnostic Global Gating**:
+   `window.__CARATCRAFT_CART__` is currently exposed on client renders to facilitate headless Playwright end-to-end testing in the absence of user-facing UI controls. Before production hardening, this diagnostic global should be removed or gated behind `import.meta.env.DEV || window.__PLAYWRIGHT_TEST__`, with future end-to-end tests transitioning to visible user-facing DOM controls once Phase 6.5.5 and 6.5.6 UI components are introduced.

@@ -124,3 +124,18 @@ Reference architecture research observed customer wishlist interactions integrat
 - **Boundaries**: Strictly front-end demonstration UI backed by the Phase 6.5.2 client-side storage architecture (`caratcraft_wishlist_v1`). Zero shopping bag, cart drawer, checkout, payment processing, or live customer-account integrations.
 
 The resulting implementation (`app/routes/wishlist.tsx`, `app/components/navigation/global-header.tsx`, `app/components/catalogue/product-card.tsx`, `app/components/pdp/product-configurator.tsx`, `app/components/pdp/sticky-mobile-purchase-bar.tsx`, `app/routes/product.tsx`, `app/routes.ts`, `tests/wishlist-ui.spec.ts`) has been formally verified and **ACCEPTED** under commit `f0f78d3b7362512ac82471639da689419629213b` (direct parent: `635e1214f0037fd76f58e3932106838a2dc21d55`).
+
+---
+
+## 10. Phase 6.5.4 Shopping Bag State & Persistence Implementation Cross-Reference
+
+Phase 6.5.4 establishes the core state-management and persistence foundation for the CaratCraft shopping bag as an independently engineered capability, directly building upon the approved Phase 6.5.1 commerce architecture. In strict accordance with project governance, this phase involved no new reverse-engineering research sessions or live target inspections.
+
+Key architectural characteristics implemented:
+- **Variant-Aware Line Item Keying**: Enforces deterministic composite keying via `generateLineItemKey(productId, configuration)` ensuring identical configurations increment quantities (up to 5 units) while distinct configurations maintain separate line items.
+- **Independent Versioned Storage**: Dedicated browser `localStorage` adapter (`caratcraft_cart_v1`, schema version 1) fully segregated from wishlist storage, featuring defensive runtime type guards, safe JSON deserialisation, and `QuotaExceededError` resilience.
+- **Canonical Pricing Engine Integration**: Re-evaluates unit prices against canonical catalog data via `calculatePriceBreakup().subtotal`, detects price drift (`unchanged`, `increased`, `decreased`, `unavailable`), computes simulated 3% GST on aggregate subtotal (`Math.round(cartSubtotal * 0.03)`), and excludes unavailable products from payable totals.
+- **SSR Neutrality & Real-Time Sync**: Neutral server-side initialization (`items: []`) with client hydration in `useEffect`, dynamic header badge rendering (`header-bag-badge`), and cross-tab synchronisation via native `storage` events.
+- **Boundaries**: Pure state-management and storage layer. Zero shopping bag drawer or `/bag` route UI (deferred to Phase 6.5.5), zero live checkout, zero payment processing, and zero live customer authentication.
+
+The resulting implementation (`app/types/commerce.ts`, `app/utils/cart-storage.ts`, `app/context/cart-context.tsx`, `app/root.tsx`, `app/components/navigation/global-header.tsx`, `tests/cart-state.spec.ts`) has been formally verified and **ACCEPTED** under commit `bb0c75f6b4952424ccebae17722a25424981983c` (direct parent: `fc7e1627838e5d2b2050659cbbdc5004930e7747`).

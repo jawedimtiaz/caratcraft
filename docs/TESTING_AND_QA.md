@@ -353,5 +353,85 @@ Suite includes `tests/wishlist-ui.spec.ts` (16 scenarios across Desktop Chromium
 - **Accepted Implementation Commit**: `f0f78d3b7362512ac82471639da689419629213b` (direct parent: `635e1214f0037fd76f58e3932106838a2dc21d55`).
 - **Implementation Scope**: Local commit only. Zero remote push. Zero deployment. No live payment processing, cart checkout, or external customer data.
 
+---
+
+## 11. Phase 6.5.4 Shopping Bag State & Persistence Test Evidence
+
+Executed on 2026-11-28 via Playwright against the local Cloudflare Workers `workerd` runtime (`http://127.0.0.1:8787`).
+Suite includes `tests/cart-state.spec.ts` (29 scenarios across Desktop Chromium and Mobile Chrome; 58 assertions total).
+
+> [!NOTE]
+> **Reporting Distinction & Tool Attribution**: The test evidence below documents the verified execution results reported by the Antigravity implementation and read-only verification runs. These results originate from the Antigravity implementation report and have not been independently reproduced by ChatGPT.
+
+### 11.1 Dedicated Cart State Suite (`tests/cart-state.spec.ts`)
+
+| Test ID | Scenario Description | Target / Assertion | Status |
+|---|---|---|:---:|
+| **CART-01** | Initial Neutral State | Cart initializes with neutral state, empty items array, and zero counts | **PASS** |
+| **CART-02** | Client Hydration & Price Re-evaluation | Restores stored items on mount and calculates initial canonical summary | **PASS** |
+| **CART-03** | Add New Product Configuration | Creates CartItem with composite lineItemKey and persists to localStorage | **PASS** |
+| **CART-04** | Duplicate Configuration Merging | Adding identical configuration increments quantity instead of duplicate line | **PASS** |
+| **CART-05** | Variant Differentiation — Metal | Different metal choice creates an independent line item | **PASS** |
+| **CART-06** | Variant Differentiation — Purity | Different gold purity creates an independent line item | **PASS** |
+| **CART-07** | Variant Differentiation — Diamond | Different diamond quality grade creates an independent line item | **PASS** |
+| **CART-08** | Variant Differentiation — Ring Size | Different ring size creates an independent line item | **PASS** |
+| **CART-09** | Quantity Limit Enforcement | Maximum quantity of 5 units is strictly enforced per configuration | **PASS** |
+| **CART-10** | Excess Addition Rejection | Attempting to exceed 5 units is rejected with descriptive error feedback | **PASS** |
+| **CART-11** | Update Quantity Operation | Updating line quantity updates items and dynamically recalculates summary | **PASS** |
+| **CART-12** | Zero Quantity Removal | Setting line quantity to 0 removes the line item completely | **PASS** |
+| **CART-13** | Manual Line Item Removal | Manual removal purges line from state and localStorage | **PASS** |
+| **CART-14** | Clear Cart Operation | Emptying cart removes all lines and clears storage envelope | **PASS** |
+| **CART-15** | State Persistence Across Reload | Cart items and quantities persist across full browser reload | **PASS** |
+| **CART-16** | Malformed Storage Recovery | Corrupted JSON in localStorage is handled gracefully without crashing | **PASS** |
+| **CART-17** | Invalid Schema Recovery | Outdated schema version safely resets storage without throwing | **PASS** |
+| **CART-18** | LocalStorage Exception Resilience | In-memory cart remains functional when localStorage throws | **PASS** |
+| **CART-19** | QuotaExceededError Resilience | Storage quota exhaustion keeps in-memory state fully operational | **PASS** |
+| **CART-20** | Cross-Tab Synchronization — Update | Storage event in another tab updates in-memory cart dynamically | **PASS** |
+| **CART-21** | Cross-Tab Synchronization — Removal | Storage removal in another tab updates current tab immediately | **PASS** |
+| **CART-22** | Cross-Tab Synchronization — Clear | `localStorage.clear()` in another tab resets current tab state | **PASS** |
+| **CART-23** | Price Drift Detection — Increase | Canonical price increase is detected and flagged in priceChangeStatus | **PASS** |
+| **CART-24** | Price Drift Detection — Decrease | Canonical price decrease is detected and flagged in priceChangeStatus | **PASS** |
+| **CART-25** | Unavailable Product Handling | Out-of-stock/missing items marked and excluded from payable subtotal/GST | **PASS** |
+| **CART-26** | Mandatory Ring Size Enforcement | Ring size selection strictly required for ring categories | **PASS** |
+| **CART-27** | Simulated 3% GST Calculation | Simulated 3% GST rounded once on aggregate subtotal (non-cumulative) | **PASS** |
+| **CART-28** | Total Units Header Counter | Header badge reflects total product units rather than unique lines | **PASS** |
+| **CART-29** | SSR Safety & Hydration | Storefront routes render with 200 OK and zero React hydration errors | **PASS** |
+
+### 11.2 Comprehensive Storefront Test Suite Execution Summary
+
+| Suite | File Path | Total Tests | Passed | Skipped | Failed |
+|---|---|---:|---:|---:|---:|
+| **Cart State** | `tests/cart-state.spec.ts` | 58 | 58 | 0 | 0 |
+| **Wishlist UI** | `tests/wishlist-ui.spec.ts` | 32 | 32 | 0 | 0 |
+| **Wishlist State** | `tests/wishlist-state.spec.ts` | 26 | 26 | 0 | 0 |
+| **Navigation** | `tests/navigation.spec.ts` | 26 | 22 | 4 | 0 |
+| **Catalogue & PLP** | `tests/catalogue.spec.ts` | 54 | 42 | 12 | 0 |
+| **Product Detail Page** | `tests/product-detail.spec.ts` | 60 | 60 | 0 | 0 |
+| **Grand Total** | | **256** | **240** | **16** | **0** |
+
+### 11.3 Explanation of Intentional Test Skips
+- **Navigation Suite (4 skips)**: Desktop-only mega-menu interactive tests (hover/focus switching, Escape key navigation) are guarded and skipped under `mobile-chrome`, where navigation is delivered via the mobile drawer accordion.
+- **Catalogue Suite (12 skips)**: Desktop persistent sidebar filter accordions, desktop sorting dropdown, and desktop URL serialization tests are guarded via `test.skip(isMobile, "Desktop...")` under `mobile-chrome`, as mobile filtering is completely delegated to the 2-pane `MobileFilterDrawer`.
+- **Note on Test Counts**: All 16 skips are intentional, documented mobile viewport exclusions. No skipped tests have been converted to passing tests.
+
+### 11.4 Post-Implementation Read-Only Verification Findings
+
+| Verification Check | Finding | Reference | Assessment |
+|---|:---:|---|---|
+| **1. Git Verification** | **PASS** | Clean working tree; HEAD `bb0c75f6b4952424ccebae17722a25424981983c`; parent `fc7e1627838e5d2b2050659cbbdc5004930e7747`; exactly 6 authorized files touched. | Fully verified |
+| **2. Ring-Size Validation** | **NEEDS ATTENTION** | `app/context/cart-context.tsx:182-197`. Mandatory ring size check functions correctly, but relies partially on category name inference (`category === "rings" \|\| category === "solitaires"`) rather than resolving canonical `ProductDetail.isRing` upfront. | Documented for follow-up in Phase 6.5.5 |
+| **3. Composite Key** | **PASS** | `app/utils/cart-storage.ts:22-33`. `generateLineItemKey` is deterministic, delimiter-safe (`__`), properly merges identical configurations, and isolates variants. | Fully verified |
+| **4. Quantity Validation** | **PASS** | `app/context/cart-context.tsx:210-245, 313-358`. Clamped at 1–5 units; 6th unit addition synchronously rejected; updates > 5 capped with feedback; <= 0 removes line. | Fully verified |
+| **5. Diagnostic Global** | **NEEDS ATTENTION** | `app/context/cart-context.tsx:30-34, 411-416`. `window.__CARATCRAFT_CART__` is exposed in production builds. Essential for headless testing in Phase 6.5.4, but recommended for dev gating before production hardening. | Documented for follow-up in Phase 6.5.6 |
+| **6. Pricing & Availability** | **PASS** | `app/context/cart-context.tsx:43-137`. Pre-tax subtotal unit price; single simulated 3% GST on aggregate; unavailable products excluded from payable totals; price drift correctly detected. | Fully verified |
+| **7. Provider & Storage** | **PASS** | `app/root.tsx:48-52`, `app/utils/cart-storage.ts:38-219`. Clean provider hierarchy; SSR-neutral hydration; cross-tab sync; `localStorage.clear()` recovery; QuotaExceeded resilience. | Fully verified |
+
+### 11.5 Quality Pipeline Verification
+- **TypeScript Typecheck (`npm run typecheck`)**: Exit code 0 (Pass; `wrangler types && react-router typegen && tsc -b`).
+- **ESLint (`npm run lint`)**: Exit code 0 (Pass; zero warnings, zero errors).
+- **Production Build (`npm run build`)**: Exit code 0 (Pass; client 174 modules, server 165 modules).
+- **Accepted Implementation Commit**: `bb0c75f6b4952424ccebae17722a25424981983c` (direct parent: `fc7e1627838e5d2b2050659cbbdc5004930e7747`).
+- **Implementation Scope**: Local commit only. Zero remote push. Zero deployment. No live payment processing, cart checkout, or external customer data.
+
 
 

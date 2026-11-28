@@ -7,6 +7,71 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased]
 
+## [Phase 6.5.4] - 2026-11-28
+
+### Accepted - Phase 6.5.4: Shopping Bag State & Persistence Implementation
+- **Status & Acceptance**:
+  - Formally accepted following comprehensive verification under implementation commit `bb0c75f6b4952424ccebae17722a25424981983c` (direct parent: `fc7e1627838e5d2b2050659cbbdc5004930e7747`).
+  - Quality verification: 58 dedicated Playwright cart state tests passed (0 failed). Regression verification: 182 passed, 16 intentional mobile skips, 0 failed across Navigation, Wishlist State, Wishlist UI, Catalogue, and Product Detail Page suites (grand total 240 passed, 16 skipped, 0 failed). TypeScript (0 errors), ESLint (0 errors, 0 warnings), and production build passed cleanly (Client: 174 modules, Server: 165 modules).
+  - Scope: Local commit only. Zero remote push. Zero deployment. No live payment gateways, checkout routes (`/bag`), mini-cart drawer UI, customer authentication, or real order placement implemented.
+- **Shared Commerce Domain Models (`app/types/commerce.ts`)**:
+  - Defined strongly typed domain models: `CartPriceChangeStatus` ("unchanged" | "increased" | "decreased" | "unavailable"), `StoredCartItem` (minimal persisted snapshot in storage), `CartItem` (active in-memory representation with canonical pricing and availability), `CartStorageSchema` (versioned storage envelope with `schemaVersion: 1`), `CartSummary` (comprehensive order totals rollup), `AddToCartProductPayload`, and `CartContextValue`.
+- **Independent Versioned Storage Adapter (`app/utils/cart-storage.ts`)**:
+  - Established dedicated storage key `caratcraft_cart_v1` and schema version `1`, fully isolated from wishlist storage.
+  - Implemented deterministic composite line-item key generator `generateLineItemKey(productId, config)` slugifying metal, purity, diamond quality, and ring size.
+  - Built SSR-safe browser storage detection (`isBrowserStorageAvailable`) guarding against server-side execution in Cloudflare Workers.
+  - Implemented defensive runtime type guards (`isValidStoredCartItem`, `isValidCartStorageSchema`).
+  - Implemented safe JSON deserialisation and automatic corrupted data recovery.
+  - Built safe write operations trapping `QuotaExceededError` or browser security restrictions, keeping in-memory operations completely functional.
+  - Implemented safe clear operations (`clearCartFromStorage`).
+- **Cart State Provider (`app/context/cart-context.tsx`, `app/root.tsx`)**:
+  - Built independent `CartProvider` and `useCart()` hook initializing with neutral empty state (`items: []`, `isHydrated: false`) ensuring zero SSR hydration mismatch warnings.
+  - Implemented client-side hydration loading persisted items inside `useEffect` with canonical pricing re-evaluation.
+  - Built native `storage` event cross-tab synchronisation updating state and handling `localStorage.clear()` (`event.key === null`).
+  - Integrated canonical pricing re-evaluation using `calculatePriceBreakup().subtotal` as pre-tax unit price.
+  - Implemented simulated 3% GST calculated on the aggregate cart subtotal (`Math.round(cartSubtotal * 0.03)`).
+  - Detected price drift (`unchanged`, `increased`, `decreased`, `unavailable`) against snapshot prices.
+  - Excluded unavailable products from payable subtotal and GST while retaining them in unit counts.
+  - Enforced quantity constraints (1 to 5 units per configuration) with synchronous rejection of additions exceeding 5 units and capping on updates.
+  - Implemented line item merging for identical configurations and separate lines for distinct configurations.
+  - Integrated `<CartProvider>` within the root component hierarchy in `app/root.tsx` wrapping `<Outlet />`.
+- **Dynamic Header Bag Counter (`app/components/navigation/global-header.tsx`)**:
+  - Connected `useCart()` to the storefront navigation header.
+  - Rendered dynamic count badge (`data-testid="header-bag-badge"`) displaying total product units (`itemCount`) when hydrated and `cartCount > 0`.
+  - Added accessible `aria-label` (`Shopping Bag, X items`).
+  - Maintained honest demonstration notice modal trigger (no unauthorized `/bag` link).
+- **Automated Test Suite (`tests/cart-state.spec.ts`)**:
+  - Authored 29 dedicated Playwright test scenarios (58 total test executions across Desktop Chromium and Mobile Chrome):
+    1. Neutral state initialization and zero counts.
+    2. Client hydration with canonical price re-evaluation.
+    3. New product configuration addition and persistence.
+    4. Duplicate configuration merging (incrementing quantity).
+    5. Separate line items for different metals.
+    6. Separate line items for different gold purities.
+    7. Separate line items for different diamond qualities.
+    8. Separate line items for different ring sizes.
+    9. Maximum quantity of 5 units enforced.
+    10. Rejection of additions exceeding 5 units with error feedback.
+    11. Updating line quantities and recalculated summary.
+    12. Setting quantity to zero removes the line item.
+    13. Manual line removal purges line from state and storage.
+    14. Clear cart empties all lines and removes storage envelope.
+    15. Cart items persist across full page reload.
+    16. Malformed JSON handled gracefully without crashing.
+    17. Outdated schema version safe reset.
+    18. In-memory cart operational when localStorage throws.
+    19. QuotaExceededError keeps in-memory state operational.
+    20. Cross-tab storage event updates state dynamically.
+    21. Cross-tab line removal updates current tab immediately.
+    22. Cross-tab localStorage.clear() resets current tab immediately.
+    23. Price increase drift detection (`priceChangeStatus: "increased"`).
+    24. Price decrease drift detection (`priceChangeStatus: "decreased"`).
+    25. Unavailable products marked and excluded from subtotal and GST.
+    26. Ring size selection strictly required for ring categories.
+    27. Simulated 3% GST calculated on aggregate subtotal once.
+    28. Header counter reflects total product units rather than unique lines.
+    29. Storefront routes render with 200 OK and zero hydration errors.
+
 ## [Phase 6.5.3] - 2026-11-28
 
 ### Accepted - Phase 6.5.3: Wishlist UI & Interactions Implementation
