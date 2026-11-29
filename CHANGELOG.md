@@ -7,6 +7,22 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased]
 
+### Stabilised & Reconciled (2026-11-29) — Demo Readiness, DEF-01–DEF-04 & Documentation Checkpoint
+- **Project Priority & Continuation Handover**:
+  - Recorded updated owner priority: CaratCraft is a working, visually polished jewellery showroom demonstration (not a production commercial platform).
+  - Created `docs/CARATCRAFT_CURRENT_STATUS.md` as the primary continuation document for future ChatGPT and GAIS sessions, and reconciled `docs/PROJECT_MASTER_PLAN.md`, `docs/IMPLEMENTATION_TRACKER.md`, `CHANGELOG.md`, `docs/TESTING_AND_QA.md`, `docs/DEPLOYMENT_RUNBOOK.md`, and `docs/REA_RESEARCH_REPORT.md`.
+- **Uncommitted Stabilisation Changes (Branch `phase-6.5.6-audit`, baseline `c60d2b8f0187e87d0d5a3da938688e13fea27069`)**:
+  - **SSR Hydration (`app/components/navigation/global-header.tsx`)**: Guarded header wishlist counter/badge rendering with `isWishlistHydrated`.
+  - **DEF-01 & DEF-02 (`playwright.config.ts`, `tests/wishlist-state.spec.ts`)**: Switched Playwright `webServer` command to platform-aware executable selection (`call npx.cmd` on Windows, `npx` on Linux/macOS), chained `react-router build` under `CARATCRAFT_TEST_BUILD="true"` prior to `wrangler dev --port 8787 --ip 127.0.0.1` (60s timeout), and added deterministic `waitForFunction` checks in `tests/wishlist-state.spec.ts` (Tests 2, 7, 10).
+  - **DEF-03 & DEF-04 (`tests/wishlist-ui.spec.ts`)**: Replaced missing `/images/products/rings/noor-1.webp` reference in Tests 21–22 with canonical `SYNTHETIC_CATALOGUE_PRODUCTS[0].images.primary`, and added deterministic `header-wishlist-badge` synchronisation assertions in Test 23.
+- **Latest Reported Verification Evidence (29 Nov 2026 GAIS Linux Run — Not Re-Executed During Doc Checkpoint)**:
+  - Full Playwright Suite: **404 total — 385 passed, 18 intentional responsive viewport skips, 1 failed** (9.9m). All 9 storefront spec files passed 100% (`homepage`: 34/34, `navigation`: 22/4 skip, `catalogue`: 42/12 skip, `product-detail`: 60/60, `wishlist-state`: 26/26, `wishlist-ui`: 50/50, `cart-state`: 58/58, `cart-ui`: 56/2 skip, `poc`: 16/16).
+  - Sole failure: `tests/design-system.spec.ts` Test 7 (`mobile-chrome`, internal `/design-system` focus-trap Tab assertion on `btn-drawer-checkout`) — non-blocking for showroom demo, deferred.
+  - Quality gates: `npm run typecheck` (0 errors), `npm run lint` (0 errors/warnings), `npm run build` (182 client / 172 SSR modules; 0 occurrences of `__CARATCRAFT_WISHLIST__` or `__CARATCRAFT_CART__` in production `.js`).
+- **Public Demo Deployment Assessment**:
+  - Target URL `https://lab.jawed.co.in/jawedjewellers` remains **NOT DEPLOYED**. Documented 4 verified blockers (no Cloudflare auth in GAIS, live `lab.jawed.co.in` application + CSP conflict, unconfigured `/jawedjewellers` subpath routing, and visible internal POC panel + `Business Hub ->` header link) and two owner routing options (Option A subpath vs Option B dedicated subdomain).
+  - Phase 6.5.7 remains **PLANNED — NOT STARTED — OWNER APPROVAL REQUIRED**. Zero commits, pushes, merges, or deployments performed.
+
 ## [Phase 6.5.6] - 2026-11-28
 
 ### Implemented (Awaiting Owner Review) — Phase 6.5.6: Wishlist-to-Bag Transfer & Mobile Usability Polish

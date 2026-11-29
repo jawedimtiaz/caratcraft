@@ -484,5 +484,39 @@ All 18 skipped tests are documented, intentional responsive viewport exclusions 
 - **Governance Status**: Phase 6.5.6 is **IMPLEMENTED — AWAITING OWNER REVIEW** by Jawed Web Studio.
 - **Next Phase**: Phase 6.5.7 — Storefront Commerce E2E Verification (Status: **PLANNED — NOT STARTED — OWNER APPROVAL REQUIRED**).
 
+### 11.6 Phase 6.5.6 Linux Stabilisation & Demo Readiness Test Evidence (2026-11-29)
+> **Documentation Note**: Section `11.5` above appears twice in the historical record (Phase 6.5.5 and initial Phase 6.5.6 Windows run); both are preserved verbatim for audit traceability. The evidence below is the **latest reported verification evidence** from the 29 November 2026 GAIS Linux (`linux-x64`) stabilisation run (*CaratCraft — Demo Readiness, Final Stabilisation & Public Deployment Report*) and was not re-executed during the documentation-only reconciliation checkpoint.
+
+- **Test-Infrastructure & Hydration Remediation (Uncommitted in Workspace)**:
+  - **DEF-01 (`playwright.config.ts`)**: Replaced Windows-only `npx.cmd` with platform-aware execution (`call npx.cmd` on `win32`, `npx` on Linux/macOS), preserving `--port 8787 --ip 127.0.0.1`. This supersedes the Windows-only `webServer` notes in Section 11.5.
+  - **DEF-02 (`playwright.config.ts`, `tests/wishlist-state.spec.ts`)**: Chained `react-router build` under `CARATCRAFT_TEST_BUILD="true"` prior to `wrangler dev` (60s startup timeout) so headless runs always build and serve telemetry-enabled bundles, and added deterministic `waitForFunction(() => window.__CARATCRAFT_WISHLIST__?.wishlistCount === 1)` waits in `tests/wishlist-state.spec.ts` Tests 2, 7, and 10.
+  - **DEF-03 (`tests/wishlist-ui.spec.ts`)**: Replaced missing `/images/products/rings/noor-1.webp` reference in Tests 21–22 with canonical `SYNTHETIC_CATALOGUE_PRODUCTS[0].images.primary`.
+  - **DEF-04 (`tests/wishlist-ui.spec.ts`)**: Added deterministic `header-wishlist-badge` synchronisation assertions around PDP wishlist toggles in Test 23.
+  - **SSR Hydration (`app/components/navigation/global-header.tsx`)**: Guarded header wishlist counter/badge rendering with `isWishlistHydrated`.
+- **Reported Full Playwright Suite Breakdown (Linux `linux-x64`, Duration: `9.9m`)**:
+
+| Spec File | Passed | Skipped | Failed | Status / Notes |
+|---|---:|---:|---:|---|
+| `tests/homepage.spec.ts` | 34 | 0 | 0 | PASS (100%) |
+| `tests/navigation.spec.ts` | 22 | 4 | 0 | PASS (4 intentional mobile skips) |
+| `tests/catalogue.spec.ts` | 42 | 12 | 0 | PASS (12 intentional mobile skips) |
+| `tests/product-detail.spec.ts` | 60 | 0 | 0 | PASS (100%) |
+| `tests/wishlist-state.spec.ts` | 26 | 0 | 0 | PASS (DEF-02 resolved) |
+| `tests/wishlist-ui.spec.ts` | 50 | 0 | 0 | PASS (DEF-03 & DEF-04 resolved; 0 `noor-1.webp` errors) |
+| `tests/cart-state.spec.ts` | 58 | 0 | 0 | PASS (100%) |
+| `tests/cart-ui.spec.ts` | 56 | 2 | 0 | PASS (2 intentional responsive skips) |
+| `tests/poc.spec.ts` | 16 | 0 | 0 | PASS (100%) |
+| `tests/design-system.spec.ts` | 21 | 0 | 1 | **1 Non-Blocking Failure**: Test 7 (`mobile-chrome`) focus-trap Tab assertion on `btn-drawer-checkout` on internal `/design-system` showcase |
+| **Total (404 tests)** | **385** | **18** | **1** | **All 9 storefront spec suites passed 100%** |
+
+- **Reported Quality Pipeline Checks**:
+  - `npm run typecheck`: PASS (0 errors).
+  - `npm run lint`: PASS (0 errors, 0 warnings).
+  - `npm run build`: PASS (182 client modules, 172 SSR modules).
+  - Production diagnostic scan: **0 occurrences** of `__CARATCRAFT_WISHLIST__` or `__CARATCRAFT_CART__` across production `.js` bundles.
+- **Linux Container Browser Disclosure**: In the GAIS container, Playwright executed using preinstalled Chromium headless shell revision `1247` symlinked to expected revision `1255` via temporary `/tmp/pw-browsers` (cleaned up afterward).
+- **Historical Count Reconciliation**: The initial Windows Phase 6.5.6 run recorded 386 passed / 18 skipped / 0 failed, whereas the subsequent 29 Nov 2026 Linux GAIS stabilisation run recorded 385 passed / 18 skipped / 1 failed due solely to the non-blocking `tests/design-system.spec.ts` Test 7 (`mobile-chrome`) showcase assertion. Per updated demonstration priorities (`docs/CARATCRAFT_CURRENT_STATUS.md`), this single internal showcase failure is deferred rather than blocking showroom demo readiness.
+
+
 
 

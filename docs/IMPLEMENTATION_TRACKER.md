@@ -134,3 +134,23 @@ The following two observations from the Phase 6.5.4 post-implementation read-onl
 2. **Follow-Up 2 — Diagnostic Global Gating**:
    - **Status**: **RESOLVED and included in accepted Phase 6.5.5**.
    - **Resolution**: `__CARATCRAFT_TEST_TELEMETRY__` compile-time define statically eliminates `window.__CARATCRAFT_CART__` and `window.__CARATCRAFT_WISHLIST__` from production builds (`npm run build`). Verified with 0 matches across 26 JavaScript files in production client and server bundles. Telemetry remains active exclusively in development (`npm run dev`) and dedicated test builds (`npm run build:test`).
+
+---
+
+## Phase 6.5.6 Stabilisation & Demo Readiness Checkpoint (2026-11-29)
+
+- **Primary Continuation Handover**: `docs/CARATCRAFT_CURRENT_STATUS.md`
+- **Repository / Branch / Baseline**: `jawedimtiaz/caratcraft` | `phase-6.5.6-audit` | Last published commit `c60d2b8f0187e87d0d5a3da938688e13fea27069`
+- **Updated Priority**: Working, visually polished jewellery showroom demonstration (not a production commercial platform).
+
+| Item ID | Stabilisation / Readiness Item | Status | Verification & Evidence Reference |
+|---|---|---|---|
+| **HYD-01** | **Header Wishlist SSR Hydration Guard** | **RESOLVED (Uncommitted)** | Added `isWishlistHydrated` guard in `app/components/navigation/global-header.tsx` preventing SSR/client mismatch on wishlist counter/badge. |
+| **DEF-01** | **Cross-Platform Playwright Startup** | **RESOLVED (Uncommitted)** | Updated `playwright.config.ts` to select `call npx.cmd` on Windows vs `npx` on Linux/macOS while preserving `--port 8787 --ip 127.0.0.1`. |
+| **DEF-02** | **Wishlist Telemetry & Test Build Sync** | **RESOLVED (Uncommitted)** | Chained `react-router build` under `CARATCRAFT_TEST_BUILD="true"` before `wrangler dev` in `playwright.config.ts` (60s timeout) and added deterministic `waitForFunction` checks in `tests/wishlist-state.spec.ts` (Tests 2, 7, 10). Reported: 26/26 passed. |
+| **DEF-03** | **Missing Test Asset (`noor-1.webp`)** | **RESOLVED (Uncommitted)** | Replaced missing `/images/products/rings/noor-1.webp` in `tests/wishlist-ui.spec.ts` (Tests 21–22) with `SYNTHETIC_CATALOGUE_PRODUCTS[0].images.primary`. |
+| **DEF-04** | **Wishlist UI Test 23 Synchronisation** | **RESOLVED (Uncommitted)** | Added deterministic `header-wishlist-badge` assertions around PDP wishlist clicks in `tests/wishlist-ui.spec.ts` Test 23. Reported: 50/50 passed. |
+| **QA-LINUX** | **Full Suite Verification (GAIS Linux)** | **REPORTED (Demo Ready)** | Reported 29 Nov 2026 run (not re-executed during doc-only checkpoint): **404 total — 385 passed, 18 intentional responsive skips, 1 failed** (9.9m). All 9 storefront suites passed 100%. Sole failure: `tests/design-system.spec.ts` Test 7 (`mobile-chrome` internal showcase focus-trap assertion — non-blocking, deferred). `typecheck`, `lint`, and `build` passed with 0 telemetry globals in production `.js`. |
+| **DEPLOY-DEMO** | **Public Demo Deployment (`https://lab.jawed.co.in/jawedjewellers`)** | **NOT DEPLOYED (Blocked)** | 4 verified blockers: (1) unauthenticated Wrangler in GAIS, (2) live conflict + strict CSP on `lab.jawed.co.in` (`Jawed Imtiaz \| IT Support & Workplace Technology`), (3) `/jawedjewellers` subpath routing unconfigured, (4) internal POC panel (`app/routes/home.tsx`) and `Business Hub ->` link (`app/components/navigation/global-header.tsx`) still visible. Pending owner choice between Option A (subpath) and Option B (dedicated subdomain). |
+| **P6.5.7** | **Storefront Commerce E2E Verification** | **PLANNED — NOT STARTED — OWNER APPROVAL REQUIRED** | Remains gated on owner approval. |
+

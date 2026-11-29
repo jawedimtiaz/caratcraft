@@ -110,3 +110,26 @@ When authorized to deploy the demo in Phase 10:
 - **Next Planned Phase**: Phase 6.5.7 — Storefront Commerce E2E Verification (Status: **PLANNED — NOT STARTED — OWNER APPROVAL REQUIRED**).
 - **Deployment Boundaries**: Strictly local demonstration environment. Zero remote push to GitHub. Zero deployment to Cloudflare Workers. No production activation, live checkout, real payment gateway, or external CRM integrations.
 
+### 5.5 Public Demonstration Deployment Assessment — `lab.jawed.co.in/jawedjewellers` (2026-11-29)
+- **Primary Continuation Handover**: See `docs/CARATCRAFT_CURRENT_STATUS.md` for full project status and pending owner decisions.
+- **Updated Project Priority**: CaratCraft is now prioritised as a working, visually polished public jewellery showroom **demonstration** for prospective clients (not a production commercial platform).
+- **Target Public Demo URL**: `https://lab.jawed.co.in/jawedjewellers` (HTTP redirected to HTTPS)
+- **Current Deployment Status**: **NOT DEPLOYED**
+- **Verified Live Probe Evidence (Reported — 29 Nov 2026)**:
+  - Probing `https://lab.jawed.co.in/jawedjewellers` returned `HTTP/2 200` (`cf-cache-status: HIT`) serving `<title>Jawed Imtiaz | IT Support & Workplace Technology</title>` with a strict Content Security Policy (`font-src 'self'; style-src 'self' 'unsafe-inline'`).
+- **Four Verified Deployment Blockers**:
+  1. **No Cloudflare Authentication in GAIS**: `npx wrangler whoami` reports `You are not authenticated`; no Cloudflare API tokens exist in the workspace.
+  2. **Existing Live Site & CSP Conflict**: `lab.jawed.co.in` serves an active Jawed Imtiaz website whose CSP would block Google Fonts unless cleanly isolated.
+  3. **Subpath Routing Unconfigured**: `vite.config.ts` (`base`), `react-router.config.ts` (`basename`), `wrangler.jsonc` (`routes`), and asset paths currently assume root `/` hosting rather than `/jawedjewellers`.
+  4. **Internal Technical Controls Visible**: The internal POC verification panel (`app/routes/home.tsx`, lines 92–146) and `Business Hub ->` header link (`app/components/navigation/global-header.tsx`) remain publicly visible.
+- **Two Routing Options for Owner Selection** *(do not silently change the owner's requested URL)*:
+  - **Option A — Requested Subpath (`https://lab.jawed.co.in/jawedjewellers`)**: Provision an independent Cloudflare Worker route (`lab.jawed.co.in/jawedjewellers*`), configure subpath `base`/`basename` and static asset paths, verify CSP headers for Google Fonts, and confirm zero impact on the existing `lab.jawed.co.in` site.
+  - **Option B — Dedicated Demo Subdomain (e.g., `jawedjewellers.lab.jawed.co.in` or `jawedjewellers.jawed.co.in`)**: Serve CaratCraft at root `/` on an isolated subdomain, avoiding subpath rewriting and any CSP/route overlap with `lab.jawed.co.in`.
+- **Mandatory Demo Presentation Safeguards**:
+  - Display **Jawed Jewellers** branding clearly.
+  - Hide the internal POC verification panel (`app/routes/home.tsx`) and hide/gate `Business Hub ->` (`app/components/navigation/global-header.tsx`) unless explicitly approved for public display.
+  - **Never** share Google AI Studio / Gemini preview URLs with prospective clients.
+  - Keep all catalog items, pricing, and customer records fictional; make no claims of unimplemented integrations.
+- **Cross-Platform Test Runner Update**: As of 29 November 2026 (DEF-01 & DEF-02), `playwright.config.ts` automatically selects `call npx.cmd` on Windows and `npx` on Linux/macOS and chains `react-router build` under `CARATCRAFT_TEST_BUILD="true"` prior to starting `wrangler dev --port 8787 --ip 127.0.0.1` (superseding the Windows-only manual pre-build note in Section 5.2).
+
+
