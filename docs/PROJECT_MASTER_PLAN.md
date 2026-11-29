@@ -60,7 +60,7 @@ The following capabilities are explicitly deferred to future bespoke production 
 | **Phase 3** | **Requirements & Journeys**| User stories, edge cases, interaction states, and detailed wireframe flows. | **COMPLETE** |
 | **Phase 4** | **Architecture Validation & POC** | React Router Framework Mode Cloudflare Workers POC, 4 test routes, Playwright smoke tests, Supabase assessment. | **COMPLETE** |
 | **Phase 5** | **Design System & Core UI Components** | Luxury tokens, Cormorant Garamond / Inter typography, 6 accessible UI components, layout foundations, `/design-system` showcase. | **COMPLETE** |
-| **Phase 6** | **Storefront Development** | React Router routes for Homepage, PLP with faceted filters, PDP with dynamic pricing, Wishlist, Bag Drawer, and Appointment Booking (P6.1 Global Navigation, P6.2 Luxury Homepage, P6.3 Product Listing Page, P6.4 Product Detail Page complete & accepted; P6.5.1 Architecture & Requirements accepted; P6.5.2 Wishlist State & Storage Architecture complete & accepted [docs checkpoint: `635e1214f0037fd76f58e3932106838a2dc21d55`]; P6.5.3 Wishlist UI & Interactions complete & accepted [commit `f0f78d3b7362512ac82471639da689419629213b`]; P6.5.4 Shopping Bag State & Persistence complete & accepted [commit `bb0c75f6b4952424ccebae17722a25424981983c`]; P6.5.5 Mini-Cart Drawer & Bag Page next). | **In Progress** |
+| **Phase 6** | **Storefront Development** | React Router routes for Homepage, PLP with faceted filters, PDP with dynamic pricing, Wishlist, Bag Drawer, and Appointment Booking (P6.1 Global Navigation, P6.2 Luxury Homepage, P6.3 Product Listing Page, P6.4 Product Detail Page complete & accepted; P6.5.1 Architecture & Requirements accepted; P6.5.2 Wishlist State & Storage Architecture complete & accepted [docs checkpoint: `635e1214f0037fd76f58e3932106838a2dc21d55`]; P6.5.3 Wishlist UI & Interactions complete & accepted [commit `f0f78d3b7362512ac82471639da689419629213b`]; P6.5.4 Shopping Bag State & Persistence complete & accepted [commit `bb0c75f6b4952424ccebae17722a25424981983c`]; P6.5.5 Mini-Cart Drawer & Bag Page accepted; P6.5.6 Wishlist-to-Bag Transfer & Mobile Polish next). | **In Progress** |
 | **Phase 7** | **Business Hub Development** | Back-office dashboard, product catalog management, lead tracking, and appointment management. | Planned |
 | **Phase 7** | **Data & Auth Integration** | Supabase schema migrations, PostgREST client wiring, RLS security policies, and demo auth. | Planned |
 | **Phase 8** | **Commerce Workflows** | Simulated checkout, pincode lookup, enquiry routing, and demo data reset tooling. | Planned |
@@ -93,8 +93,82 @@ A phase is only accepted when:
 - **Next Planned Phase**: Phase 6.5.5 — Mini-Cart Drawer & Shopping Bag Page.
 
 ### 7.2 Accepted Follow-Up Observations Register
-The following two technical observations from the Phase 6.5.4 post-implementation read-only verification are formally recorded as non-blocking follow-up actions for future implementation phases:
+The following two technical observations from the Phase 6.5.4 post-implementation read-only verification have been resolved in Phase 6.5.5 and Phase 6.5.5-R1:
 1. **Follow-Up 1 — Canonical Ring-Size Validation**:
-   The current `addToCart` implementation in `app/context/cart-context.tsx` checks ring requirement via payload `product.isRing` or category name inference (`category === "rings" || category === "solitaires"`). In Phase 6.5.5/6.5.6 when integrating UI triggers, this should be refined to resolve canonical `ProductDetail.isRing` upfront from `getProductDetailBySlug(product.slug)` before applying fallback inference.
+   Resolved in Phase 6.5.5: `addToCart` in `app/context/cart-context.tsx` resolves canonical `ProductDetail.isRing` upfront from `getProductDetailBySlug(product.slug)`.
 2. **Follow-Up 2 — Diagnostic Global Gating**:
-   `window.__CARATCRAFT_CART__` is currently exposed on client renders to facilitate headless Playwright end-to-end testing in the absence of user-facing UI controls. Before production hardening, this diagnostic global should be removed or gated behind `import.meta.env.DEV || window.__PLAYWRIGHT_TEST__`, with future end-to-end tests transitioning to visible user-facing DOM controls once Phase 6.5.5 and 6.5.6 UI components are introduced.
+   Resolved in Phase 6.5.5-R1: `__CARATCRAFT_TEST_TELEMETRY__` compile-time define statically eliminates `window.__CARATCRAFT_CART__` and `window.__CARATCRAFT_WISHLIST__` from production builds (`npm run build`). Verified with 0 matches across production client and server bundles. Telemetry remains active exclusively in development (`npm run dev`) and dedicated test builds (`npm run build:test`).
+
+---
+
+## 8. Phase 6.5.5 Formal Acceptance Record
+
+### 8.1 Formal Acceptance Record
+- **Phase**: Phase 6.5.5 — Mini-Cart Drawer, Catalogue Quick-Config & Shopping Bag
+- **Status**: **ACCEPTED — OWNER APPROVED**
+- **Governance Review**: Formally accepted and owner-approved by Jawed Web Studio following review of the comprehensive Phase 6.5.5-R1 final verification report.
+- **Acceptance Includes**:
+  - Shared `CartUIProvider` and mini-cart presentation state.
+  - Accessible mini-cart drawer (`MiniCartDrawer`).
+  - Catalogue in-place Quick-View / Quick-Config (`QuickConfigModal`).
+  - PDP Add to Bag integration and automatic mini-cart opening.
+  - Dedicated `/bag` shopping bag route.
+  - Quantity controls (1 to 5 units limit), line removal, and Clear All.
+  - Price drift detection and unavailable-product disclosures.
+  - Simulated aggregate 3% GST calculation with demo disclosures.
+  - Demonstration-only checkout confirmation dialog.
+  - Canonical `ProductDetail.isRing` validation.
+  - Development/test diagnostic telemetry access.
+  - Production exclusion of cart and wishlist diagnostic globals (`__CARATCRAFT_CART__`, `__CARATCRAFT_WISHLIST__`).
+  - R1 compile-time telemetry isolation (`__CARATCRAFT_TEST_TELEMETRY__`).
+  - Successful final full regression verification.
+
+### 8.2 Final Test Results & Quality Verification
+- **Full Regression Suite Results**:
+  - Total executions: **386**
+  - Passed: **368**
+  - Skipped: **18** (Catalogue: 12, Navigation: 4, Cart UI: 2; all 18 are intentional, documented responsive viewport exclusions)
+  - Failed: **0**
+  - Execution duration: **9.2 minutes**
+- **Cold-Start Transparent Disclosure**:
+  - Initial attempt: 367 passed, 18 skipped, 1 failed (transient 30-second navigation timeout during initial Wrangler/Workerd cold-start and server bundle compilation on test 2).
+  - Remediation: Started and pre-warmed Wrangler using `/health` and `/`.
+  - Subsequent full regression: 368 passed, 18 skipped, 0 failed.
+- **Quality Pipeline Checks**:
+  - TypeScript (`npm run typecheck`): Passed, 0 errors.
+  - ESLint (`npm run lint`): Passed, 0 warnings, 0 errors.
+  - Production build (`npm run build`): Passed cleanly.
+  - Test build (`npm run build:test`): Passed cleanly.
+  - Production diagnostic scan: 26 JavaScript files checked; `__CARATCRAFT_CART__`: 0 occurrences; `__CARATCRAFT_WISHLIST__`: 0 occurrences.
+- **Build & Harness Distinction**:
+  - Production build command: `npm run build` (sets `__CARATCRAFT_TEST_TELEMETRY__ = false`; diagnostic globals dead-code eliminated from production client and server bundles).
+  - Test-build command: `npm run build:test` (sets `CARATCRAFT_TEST_BUILD='true'`, compiling `__CARATCRAFT_TEST_TELEMETRY__ = true` for headless test harnesses).
+  - Playwright's `webServer` command: `npx.cmd wrangler dev --port 8787 --ip 127.0.0.1` (serves the generated build; test build must be generated prior to Playwright execution).
+
+### 8.3 Phase 6.5.4 Technical Follow-Up Resolutions
+- **Follow-Up 1 — Canonical Ring-Size Validation**:
+  - Status: **RESOLVED** and included in accepted Phase 6.5.5.
+  - Resolution: `addToCart` in `app/context/cart-context.tsx` canonically resolves `ProductDetail.isRing` upfront from `getProductDetailBySlug(product.slug)`. Verified via tests `CR01`, `CR02`, and `CR03` in `tests/cart-ui.spec.ts`.
+- **Follow-Up 2 — Diagnostic Global Gating**:
+  - Status: **RESOLVED** through compile-time telemetry isolation and production dead-code elimination.
+  - Resolution: `__CARATCRAFT_TEST_TELEMETRY__` compile-time define statically eliminates `window.__CARATCRAFT_CART__` and `window.__CARATCRAFT_WISHLIST__` from production builds (`npm run build`). Verified with 0 matches across production client and server bundles. Telemetry remains active exclusively in development (`npm run dev`) and dedicated test builds (`npm run build:test`).
+
+### 8.4 Phase 6.5.6 Implementation & Governance Record
+- **Phase**: **Phase 6.5.6 — Wishlist-to-Bag Transfer & Mobile Usability Polish**
+- **Governance Status**: **Implemented (Awaiting Owner Review)** by Jawed Web Studio.
+- **Implemented Scope**:
+  - Wishlist-to-bag direct transfer with dual action buttons (Primary "Add to Bag", Secondary "View Details").
+  - Wishlist item retention following bag transfer (Owner Decision 1).
+  - Contextual inline success feedback ("Added to Bag ✓") without opening mini-cart drawer (Owner Decision 2).
+  - Catalogue availability detection with disabled "Add to Bag" on unavailable items and active "View Details" navigation (Owner Decision 4).
+  - Authoritative canonical ring validation (`ProductDetail.isRing`) with direct transfer for sized rings and `QuickConfigModal` routing for unsized rings (Owner Decision 5).
+  - Mobile touch target compliance ($\ge 44\times44\text{px}$) across stepper buttons, wishlist remove buttons, card actions, and Clear All buttons, plus mobile safe-area drawer padding (Owner Decision 6).
+- **Verification Outcomes**:
+  - Full Playwright regression: 404 tests executed, 386 passed, 18 intentional responsive viewport skips, 0 failed (duration: 9.3m).
+  - Targeted verification: 50/50 tests passing in `tests/wishlist-ui.spec.ts` across Chromium and Mobile Chrome (100% pass rate).
+  - Code hygiene: 0 TypeScript errors (`npm run typecheck`), 0 ESLint errors/warnings (`npm run lint`), production build clean (`npm run build`).
+  - Production diagnostic isolation: 0 occurrences of `__CARATCRAFT_CART__` or `__CARATCRAFT_WISHLIST__` across all 26 JavaScript bundles in `build/`.
+- **Governance Boundaries**: Strictly local implementation. Zero remote push to GitHub. Zero deployment to Cloudflare Workers. No production activation, live checkout, real payment gateway, or external CRM integrations.
+- **Next Planned Phase**:
+  - **Phase 6.5.7 — Storefront Commerce E2E Verification**
+  - **Status**: **PLANNED — NOT STARTED — OWNER APPROVAL REQUIRED**.

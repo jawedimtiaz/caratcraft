@@ -7,6 +7,71 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased]
 
+## [Phase 6.5.6] - 2026-11-28
+
+### Implemented (Awaiting Owner Review) — Phase 6.5.6: Wishlist-to-Bag Transfer & Mobile Usability Polish
+- **Status & Acceptance**:
+  - Implemented and awaiting formal owner review by Jawed Web Studio.
+  - Quality verification: Full regression test suite passing across all 10 spec files (386 passed, 18 intentional responsive viewport skips, 0 failed across 404 test runs; execution duration 9.3 minutes).
+  - Targeted verification: 50/50 tests passing in `tests/wishlist-ui.spec.ts` (25 Desktop Chromium, 25 Mobile Chrome; 100% pass rate).
+  - Code hygiene: TypeScript (`npm run typecheck`: 0 errors), ESLint (`npm run lint`: 0 errors, 0 warnings), production build (`npm run build`: 182 client modules, 172 server modules).
+  - Dead-code elimination: Verified 0 occurrences of `__CARATCRAFT_CART__` and `__CARATCRAFT_WISHLIST__` across all 26 JavaScript bundles in `build/`.
+  - Scope: Strictly local implementation. Zero remote git push. Zero deployment to Cloudflare Workers. Zero paid services or live integrations.
+- **Wishlist-to-Bag Direct Transfer & Inline Feedback (`app/routes/wishlist.tsx`)**:
+  - Implemented dual action buttons per wishlist card: Primary "Add to Bag" and Secondary "View Details".
+  - Strictly enforced Owner Decision 1 (Wishlist Retention): items are retained in wishlist following bag addition (does not call `removeFromWishlist()`).
+  - Strictly enforced Owner Decision 2 (Inline Feedback): displays contextual "Added to Bag ✓" state and status alert; suppresses automatic opening of the mini-cart drawer (`openDrawerOnSuccess={false}`).
+  - Strictly enforced Owner Decision 4 (Unavailable Handling): detects catalogue unavailability or out-of-stock items, displays visible badge, disables "Add to Bag", and maintains active "View Details" navigation.
+  - Handled 5-unit cart limit with accessible error messaging ("Maximum limit of 5 units reached for this creation.").
+- **Authoritative Canonical Ring Validation (`app/routes/wishlist.tsx`, `app/components/catalogue/quick-config-modal.tsx`)**:
+  - Strictly enforced Owner Decision 5 (Canonical Ring Check): inspects `ProductDetail.isRing`. If ring has valid saved ring size, transfers directly to bag. If ring lacks ring size, opens `QuickConfigModal` to collect explicit ring-size selection before transferring, while keeping drawer closed.
+  - Extended `QuickConfigModalProps` with `initialSelection?: Partial<SelectedConfiguration>`, `onSuccess?: () => void`, `openDrawerOnSuccess?: boolean`, and cart mutation error banner.
+- **Mobile Usability & Touch Target Compliance (`app/routes/wishlist.tsx`, `app/components/cart/cart-line-item.tsx`, `app/routes/bag.tsx`, `app/components/ui/drawer.tsx`)**:
+  - Strictly enforced Owner Decision 6 (Mobile Touch Targets): ensured all interactive controls have minimum 44x44px touch bounding boxes:
+    - Wishlist remove buttons: `min-w-[44px] min-h-[44px]`.
+    - Wishlist card Add to Bag and View Details buttons: `min-h-[44px]`.
+    - Wishlist Clear All control: `min-h-[44px]`.
+    - Cart line item quantity steppers (`-` and `+`): `min-w-[44px] min-h-[44px]`.
+    - Shopping bag Clear All button: `min-h-[44px]`.
+    - Drawer footer: added safe area inset padding (`max(16px, env(safe-area-inset-bottom))`).
+- **Automated Verification (`tests/wishlist-ui.spec.ts`, `tests/wishlist-state.spec.ts`)**:
+  - Extended `tests/wishlist-ui.spec.ts` with 9 comprehensive scenarios (Tests 17–25) verifying non-ring transfer, ring with size transfer, ring without size modal routing, reload persistence, unavailable items, 5-unit quantity ceiling, consecutive transfers, 44x44px touch targets, and responsive zero horizontal overflow at 375px, 390px, and 414px viewports.
+  - Hardened `tests/wishlist-state.spec.ts` Test 3 with deterministic `waitForFunction` synchronisation.
+
+## [Phase 6.5.5] - 2026-11-28
+
+### Accepted — Phase 6.5.5: Mini-Cart Drawer, Catalogue Quick-Config & Shopping Bag
+- **Status & Acceptance**:
+  - Formally accepted and owner-approved by Jawed Web Studio following review of the comprehensive Phase 6.5.5-R1 final verification report.
+  - Quality verification: Full regression test suite passing across all 10 spec files (368 passed, 18 intentional skips, 0 failed across 386 test runs; execution duration 9.2 minutes). Quality checks passed: TypeScript (0 errors), ESLint (0 errors, 0 warnings), production build passed (Client: 182 modules, Server: 172 modules), and test build passed. Production diagnostic scan verified 26 JavaScript files with 0 occurrences of `__CARATCRAFT_CART__` and 0 occurrences of `__CARATCRAFT_WISHLIST__`.
+  - Transparent Execution Record: Initial regression attempt yielded 367 passed, 18 skipped, 1 failed due to a 30-second navigation timeout during initial Wrangler/Workerd cold start and server bundle compilation. Following remediation (starting and pre-warming Wrangler via `/health` and `/`), the subsequent full regression run completed cleanly with 368 passed, 18 skipped, 0 failed.
+  - Test Harness Architecture: Playwright webServer starts `npx.cmd wrangler dev --port 8787 --ip 127.0.0.1`. Headless tests requiring telemetry run against the test build generated via `npm run build:test` (`__CARATCRAFT_TEST_TELEMETRY__ = true`), while ordinary production uses `npm run build` (`__CARATCRAFT_TEST_TELEMETRY__ = false`), statically dead-code eliminating diagnostic assignments from production client and server bundles.
+  - Technical Follow-Up Resolutions: Follow-Up 1 (canonical `ProductDetail.isRing` validation) and Follow-Up 2 (R1 compile-time diagnostic global isolation) are fully resolved and included in accepted Phase 6.5.5.
+  - Scope: Local implementation only. Zero remote push. Zero deployment. No live payment gateways, customer authentication, or real order placement implemented.
+  - Next Phase: Phase 6.5.6 — Wishlist-to-Bag Transfer & Mobile Polish (Status: PLANNED — NOT STARTED — OWNER APPROVAL REQUIRED).
+- **Decoupled Cart UI Context (`app/context/cart-ui-context.tsx`, `app/root.tsx`)**:
+  - Engineered dedicated `CartUIProvider` and `useCartUI()` hook managing drawer presentation state (`isMiniCartOpen`, `openMiniCart()`, `closeMiniCart()`, `toggleMiniCart()`) independently from cart data logic.
+  - Integrated `<CartUIProvider>` at application root in `app/root.tsx` wrapping both `<Outlet />` and `<MiniCartDrawer />`.
+- **Mini-Cart Slide-In Drawer (`app/components/cart/mini-cart-drawer.tsx`)**:
+  - Built premium right slide-in drawer using design system `Drawer` primitive with accessible dialog semantics (`role="dialog"`, `aria-modal="true"`, focus trap, trigger restoration, and Escape/backdrop dismissal).
+  - Renders dynamic title with total item count, scrollable list of `CartLineItem` elements, price drift alerts, unavailable product badges, itemized subtotal, simulated 3% GST, final payable total, and direct action navigating to `/bag`.
+- **Catalogue Quick-View / Quick-Config (`app/components/catalogue/quick-config-modal.tsx`, `app/routes/catalogue.tsx`)**:
+  - Delivered in-place configuration modal on catalogue product cards replacing previous demonstration-only notice.
+  - Features real-time variant selectors (`MetalSelector`, `PuritySelector`, `DiamondQualitySelector`, `RingSizeSelector`), authoritative ring size validation (`detail.isRing`), live pricing recalculation, direct Add to Bag action, and auto-open of the shared mini-cart drawer upon successful addition.
+  - Preserves deep link to full PDP with active variant selections.
+- **Product Detail Page Integration (`app/routes/product.tsx`, `app/components/pdp/product-configurator.tsx`)**:
+  - Connected PDP "Add to Bag" action to `addToCart` and `openMiniCart()` auto-opening the shared mini-cart drawer upon configuration addition.
+  - Preserved mandatory ring size validation and accessible inline error messaging.
+- **Dedicated Storefront `/bag` Route (`app/routes/bag.tsx`, `app/routes.ts`)**:
+  - Created full-page shopping bag destination with responsive asymmetric 2-column layout (line items list and sticky order summary).
+  - Implemented interactive line items with live quantity steppers (1 to 5 units limit), unit price snapshots, canonical prices, item removal, and Clear All action.
+  - Implemented sticky Order Summary card with itemized subtotal, total savings, simulated 3% GST (with explicit demo disclosure), final payable total, and a demonstration-only checkout trigger that opens an honest confirmation dialog explaining demo boundaries.
+- **Technical Follow-Up Resolutions (`app/context/cart-context.tsx`)**:
+  - Resolved Follow-Up 1: Refined `addToCart` to canonically check `ProductDetail.isRing` upfront from `getProductDetailBySlug(product.slug)`.
+  - Resolved Follow-Up 2 (Phase 6.5.5-R1): Gated diagnostic globals behind `__CARATCRAFT_TEST_TELEMETRY__` compile-time define, ensuring `window.__CARATCRAFT_CART__` and `window.__CARATCRAFT_WISHLIST__` are completely eliminated from production client and server bundles, while retaining access for development (`npm run dev`) and test builds (`npm run build:test`).
+- **Automated Test Suite (`tests/cart-ui.spec.ts`)**:
+  - Authored 29 dedicated Playwright test scenarios (58 total test runs across Chromium and Mobile Chrome) verifying mini-cart drawer accessibility, focus trap, drawer dismissal, steppers, line removal, price alerts, unavailable items, /bag route, Quick-Config modal, ring size validation, and canonical ring verification.
+
 ## [Phase 6.5.4] - 2026-11-28
 
 ### Accepted - Phase 6.5.4: Shopping Bag State & Persistence Implementation

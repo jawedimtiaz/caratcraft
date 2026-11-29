@@ -87,9 +87,26 @@ When authorized to deploy the demo in Phase 10:
 }
 ```
 
-### 5.2 Local Execution Commands
-- **Local Dev Server**: `npm.cmd run dev` (runs `react-router dev` with Hot Module Replacement and Cloudflare Vite plugin).
+### 5.2 Local Execution & Build Commands
+- **Local Dev Server**: `npm.cmd run dev` (runs `react-router dev` with Hot Module Replacement and Cloudflare Vite plugin; diagnostic telemetry enabled for interactive development).
 - **Local workerd Runtime Preview**: `npx.cmd wrangler dev --port 8787 --ip 127.0.0.1` (serves the built worker locally in exact Cloudflare edge environment).
+- **Playwright Test Runner**: Playwright's `webServer` automatically invokes `npx.cmd wrangler dev --port 8787 --ip 127.0.0.1`. The test build must be generated prior to Playwright test execution.
 - **Type Generation**: `npm.cmd run cf-typegen` (generates `worker-configuration.d.ts` matching bindings in `wrangler.jsonc`).
-- **Static Asset Compilation**: `npm.cmd run build` (outputs client bundle to `build/client` and SSR bundle to `build/server`).
+- **Production Asset Compilation**: `npm run build` (`react-router build`; compiles production bundles with `__CARATCRAFT_TEST_TELEMETRY__ = false`; diagnostic globals `__CARATCRAFT_CART__` and `__CARATCRAFT_WISHLIST__` are statically dead-code eliminated from client and server bundles; verified 0 occurrences across 26 JS files).
+- **Test-Mode Asset Compilation**: `npm run build:test` (`CARATCRAFT_TEST_BUILD='true' npx react-router build`; compiles test bundles with `__CARATCRAFT_TEST_TELEMETRY__ = true`, exposing diagnostic globals strictly for automated test harness evaluation).
+
+### 5.3 Phase 6.5.5 Acceptance & Governance Record
+- **Governance Status**: **ACCEPTED — OWNER APPROVED** by Jawed Web Studio.
+- **Accepted Scope**: Shared `CartUIProvider`, accessible `MiniCartDrawer` slide-in drawer, catalogue in-place `QuickConfigModal`, PDP Add to Bag auto-open, dedicated `/bag` route with asymmetric 2-column layout, quantity steppers (1-5 limit), line removal, Clear All, price drift alerts, unavailable product badges, simulated aggregate 3% GST, demo-only checkout confirmation dialog, canonical `ProductDetail.isRing` validation (Follow-Up 1 resolved), and compile-time telemetry dead-code elimination (Follow-Up 2 resolved).
+- **Full Regression Verification**: 386 total tests, 368 passed, 18 skipped (intentional responsive viewport exclusions: 12 catalogue, 4 navigation, 2 cart-ui), 0 failed (duration: 9.2m). Transparently records initial cold-start attempt (367 passed, 18 skipped, 1 failed due to 30s timeout on initial worker JIT compilation; remediated via `/health` and `/` pre-warming).
+- **Quality Checks**: TypeScript (0 errors), ESLint (0 errors, 0 warnings), production build (0 telemetry occurrences).
+- **Deployment Boundaries**: Strictly local demonstration environment. Zero remote push to GitHub. Zero deployment to Cloudflare Workers. No production activation, live checkout, real payment gateway, or external CRM integrations.
+
+### 5.4 Phase 6.5.6 Implementation & Governance Record
+- **Governance Status**: **IMPLEMENTED — AWAITING OWNER REVIEW** by Jawed Web Studio.
+- **Implemented Scope**: Wishlist-to-bag direct transfer with dual card actions, wishlist item retention (Owner Decision 1), contextual inline success feedback ("Added to Bag ✓") without drawer auto-open (Owner Decision 2), catalogue unavailability detection with disabled Add to Bag (Owner Decision 4), authoritative canonical ring validation (`ProductDetail.isRing`) routing unsized rings to `QuickConfigModal` (Owner Decision 5), and mobile touch target compliance ($\ge 44\times44\text{px}$) across stepper buttons, wishlist remove buttons, card actions, and Clear All buttons, plus mobile safe-area drawer padding (Owner Decision 6).
+- **Full Regression Verification**: 404 total tests, 386 passed, 18 skipped (intentional responsive viewport exclusions: 12 catalogue, 4 navigation, 2 cart-ui), 0 failed (duration: 9.3m). Targeted wishlist tests: 50/50 passed (100%).
+- **Quality Checks**: TypeScript (0 errors via `npm run typecheck`), ESLint (0 errors, 0 warnings via `npm run lint`), production build (0 telemetry occurrences of `__CARATCRAFT_CART__` or `__CARATCRAFT_WISHLIST__` across 26 JS files via `npm run build`).
+- **Next Planned Phase**: Phase 6.5.7 — Storefront Commerce E2E Verification (Status: **PLANNED — NOT STARTED — OWNER APPROVAL REQUIRED**).
+- **Deployment Boundaries**: Strictly local demonstration environment. Zero remote push to GitHub. Zero deployment to Cloudflare Workers. No production activation, live checkout, real payment gateway, or external CRM integrations.
 

@@ -184,9 +184,9 @@ export const WishlistProvider: React.FC<WishlistProviderProps> = ({
     ]
   );
 
-  // Expose on window in browser for headless E2E verification
+  // Expose on window in browser for headless E2E verification in development or test environments
   React.useEffect(() => {
-    if (typeof window !== "undefined") {
+    if (__CARATCRAFT_TEST_TELEMETRY__ && typeof window !== "undefined") {
       window.__CARATCRAFT_WISHLIST__ = contextValue;
     }
   }, [contextValue]);

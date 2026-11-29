@@ -1,9 +1,8 @@
 import * as React from "react";
 import { Link } from "react-router";
 import { Container } from "~/components/layout/container";
-import { Modal } from "~/components/ui/modal";
-import { Button } from "~/components/ui/button";
 import { useCart } from "~/context/cart-context";
+import { useCartUI } from "~/context/cart-ui-context";
 import { useWishlist } from "~/context/wishlist-context";
 import { STOREFRONT_NAVIGATION, type CategoryNavData } from "./navigation-data";
 import { MegaMenu } from "./mega-menu";
@@ -25,9 +24,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   // Wishlist and Cart context counters
   const { wishlistCount } = useWishlist();
   const { itemCount: cartCount, isHydrated: isCartHydrated } = useCart();
-
-  // Demo utility state for Shopping Bag
-  const [isBagModalOpen, setIsBagModalOpen] = React.useState(false);
+  const { openMiniCart } = useCartUI();
 
   const headerRef = React.useRef<HTMLElement>(null);
   const mobileMenuBtnRef = React.useRef<HTMLButtonElement>(null);
@@ -157,7 +154,8 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             {/* Shopping Bag Entry Point */}
             <button
               type="button"
-              onClick={() => setIsBagModalOpen(true)}
+              onClick={openMiniCart}
+              data-hydrated={isCartHydrated ? "true" : "false"}
               aria-label={
                 isCartHydrated && cartCount > 0
                   ? `Shopping Bag, ${cartCount} ${cartCount === 1 ? "item" : "items"}`
@@ -269,49 +267,6 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
         onClose={() => setIsMobileNavOpen(false)}
         triggerRef={mobileMenuBtnRef}
       />
-
-
-
-      {/* 8. Shopping Bag Entry Demonstration Modal */}
-      <Modal
-        isOpen={isBagModalOpen}
-        onClose={() => setIsBagModalOpen(false)}
-        title="Your Shopping Bag (0 Items)"
-        description="Review selected jewellery items before proceeding to appointment booking or simulated checkout."
-        footer={
-          <div className="flex items-center justify-between w-full">
-            <span className="text-[11px] text-neutral-500">Scheduled for Phase 6.5</span>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => setIsBagModalOpen(false)}
-            >
-              Continue Browsing
-            </Button>
-          </div>
-        }
-      >
-        <div className="py-6 text-center space-y-3">
-          <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-800 flex items-center justify-center mx-auto text-xl" aria-hidden="true">
-            🛍️
-          </div>
-          <h3 className="font-serif font-bold text-base text-[#0f172a]">
-            Your Demonstration Bag is Empty
-          </h3>
-          <p className="text-xs text-neutral-600 max-w-sm mx-auto leading-relaxed">
-            Cart storage and simulated checkout are scheduled for Phase 6.5. You can experience dynamic pricing recalculation on the Noor Diamond Band showcase page.
-          </p>
-          <div className="pt-2">
-            <Link
-              to="/poc/product"
-              onClick={() => setIsBagModalOpen(false)}
-              className="text-xs font-bold text-[#064e3b] hover:underline"
-            >
-              View Noor Diamond Band Customiser &rarr;
-            </Link>
-          </div>
-        </div>
-      </Modal>
     </header>
   );
 };

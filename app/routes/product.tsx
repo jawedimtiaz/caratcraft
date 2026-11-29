@@ -7,6 +7,8 @@ import * as React from "react";
 import { Link, useSearchParams } from "react-router";
 import { FooterFoundation } from "~/components/layout/footer-foundation";
 import { GlobalHeader } from "~/components/navigation/global-header";
+import { useCart } from "~/context/cart-context";
+import { useCartUI } from "~/context/cart-ui-context";
 import { useWishlist } from "~/context/wishlist-context";
 import { DeliveryChecker } from "~/components/pdp/delivery-checker";
 import { DemonstrationFeedbackModal } from "~/components/pdp/demonstration-feedback-modal";
@@ -128,7 +130,9 @@ function ActiveProductDetailView({ product }: { product: ProductDetail }) {
     setSelection(parsed);
   }, [searchParams, product]);
 
-  // Wishlist context integration
+  // Cart & Wishlist context integration
+  const { addToCart } = useCart();
+  const { openMiniCart } = useCartUI();
   const { isWishlisted: checkIsWishlisted, toggleWishlist } = useWishlist();
   const isWishlisted = checkIsWishlisted(product.id);
 
@@ -177,7 +181,31 @@ function ActiveProductDetailView({ product }: { product: ProductDetail }) {
       return;
     }
     setHasRingSizeError(false);
-    setFeedbackModal("bag");
+
+    const res = addToCart(
+      {
+        id: product.id,
+        slug: product.slug,
+        title: product.title,
+        category: product.category,
+        images: product.images,
+        price: priceBreakup.subtotal,
+        retailPrice: activeVariant.retailPrice || product.retailPrice,
+        sku: activeVariant.sku || product.sku,
+        isRing: product.isRing,
+      },
+      {
+        metal: selection.metal,
+        purity: selection.purity,
+        diamondQuality: selection.diamondQuality,
+        ringSize: selection.ringSize,
+      },
+      1
+    );
+
+    if (res.success) {
+      openMiniCart();
+    }
   };
 
   // Wishlist toggle handler

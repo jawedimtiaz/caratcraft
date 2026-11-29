@@ -9,4 +9,5 @@ export default [
   route("catalogue/:category?", "routes/catalogue.tsx"),
   route("product/:slug", "routes/product.tsx"),
   route("wishlist", "routes/wishlist.tsx"),
+  route("bag", "routes/bag.tsx"),
 ] satisfies RouteConfig;

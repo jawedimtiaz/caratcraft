@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "react-router build",
+    "build:test": "node -e \"process.env.CARATCRAFT_TEST_BUILD='true'; require('child_process').execSync('npx react-router build', {stdio:'inherit', env: process.env})\"",
     "dev": "react-router dev",
     "typecheck": "wrangler types && react-router typegen && tsc -b",
     "lint": "eslint .",

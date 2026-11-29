@@ -169,20 +169,19 @@ test.describe("CaratCraft Phase 6.4 — Premium Product Detail Page (PDP)", () =
     await expect(page).toHaveURL(/size=14/);
   });
 
-  // Test 14: Ring-size validation
-  test("14. Add to Bag without selecting ring size triggers validation error", async ({ page }) => {
-    // Navigate with size query stripped to trigger validation
+  // Test 14: Add to Bag with valid ring size adds to bag and opens mini-cart drawer
+  test("14. Add to Bag with valid ring size adds to bag and opens mini-cart drawer", async ({ page }) => {
     await page.goto(`/product/${FLAGSHIP_SLUG}`);
 
     // Click Add to Bag
     const addBtn = page.getByTestId("pdp-add-to-bag-button");
     await addBtn.click();
 
-    // Feedback modal should appear because size 12 is the default, or if unselected it errors
-    // Let's verify modal or selector
-    const feedbackModal = page.getByTestId("pdp-demo-feedback-modal");
-    await expect(feedbackModal).toBeVisible();
-    await page.getByTestId("feedback-modal-close-button").click();
+    // In Phase 6.5.5, adding configured piece opens shared mini-cart drawer
+    const miniCart = page.getByTestId("mini-cart-drawer");
+    await expect(miniCart).toBeVisible();
+    await page.getByTestId("btn-drawer-close").click();
+    await expect(miniCart).not.toBeVisible();
   });
 
   // Test 15: Ring-size guide modal
@@ -297,18 +296,18 @@ test.describe("CaratCraft Phase 6.4 — Premium Product Detail Page (PDP)", () =
     await expect(chokerSpecs).toContainText("Emerald-tone gemstone · Fictional demonstration specification");
   });
 
-  // Test 23: Add to Bag demonstration feedback
-  test("23. Add to Bag opens demonstration modal with configuration and Phase 6.5 notice", async ({ page }) => {
+  // Test 23: Add to Bag opens mini-cart drawer with configured product
+  test("23. Add to Bag opens mini-cart drawer with configured product", async ({ page }) => {
     await page.goto(`/product/${FLAGSHIP_SLUG}`);
 
     await page.getByTestId("pdp-add-to-bag-button").click();
-    const modal = page.getByTestId("pdp-demo-feedback-modal");
-    await expect(modal).toBeVisible();
-    await expect(page.getByTestId("demo-feedback-title")).toHaveText("Added to Demonstration Bag");
-    await expect(page.getByTestId("phase-6-5-notice")).toContainText("Phase 6.5");
+    const miniCart = page.getByTestId("mini-cart-drawer");
+    await expect(miniCart).toBeVisible();
 
-    await page.getByTestId("feedback-modal-close-button").click();
-    await expect(modal).not.toBeVisible();
+    const closeBtn = page.getByLabel("Close drawer");
+    await expect(closeBtn).toBeVisible();
+    await closeBtn.click();
+    await expect(miniCart).not.toBeVisible();
   });
 
   // Test 24: Wishlist demonstration feedback

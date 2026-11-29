@@ -221,7 +221,7 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({
               : "bg-[#94A3B8] opacity-50 cursor-not-allowed"
           }`}
         >
-          <span>🛍️</span> Add to Demonstration Bag
+          <span>🛍️</span> Add to Bag
         </button>
       </div>
 

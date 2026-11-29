@@ -8,6 +8,7 @@ export interface DrawerProps {
   children: React.ReactNode;
   footer?: React.ReactNode;
   position?: "right" | "bottom";
+  "data-testid"?: string;
 }
 
 export const Drawer: React.FC<DrawerProps> = ({
@@ -18,6 +19,7 @@ export const Drawer: React.FC<DrawerProps> = ({
   children,
   footer,
   position = "right",
+  "data-testid": testId,
 }) => {
   const drawerRef = React.useRef<HTMLDivElement>(null);
   const triggerRef = React.useRef<HTMLElement | null>(null);
@@ -110,6 +112,7 @@ export const Drawer: React.FC<DrawerProps> = ({
       <div
         ref={drawerRef}
         role="dialog"
+        data-testid={testId}
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
@@ -142,6 +145,7 @@ export const Drawer: React.FC<DrawerProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close drawer"
+            data-testid="btn-drawer-close"
             className="cursor-pointer -mr-1 -mt-1 p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#b45309]"
           >
             <svg
@@ -166,7 +170,10 @@ export const Drawer: React.FC<DrawerProps> = ({
 
         {/* Footer */}
         {footer && (
-          <div className="p-4 bg-neutral-50 border-t border-neutral-100 flex items-center justify-end gap-3">
+          <div
+            className="p-4 bg-neutral-50 border-t border-neutral-100 flex items-center justify-end gap-3"
+            style={{ paddingBottom: "max(16px, env(safe-area-inset-bottom))" }}
+          >
             {footer}
           </div>
         )}

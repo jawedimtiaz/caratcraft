@@ -91,6 +91,8 @@ test.describe("CaratCraft Phase 6.5.2 — Wishlist State & Storage Architecture"
       window.__CARATCRAFT_WISHLIST__?.addToWishlist(prod);
     }, sampleProduct1);
 
+    await page.waitForFunction(() => window.__CARATCRAFT_WISHLIST__?.wishlistCount === 1);
+
     const count = await page.evaluate(() => window.__CARATCRAFT_WISHLIST__?.wishlistCount);
     expect(count).toBe(1);
 

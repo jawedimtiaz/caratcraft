@@ -11,6 +11,10 @@ import type {
 } from "~/types/catalogue";
 import type { DiamondQuality, ProductDetail } from "~/types/product-detail";
 
+declare global {
+  const __CARATCRAFT_TEST_TELEMETRY__: boolean;
+}
+
 /**
  * Multi-axis configuration chosen on PDP or preferred in Wishlist.
  */

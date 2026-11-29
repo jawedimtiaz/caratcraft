@@ -38,6 +38,7 @@ import { LoadMore } from "~/components/catalogue/load-more";
 import { MobileFilterDrawer } from "~/components/catalogue/mobile-filter-drawer";
 import { MobileSortSheet } from "~/components/catalogue/mobile-sort-sheet";
 import { CatalogueEmptyState } from "~/components/catalogue/catalogue-empty-state";
+import { QuickConfigModal } from "~/components/catalogue/quick-config-modal";
 
 export function meta({ params }: { params?: { category?: string } }) {
   const cat = params?.category ? params.category.charAt(0).toUpperCase() + params.category.slice(1) : "Catalogue";
@@ -68,6 +69,9 @@ export default function CatalogueRoute() {
   // Mobile drawer states
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = React.useState(false);
   const [isMobileSortOpen, setIsMobileSortOpen] = React.useState(false);
+
+  // Quick Config modal product
+  const [quickConfigProduct, setQuickConfigProduct] = React.useState<CatalogueProduct | null>(null);
 
   // Honest demonstration modal
   const [demoModalItem, setDemoModalItem] = React.useState<{
@@ -391,7 +395,7 @@ export default function CatalogueRoute() {
                       setDemoModalItem({ product: prod, action: "wishlist" })
                     }
                     onQuickViewClick={(prod) =>
-                      setDemoModalItem({ product: prod, action: "bag" })
+                      setQuickConfigProduct(prod)
                     }
                   />
 
@@ -461,7 +465,14 @@ export default function CatalogueRoute() {
         onSelectSort={handleSortChange}
       />
 
-      {/* Honest Demonstration Modal */}
+      {/* Quick Config Modal */}
+      <QuickConfigModal
+        isOpen={quickConfigProduct !== null}
+        onClose={() => setQuickConfigProduct(null)}
+        product={quickConfigProduct}
+      />
+
+      {/* Honest Demonstration Modal (Wishlist) */}
       {demoModalItem && (
         <Modal
           isOpen={true}

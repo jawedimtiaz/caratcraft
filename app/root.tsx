@@ -8,7 +8,9 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/root";
+import { MiniCartDrawer } from "~/components/cart/mini-cart-drawer";
 import { CartProvider } from "~/context/cart-context";
+import { CartUIProvider } from "~/context/cart-ui-context";
 import { WishlistProvider } from "~/context/wishlist-context";
 import "./app.css";
 
@@ -47,7 +49,10 @@ export default function App() {
   return (
     <WishlistProvider>
       <CartProvider>
-        <Outlet />
+        <CartUIProvider>
+          <Outlet />
+          <MiniCartDrawer />
+        </CartUIProvider>
       </CartProvider>
     </WishlistProvider>
   );

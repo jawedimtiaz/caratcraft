@@ -401,37 +401,88 @@ Suite includes `tests/cart-state.spec.ts` (29 scenarios across Desktop Chromium 
 
 | Suite | File Path | Total Tests | Passed | Skipped | Failed |
 |---|---|---:|---:|---:|---:|
-| **Cart State** | `tests/cart-state.spec.ts` | 58 | 58 | 0 | 0 |
-| **Wishlist UI** | `tests/wishlist-ui.spec.ts` | 32 | 32 | 0 | 0 |
-| **Wishlist State** | `tests/wishlist-state.spec.ts` | 26 | 26 | 0 | 0 |
-| **Navigation** | `tests/navigation.spec.ts` | 26 | 22 | 4 | 0 |
+| **Proof-of-Concept Smoke** | `tests/poc.spec.ts` | 16 | 16 | 0 | 0 |
+| **Design System & Primitives** | `tests/design-system.spec.ts` | 22 | 22 | 0 | 0 |
+| **Luxury Homepage** | `tests/homepage.spec.ts` | 34 | 34 | 0 | 0 |
+| **Global Navigation & Mega-Menu** | `tests/navigation.spec.ts` | 26 | 22 | 4 | 0 |
 | **Catalogue & PLP** | `tests/catalogue.spec.ts` | 54 | 42 | 12 | 0 |
 | **Product Detail Page** | `tests/product-detail.spec.ts` | 60 | 60 | 0 | 0 |
-| **Grand Total** | | **256** | **240** | **16** | **0** |
+| **Wishlist State & Persistence** | `tests/wishlist-state.spec.ts` | 26 | 26 | 0 | 0 |
+| **Wishlist UI & Interactions** | `tests/wishlist-ui.spec.ts` | 32 | 32 | 0 | 0 |
+| **Cart State & Storage** | `tests/cart-state.spec.ts` | 58 | 58 | 0 | 0 |
+| **Cart UI, Drawer & /bag** | `tests/cart-ui.spec.ts` | 58 | 56 | 2 | 0 |
+| **Grand Total** | | **386** | **368** | **18** | **0** |
 
 ### 11.3 Explanation of Intentional Test Skips
-- **Navigation Suite (4 skips)**: Desktop-only mega-menu interactive tests (hover/focus switching, Escape key navigation) are guarded and skipped under `mobile-chrome`, where navigation is delivered via the mobile drawer accordion.
-- **Catalogue Suite (12 skips)**: Desktop persistent sidebar filter accordions, desktop sorting dropdown, and desktop URL serialization tests are guarded via `test.skip(isMobile, "Desktop...")` under `mobile-chrome`, as mobile filtering is completely delegated to the 2-pane `MobileFilterDrawer`.
-- **Note on Test Counts**: All 16 skips are intentional, documented mobile viewport exclusions. No skipped tests have been converted to passing tests.
+All 18 skipped tests are documented, intentional responsive viewport exclusions across Chromium and Mobile Chrome:
+- **Cart UI Suite (`tests/cart-ui.spec.ts`, 2 skips)**:
+  - 1 desktop skip on T06: sticky mobile purchase bar is mobile-only (`test.skip(!isMobile, "Mobile-only sticky bar test")`).
+  - 1 mobile skip on T04: desktop overlay backdrop click is excluded on mobile viewports (<448px) where full-width drawers occupy the screen (`test.skip(isMobile, "On mobile viewports (<448px), right slide-in drawer occupies full viewport width")`).
+- **Navigation Suite (`tests/navigation.spec.ts`, 4 skips)**: Desktop-only mega-menu interactive tests (category button opening, direct switching, active toggle dismissal, Escape key navigation) are guarded and skipped under `mobile-chrome` (`test.skip(Boolean(isMobile || width < 768), "Desktop mega-menu is exclusive to viewports >= 768px")`), where navigation is delivered via the mobile drawer accordion.
+- **Catalogue Suite (`tests/catalogue.spec.ts`, 12 skips)**: Desktop persistent sidebar filter accordions (P0 filters, P1 filters, OR/AND facet logic, price range segmenting, single chip dismissal, Clear All, 6 sorting criteria, URL search parameter serialization/deserialization, browser back/forward traversal, no-results state) are guarded via `test.skip(isMobile, "Desktop sidebar testing")` under `mobile-chrome`, as mobile filtering is completely delegated to the 2-pane `MobileFilterDrawer`.
+- **Note on Test Counts**: All 18 skips are intentional, documented responsive viewport exclusions. Zero skipped tests have been converted to passing tests.
 
-### 11.4 Post-Implementation Read-Only Verification Findings
+### 11.4 Phase 6.5.5 Mini-Cart & Shopping Bag Test Verification
+- Authored 29 dedicated Playwright test scenarios (58 total test executions across Desktop Chromium and Mobile Chrome in `tests/cart-ui.spec.ts`):
+  - Mini-cart drawer open/close, focus management, backdrop/escape dismissal.
+  - Line items rendering, thumbnail links, specifications, steppers (1-5 limit), item removal.
+  - Price drift alerts (increase banner) and unavailable product alerts.
+  - Dedicated `/bag` route with asymmetric 2-column layout and sticky summary.
+  - In-place catalogue Quick-Config modal with ring size validation and auto-open.
+  - PDP Add to Bag auto-open mini-cart integration.
+  - Canonical ring validation (`CR01`-`CR03`) ensuring rings require size selection while non-rings add cleanly.
+  - Demonstration checkout confirmation dialog.
+- Verification Result: 56 passed, 2 intentional skips, 0 failed.
 
-| Verification Check | Finding | Reference | Assessment |
-|---|:---:|---|---|
-| **1. Git Verification** | **PASS** | Clean working tree; HEAD `bb0c75f6b4952424ccebae17722a25424981983c`; parent `fc7e1627838e5d2b2050659cbbdc5004930e7747`; exactly 6 authorized files touched. | Fully verified |
-| **2. Ring-Size Validation** | **NEEDS ATTENTION** | `app/context/cart-context.tsx:182-197`. Mandatory ring size check functions correctly, but relies partially on category name inference (`category === "rings" \|\| category === "solitaires"`) rather than resolving canonical `ProductDetail.isRing` upfront. | Documented for follow-up in Phase 6.5.5 |
-| **3. Composite Key** | **PASS** | `app/utils/cart-storage.ts:22-33`. `generateLineItemKey` is deterministic, delimiter-safe (`__`), properly merges identical configurations, and isolates variants. | Fully verified |
-| **4. Quantity Validation** | **PASS** | `app/context/cart-context.tsx:210-245, 313-358`. Clamped at 1–5 units; 6th unit addition synchronously rejected; updates > 5 capped with feedback; <= 0 removes line. | Fully verified |
-| **5. Diagnostic Global** | **NEEDS ATTENTION** | `app/context/cart-context.tsx:30-34, 411-416`. `window.__CARATCRAFT_CART__` is exposed in production builds. Essential for headless testing in Phase 6.5.4, but recommended for dev gating before production hardening. | Documented for follow-up in Phase 6.5.6 |
-| **6. Pricing & Availability** | **PASS** | `app/context/cart-context.tsx:43-137`. Pre-tax subtotal unit price; single simulated 3% GST on aggregate; unavailable products excluded from payable totals; price drift correctly detected. | Fully verified |
-| **7. Provider & Storage** | **PASS** | `app/root.tsx:48-52`, `app/utils/cart-storage.ts:38-219`. Clean provider hierarchy; SSR-neutral hydration; cross-tab sync; `localStorage.clear()` recovery; QuotaExceeded resilience. | Fully verified |
+### 11.5 Final Full Regression & Quality Pipeline Results
+- **Full Regression Results**:
+  - Total executions: **386**
+  - Passed: **368**
+  - Skipped: **18**
+  - Failed: **0**
+  - Execution duration: **9.2 minutes**
+- **Cold-Start Transparent Disclosure**:
+  - Initial attempt: 367 passed, 18 skipped, 1 failed (transient 30-second navigation timeout on test 2 `cart-state.spec.ts:46` during initial Wrangler/Workerd cold start and server bundle JIT compilation).
+  - Remediation: Started and pre-warmed Wrangler using `/health` and `/` (confirming 200 OK).
+  - Subsequent full regression: 368 passed, 18 skipped, 0 failed.
+- **Quality Pipeline Checks**:
+  - TypeScript Typecheck (`npm run typecheck`): Passed, 0 errors (`wrangler types && react-router typegen && tsc -b`).
+  - ESLint (`npm run lint`): Passed, 0 warnings, 0 errors.
+  - Production Build (`npm run build`): Passed cleanly; client 182 modules, server 172 modules.
+  - Test Build (`npm run build:test`): Passed cleanly; diagnostic telemetry enabled for headless test harnesses.
+  - Production Diagnostic Scan: 26 JavaScript files checked; `__CARATCRAFT_CART__`: 0 occurrences; `__CARATCRAFT_WISHLIST__`: 0 occurrences.
+- **Build & Test-Harness Architecture**:
+  - Ordinary production builds use `npm run build` (`mode === "production"` with `process.env.CARATCRAFT_TEST_BUILD` undefined), compiling `__CARATCRAFT_TEST_TELEMETRY__` to literal `false` and statically dead-code eliminating all diagnostic global assignments from client and server bundles.
+  - Headless test execution uses `npm run build:test`, setting `CARATCRAFT_TEST_BUILD='true'` to compile `__CARATCRAFT_TEST_TELEMETRY__` to literal `true`, exposing `window.__CARATCRAFT_CART__` and `window.__CARATCRAFT_WISHLIST__` strictly for test assertions.
+  - Playwright's `webServer` command is `npx.cmd wrangler dev --port 8787 --ip 127.0.0.1`. The test build must be generated prior to Playwright execution.
+- **Technical Follow-Up Status**:
+  - Follow-Up 1 (`ProductDetail.isRing` canonical ring validation): **RESOLVED** and included in accepted Phase 6.5.5.
+  - Follow-Up 2 (Production diagnostic global dead-code elimination): **RESOLVED** and included in accepted Phase 6.5.5.
+- **Governance Status**: Phase 6.5.5 is **ACCEPTED — OWNER APPROVED** by Jawed Web Studio.
+- **Implementation Scope**: Local implementation only. Zero remote push. Zero deployment. No live payment processing, real order placement, or external customer data.
 
-### 11.5 Quality Pipeline Verification
-- **TypeScript Typecheck (`npm run typecheck`)**: Exit code 0 (Pass; `wrangler types && react-router typegen && tsc -b`).
-- **ESLint (`npm run lint`)**: Exit code 0 (Pass; zero warnings, zero errors).
-- **Production Build (`npm run build`)**: Exit code 0 (Pass; client 174 modules, server 165 modules).
-- **Accepted Implementation Commit**: `bb0c75f6b4952424ccebae17722a25424981983c` (direct parent: `fc7e1627838e5d2b2050659cbbdc5004930e7747`).
-- **Implementation Scope**: Local commit only. Zero remote push. Zero deployment. No live payment processing, cart checkout, or external customer data.
+### 11.5 Phase 6.5.6 Wishlist-to-Bag Transfer & Mobile Usability Polish Test Verification
+- Authored 9 dedicated test scenarios in `tests/wishlist-ui.spec.ts` (Tests 17–25; 18 total test executions across Desktop Chromium and Mobile Chrome):
+  - 17: Non-ring product transfers directly to shopping bag without opening mini-cart drawer (`openDrawerOnSuccess={false}`).
+  - 18: Ring with valid saved size transfers directly to bag without drawer auto-open.
+  - 19: Ring without size opens `QuickConfigModal` and requires explicit ring size selection before transfer.
+  - 20: Wishlist item and cart item persist across full page reload.
+  - 21: Unavailable product displays status badge and disables Add to Bag while keeping View Details active.
+  - 22: Cart quantity maximum limit of 5 is respected with accessible error feedback.
+  - 23: Multiple wishlist items can be transferred consecutively while retaining items in wishlist.
+  - 24: Mobile action touch targets meet $\ge 44\times44\text{px}$ requirements (steppers, wishlist remove, Add to Bag, View Details, Clear All).
+  - 25: Mobile responsive layout verification at 375px, 390px, and 414px viewports with zero horizontal overflow.
+- Hardened `tests/wishlist-state.spec.ts` Test 3 with deterministic `waitForFunction` state synchronisation.
+- **Verification Outcomes**:
+  - Full Regression Suite: 404 tests executed across 10 spec files: **386 passed, 18 skipped, 0 failed** (duration: 9.3 minutes).
+  - Targeted Suite: 50/50 tests passing in `tests/wishlist-ui.spec.ts` (100% pass rate).
+  - Intentional Skips: 18 responsive viewport skips (12 PLP desktop filter sidebar on mobile, 4 desktop mega-menu on mobile, 2 desktop-specific cart UI assertions).
+  - TypeScript (`npm run typecheck`): Passed, 0 errors.
+  - ESLint (`npm run lint`): Passed, 0 warnings, 0 errors.
+  - Production Build (`npm run build`): Passed cleanly; client 182 modules, server 172 modules.
+  - Production Diagnostic Scan: 0 occurrences of `__CARATCRAFT_CART__` or `__CARATCRAFT_WISHLIST__` across all 26 JavaScript files in `build/`.
+- **Governance Status**: Phase 6.5.6 is **IMPLEMENTED — AWAITING OWNER REVIEW** by Jawed Web Studio.
+- **Next Phase**: Phase 6.5.7 — Storefront Commerce E2E Verification (Status: **PLANNED — NOT STARTED — OWNER APPROVAL REQUIRED**).
 
 
 

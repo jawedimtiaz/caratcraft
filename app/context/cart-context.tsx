@@ -179,11 +179,11 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
       configuration: SelectedConfiguration,
       quantity = 1
     ) => {
-      // 1. Ring size validation
-      const isRing =
-        product.isRing ||
-        product.category === "rings" ||
-        product.category === "solitaires";
+      // 1. Canonical ring size validation
+      const detail = getProductDetailBySlug(product.slug);
+      const isRing = detail
+        ? detail.isRing
+        : (product.isRing ?? product.category === "rings");
       if (
         isRing &&
         (configuration.ringSize === undefined ||
@@ -407,9 +407,9 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
     ]
   );
 
-  // Expose in-browser telemetry for Playwright tests
+  // Expose in-browser telemetry for Playwright tests in development or test environments
   React.useEffect(() => {
-    if (typeof window !== "undefined") {
+    if (__CARATCRAFT_TEST_TELEMETRY__ && typeof window !== "undefined") {
       window.__CARATCRAFT_CART__ = contextValue;
     }
   }, [contextValue]);

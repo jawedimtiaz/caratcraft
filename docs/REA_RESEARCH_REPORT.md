@@ -139,3 +139,33 @@ Key architectural characteristics implemented:
 - **Boundaries**: Pure state-management and storage layer. Zero shopping bag drawer or `/bag` route UI (deferred to Phase 6.5.5), zero live checkout, zero payment processing, and zero live customer authentication.
 
 The resulting implementation (`app/types/commerce.ts`, `app/utils/cart-storage.ts`, `app/context/cart-context.tsx`, `app/root.tsx`, `app/components/navigation/global-header.tsx`, `tests/cart-state.spec.ts`) has been formally verified and **ACCEPTED** under commit `bb0c75f6b4952424ccebae17722a25424981983c` (direct parent: `fc7e1627838e5d2b2050659cbbdc5004930e7747`).
+
+---
+
+## 11. Phase 6.5.5 Mini-Cart Drawer, Catalogue Quick-Config & Shopping Bag Cross-Reference
+
+Phase 6.5.5 establishes the complete interactive presentation and user-facing surfaces for the CaratCraft shopping bag as an independently engineered capability, directly building upon the approved Phase 6.5.4 state layer. In strict accordance with project governance, this phase involved no new reverse-engineering research sessions or live target inspections.
+
+Key architectural characteristics implemented:
+- **Decoupled Cart UI Presentation**: Separates presentation state (`CartUIProvider`, `useCartUI`) from underlying commerce logic (`useCart`), mounting a single application-level `MiniCartDrawer` in `app/root.tsx`.
+- **Accessible Right Slide-In Drawer**: Leverages design system `Drawer` primitive with `aria-modal="true"`, focus trap, Escape/backdrop dismissal, trigger focus restoration, and touch targets meeting the 44x44px minimum standard.
+- **In-Place Catalogue Quick-Config**: Replaces demonstration-only notices on product cards with a functional modal enabling variant selection (metal, purity, diamond grade, and mandatory ring size validation) with canonical pricing and direct mini-cart auto-open.
+- **Authoritative Canonical Ring Validation**: Resolves canonical `ProductDetail.isRing` upfront to guarantee rings require ring sizes while non-rings (earrings, necklaces, solitaires) add cleanly.
+- **Full-Page `/bag` Destination**: Features an asymmetric 2-column layout with interactive line items, steppers capped at 5 units, price change alerts, aggregate simulated 3% GST calculation, and an honest demonstration-only checkout dialog.
+- **Boundaries**: Strictly front-end demonstration commerce experience. Zero live payment processing, zero live shipping/orders API, and zero external customer data.
+
+The resulting implementation (`app/context/cart-ui-context.tsx`, `app/components/cart/`, `app/components/catalogue/quick-config-modal.tsx`, `app/routes/bag.tsx`, `tests/cart-ui.spec.ts`) has been formally verified and **ACCEPTED — OWNER APPROVED** by Jawed Web Studio. Acceptance encompasses shared cart presentation state, accessible mini-cart drawer, catalogue Quick-Config modal, PDP Add to Bag auto-open, dedicated `/bag` full-page route with asymmetric 2-column layout, quantity steppers (1-5 units), item removal, Clear All, price drift and unavailable alerts, simulated aggregate 3% GST, demo-only checkout confirmation dialog, canonical `ProductDetail.isRing` validation (Follow-Up 1 resolved), and compile-time telemetry isolation via `__CARATCRAFT_TEST_TELEMETRY__` with zero diagnostic leakage in production (Follow-Up 2 resolved). Full regression test suite completed with 368 passed, 18 intentional responsive viewport skips (12 catalogue, 4 navigation, 2 cart-ui), and 0 failed across 386 test runs (duration: 9.2m), following an initial cold-start attempt (367 passed, 18 skipped, 1 failed due to a 30s timeout on initial worker JIT compilation) remediated by pre-warming Wrangler via `/health` and `/`. Quality checks passed: TypeScript (0 errors), ESLint (0 errors/warnings), production build (0 occurrences of `__CARATCRAFT_CART__` or `__CARATCRAFT_WISHLIST__` across 26 JS files).
+
+## 12. Phase 6.5.6 Wishlist-to-Bag Transfer & Mobile Usability Polish Cross-Reference
+
+Phase 6.5.6 completes the bridge between the Wishlist experience and the Shopping Bag, coupled with targeted mobile usability polish. In accordance with strict project governance, no new external research sessions or live target inspections were conducted.
+
+Key architectural and interaction decisions implemented:
+- **Wishlist Retention (Owner Decision 1)**: Items remain in the user's wishlist upon successful addition to the shopping bag. The implementation avoids removing items, allowing users to keep admired pieces in their curation.
+- **Inline Success Feedback (Owner Decision 2)**: Contextual visual confirmation ("Added to Bag ✓") appears directly on the wishlist card button and status banner, while keeping the mini-cart drawer closed to prevent disrupting the browsing flow.
+- **Dual Wishlist Card Actions (Owner Decision 3)**: Each wishlist card features prominent primary "Add to Bag" and secondary "View Details" buttons.
+- **Defensive Unavailability Handling (Owner Decision 4)**: Products unavailable or out-of-stock in the catalogue display a prominent "Unavailable" status badge, disable the "Add to Bag" action with clear feedback, and preserve active "View Details" navigation.
+- **Authoritative Canonical Ring Validation (Owner Decision 5)**: Uses `ProductDetail.isRing` to route rings without pre-saved sizes to an in-place `QuickConfigModal` (configured with `openDrawerOnSuccess={false}`), ensuring valid size selection before bag mutation.
+- **Mobile Touch Target & Safe Area Compliance (Owner Decision 6)**: All primary interactive controls (steppers `+`/`-`, remove buttons, Add to Bag, View Details, and Clear All) meet or exceed the $44\times44\text{px}$ touch target bounding box, and the mini-cart drawer accounts for mobile safe area insets (`env(safe-area-inset-bottom)`).
+
+The resulting implementation (`app/routes/wishlist.tsx`, `app/components/catalogue/quick-config-modal.tsx`, `app/components/cart/cart-line-item.tsx`, `app/routes/bag.tsx`, `app/components/ui/drawer.tsx`, `tests/wishlist-ui.spec.ts`) has been verified and is **IMPLEMENTED — AWAITING OWNER REVIEW** by Jawed Web Studio. Verification confirms 404 total regression tests (386 passed, 18 intentional skips, 0 failed; duration 9.3m), 50/50 targeted wishlist tests passing (100%), 0 TypeScript errors, 0 ESLint errors/warnings, and 0 production diagnostic global occurrences. Phase 6.5.7 (Storefront Commerce E2E Verification) is PLANNED — NOT STARTED — OWNER APPROVAL REQUIRED.
