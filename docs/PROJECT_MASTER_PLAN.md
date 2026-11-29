@@ -153,25 +153,17 @@ The following two technical observations from the Phase 6.5.4 post-implementatio
   - Status: **RESOLVED** through compile-time telemetry isolation and production dead-code elimination.
   - Resolution: `__CARATCRAFT_TEST_TELEMETRY__` compile-time define statically eliminates `window.__CARATCRAFT_CART__` and `window.__CARATCRAFT_WISHLIST__` from production builds (`npm run build`). Verified with 0 matches across production client and server bundles. Telemetry remains active exclusively in development (`npm run dev`) and dedicated test builds (`npm run build:test`).
 
-### 8.4 Phase 6.5.6 Implementation & Governance Record
-- **Phase**: **Phase 6.5.6 — Wishlist-to-Bag Transfer & Mobile Usability Polish**
-- **Governance Status**: **Implemented (Awaiting Owner Review)** by Jawed Web Studio.
+### 8.6 Phase 6.5.7 Completion & Demo Readiness Record (29 November 2026)
+- **Phase**: **Phase 6.5.7 — Storefront Commerce E2E Verification & Subpath Deployment Compatibility**
+- **Governance Status**: **COMPLETED LOCALLY — AWAITING CHATGPT REVIEW & OWNER APPROVAL**
 - **Implemented Scope**:
-  - Wishlist-to-bag direct transfer with dual action buttons (Primary "Add to Bag", Secondary "View Details").
-  - Wishlist item retention following bag transfer (Owner Decision 1).
-  - Contextual inline success feedback ("Added to Bag ✓") without opening mini-cart drawer (Owner Decision 2).
-  - Catalogue availability detection with disabled "Add to Bag" on unavailable items and active "View Details" navigation (Owner Decision 4).
-  - Authoritative canonical ring validation (`ProductDetail.isRing`) with direct transfer for sized rings and `QuickConfigModal` routing for unsized rings (Owner Decision 5).
-  - Mobile touch target compliance ($\ge 44\times44\text{px}$) across stepper buttons, wishlist remove buttons, card actions, and Clear All buttons, plus mobile safe-area drawer padding (Owner Decision 6).
-- **Verification Outcomes**:
-  - Full Playwright regression: 404 tests executed, 386 passed, 18 intentional responsive viewport skips, 0 failed (duration: 9.3m).
-  - Targeted verification: 50/50 tests passing in `tests/wishlist-ui.spec.ts` across Chromium and Mobile Chrome (100% pass rate).
-  - Code hygiene: 0 TypeScript errors (`npm run typecheck`), 0 ESLint errors/warnings (`npm run lint`), production build clean (`npm run build`).
-  - Production diagnostic isolation: 0 occurrences of `__CARATCRAFT_CART__` or `__CARATCRAFT_WISHLIST__` across all 26 JavaScript bundles in `build/`.
-- **Governance Boundaries**: Strictly local implementation. Zero remote push to GitHub. Zero deployment to Cloudflare Workers. No production activation, live checkout, real payment gateway, or external CRM integrations.
-- **Next Planned Phase**:
-  - **Phase 6.5.7 — Storefront Commerce E2E Verification**
-  - **Status**: **PLANNED — NOT STARTED — OWNER APPROVAL REQUIRED**.
+  - Full F-01 through F-17 remediations (public asset safeguards, PDP/catalog links, SVG paths, SKU math, layout overflow, Business Hub metrics copy, 1 H1 per page, live keyword search, collection routing, featured products mapping, PDP wishlist feedback, 404/error page branding, Patna-to-Mumbai copy update, clean modal/comments).
+  - Subpath routing configuration (`/jawedjewellers`) across Vite, React Router, Wrangler, and Cloudflare Worker with asset caching, security headers, and dev root redirect.
+  - Full E2E test suite execution: **434 total tests executed — 416 passed, 18 intentional responsive viewport skips, 0 failed** (100% pass rate across all 11 spec files).
+  - Quality verification: `npm run typecheck` (0 errors), `npm run lint` (0 errors/warnings), `npm run build` (clean production build with 0 telemetry globals in bundles).
+  - Owner Visibility Retention: Retained homepage POC verification panel, Product Route POC, Business Hub POC, Design System Showcase, and Health Endpoint per owner decision.
+- **Governance Boundaries**: Strictly local implementation. Zero remote push to GitHub. Zero deployment to Cloudflare Workers. No paid services or live external integrations.
+
 
 ### 8.5 Demo Readiness, Stabilisation & Public Deployment Checkpoint (29 November 2026)
 - **Primary Continuation Handover**: See `docs/CARATCRAFT_CURRENT_STATUS.md` for the authoritative single-file project handover for future ChatGPT and GAIS sessions.

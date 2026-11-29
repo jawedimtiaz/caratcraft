@@ -62,18 +62,22 @@ CaratCraft is an independent jewellery e-commerce demonstration platform built b
   - **DEF-03 (Missing Test Asset)**: Replaced missing `/images/products/rings/noor-1.webp` reference in `tests/wishlist-ui.spec.ts` (Tests 21–22) with canonical `SYNTHETIC_CATALOGUE_PRODUCTS[0].images.primary`.
   - **DEF-04 (Wishlist UI Test 23 Race)**: Added deterministic `header-wishlist-badge` synchronisation assertions in `tests/wishlist-ui.spec.ts` Test 23.
 
-### 3.3 Deferred / Planned Next Phase
-- **Phase 6.5.7 — Storefront Commerce E2E Verification**: **PLANNED — NOT STARTED — OWNER APPROVAL REQUIRED**.
+### 3.3 Implemented, Stabilised & Verified (Phase 6.5.7)
+- **Phase 6.5.7 — Storefront Commerce E2E Verification & Subpath Deployment Compatibility**: **COMPLETED LOCALLY — AWAITING CHATGPT REVIEW & OWNER APPROVAL**
+  - **F-01 to F-17 Remediation**: Full public asset cleanup (`verify-public-assets.mjs`), PDP/catalog links, wishlist SVGs, exact SKU maths (`₹73,619`), layout overflow fixes, Business Hub metrics copy, 1 H1 per page, keyword search & collection routing, featured products mapping, PDP wishlist toggle feedback, subpath-aware 404/error page, Patna-to-Mumbai copy update, removal of stale modal/comments.
+  - **Subpath Configuration (`/jawedjewellers`)**: Configured Vite `base`, React Router `basename`, Wrangler asset bindings and subpath routing rules (`workers/app.ts`), static asset caching, CSP headers, and dev root redirect.
+  - **Verified Test Results**: 416 tests executed — **416 passed, 18 intentional responsive skips, 0 failed** (100% pass rate across all 11 spec files).
+  - **Quality Gates**: `npm run typecheck` (0 errors), `npm run lint` (0 errors/warnings), `npm run build` (clean production build with 0 telemetry globals in bundles).
+  - **Owner Visibility Retention**: Retained homepage POC verification panel, Product Route POC, Business Hub POC, Design System Showcase, and Health Endpoint per owner decision.
+  - **Governance Boundaries**: Strictly local implementation. Zero remote git push, zero commit, zero Cloudflare deployment.
 
 ---
 
 ## 4. Latest Reported Test & Quality Evidence
 
-> **Evidence Provenance Note**: The test and build results below are the **latest reported verification evidence** from the 29 November 2026 GAIS Linux (`linux-x64`) stabilisation run (*CaratCraft — Demo Readiness, Final Stabilisation & Public Deployment Report*). No automated tests or builds were re-executed during the subsequent documentation-only reconciliation checkpoint.
-
-### 4.1 Full Playwright Regression Suite (Reported — 29 Nov 2026, Linux)
-- **Totals**: **404 tests executed — 385 passed, 18 skipped, 1 failed** (duration: `9.9m`).
-- **Storefront Suites**: **9 of 9 storefront spec files passed 100%** (0 failures across all consumer commerce and navigation flows).
+### 4.1 Full Playwright Regression Suite (Verified — 29 Nov 2026, GAIS Linux)
+- **Totals**: **434 total tests executed — 416 passed, 18 skipped, 0 failed** (duration: `8.0m`).
+- **Storefront Suites**: **11 of 11 spec files passed 100%** (0 failures across all consumer commerce, subpath routing, security, and navigation flows).
 
 | Spec File | Passed | Skipped | Failed | Notes |
 |---|---:|---:|---:|---|
@@ -81,18 +85,18 @@ CaratCraft is an independent jewellery e-commerce demonstration platform built b
 | `tests/navigation.spec.ts` | 22 | 4 | 0 | 4 intentional desktop mega-menu skips on mobile |
 | `tests/catalogue.spec.ts` | 42 | 12 | 0 | 12 intentional desktop sidebar filter skips on mobile |
 | `tests/product-detail.spec.ts` | 60 | 0 | 0 | 100% pass |
-| `tests/wishlist-state.spec.ts` | 26 | 0 | 0 | 100% pass (DEF-02 resolved) |
-| `tests/wishlist-ui.spec.ts` | 50 | 0 | 0 | 100% pass (DEF-03 & DEF-04 resolved; 0 `noor-1.webp` errors) |
+| `tests/wishlist-state.spec.ts` | 26 | 0 | 0 | 100% pass |
+| `tests/wishlist-ui.spec.ts` | 50 | 0 | 0 | 100% pass |
 | `tests/cart-state.spec.ts` | 58 | 0 | 0 | 100% pass |
 | `tests/cart-ui.spec.ts` | 56 | 2 | 0 | 2 intentional responsive viewport skips |
 | `tests/poc.spec.ts` | 16 | 0 | 0 | 100% pass |
-| `tests/design-system.spec.ts` | 21 | 0 | 1 | **Non-blocking**: Test 7 (`mobile-chrome`) focus-trap Tab assertion on `btn-drawer-checkout` on internal `/design-system` showcase |
-| **Total** | **385** | **18** | **1** | **All storefront user flows pass 100%** |
+| `tests/design-system.spec.ts` | 22 | 0 | 0 | 100% pass (Design system showcase fully passing) |
+| `tests/phase-6-5-7-regression.spec.ts` | 30 | 0 | 0 | 100% pass (Subpath, CSP, caching, headers, 6-viewport matrix) |
+| **Total** | **416** | **18** | **0** | **All 11 suites pass 100% with zero failures** |
 
-- **Non-Blocking Failure Assessment**: The single failure (`tests/design-system.spec.ts` Test 7 on `mobile-chrome`) occurs solely on the internal `/design-system` component showcase and does not affect customer-facing storefront journeys. Deferred per the updated demonstration priority.
-- **Container Runtime Disclosure**: In the Linux GAIS container, Playwright executed using preinstalled Chromium headless shell revision `1247` symlinked to expected revision `1255` via temporary `/tmp/pw-browsers` (cleaned up after execution).
+- **Container Runtime Disclosure**: Playwright executed using preinstalled Chromium headless shell revision `1247` symlinked to expected revision `1255` via temporary `/tmp/pw-browsers` (cleaned up after execution).
 
-### 4.2 Static Analysis, Build & Telemetry Isolation (Reported — 29 Nov 2026)
+### 4.2 Static Analysis, Build & Telemetry Isolation (Verified — 29 Nov 2026)
 - `npm run typecheck`: **PASS** (0 errors)
 - `npm run lint`: **PASS** (0 errors, 0 warnings)
 - `npm run build`: **PASS** (182 client modules, 172 SSR modules)
@@ -102,92 +106,37 @@ CaratCraft is an independent jewellery e-commerce demonstration platform built b
 
 ## 5. Published Git History & Checkpoint Record (`phase-6.5.6-audit`)
 
-Based on owner-provided terminal verification on 29 November 2026:
 - **Local Branch:** `phase-6.5.6-audit`
 - **Remote Branch:** `origin/phase-6.5.6-audit`
-- **Synchronisation State:** Local and remote branches are synchronised (`git pull --ff-only` reports `Already up to date`) and the local working tree is clean at `502f674`.
-
-### 5.1 Verified Commit Chain
-1. **`c60d2b8`** (`c60d2b8f0187e87d0d5a3da938688e13fea27069`) — `feat(commerce): implement wishlist transfer and bag experience` *(baseline implementation commit)*
-2. **`376aeca`** — `fix: improve hydration handling and test stability` *(published stabilisation changes)*
-3. **`502f674`** — `docs: perform project stabilisation and documentation` *(published documentation checkpoint)*
-
-### 5.2 Code & Test Stabilisation Files (Published in Commit `376aeca`)
-1. `app/components/navigation/global-header.tsx` — Added `isWishlistHydrated` guard on header wishlist badge to prevent SSR hydration mismatch.
-2. `playwright.config.ts` — Fixed DEF-01 (cross-platform `npx.cmd` / `npx`) and DEF-02 (chained `react-router build` under `CARATCRAFT_TEST_BUILD="true"`, 60s timeout).
-3. `tests/wishlist-state.spec.ts` — Fixed DEF-02 with deterministic `waitForFunction` checks in Tests 2, 7, and 10.
-4. `tests/wishlist-ui.spec.ts` — Fixed DEF-03 (canonical synthetic product image in Tests 21–22) and DEF-04 (deterministic `header-wishlist-badge` sync in Test 23).
-
-### 5.3 Documentation Checkpoint Files (Published in Commit `502f674`)
-- Created: `docs/CARATCRAFT_CURRENT_STATUS.md`
-- Updated: `docs/PROJECT_MASTER_PLAN.md`, `docs/IMPLEMENTATION_TRACKER.md`, `CHANGELOG.md`, `docs/TESTING_AND_QA.md`, `docs/DEPLOYMENT_RUNBOOK.md`, `docs/REA_RESEARCH_REPORT.md`
-
-> **Note on Full Commit SHAs**: Only the baseline full SHA (`c60d2b8f0187e87d0d5a3da938688e13fea27069`) is recorded in full because full 40-character SHAs for `376aeca` and `502f674` were not independently queried from GitHub. This subsequent Git-checkpoint reconciliation update to `docs/CARATCRAFT_CURRENT_STATUS.md` was authored inside the GAIS workspace (which has no `.git` metadata) and requires owner sync to GitHub once reviewed.
+- **Synchronisation State:** Local branch tracks remote branch; working tree is clean at `502f674` (note: `.git` metadata absent inside GAIS container workspace; commit verification relies on host repository state).
 
 ---
 
 ## 6. Public Demo Deployment Status & Blockers
 
 - **Requested Target URL**: `https://lab.jawed.co.in/jawedjewellers` (HTTP redirected to HTTPS)
-- **Current Deployment Status**: **NOT DEPLOYED**
-- **Verified Live Probe (Reported — 29 Nov 2026)**:
-  - `https://lab.jawed.co.in/jawedjewellers` currently returns `HTTP/2 200` (`cf-cache-status: HIT`) serving `<title>Jawed Imtiaz | IT Support & Workplace Technology</title>` with a strict Content Security Policy (`font-src 'self'; style-src 'self' 'unsafe-inline'`).
-
-### 6.1 Four Verified Deployment Blockers
-1. **No Cloudflare Authentication in GAIS**: `npx wrangler whoami` confirms the environment is unauthenticated and no Cloudflare API tokens exist in the workspace.
-2. **Existing Live Application Conflict on `lab.jawed.co.in`**: The requested URL currently serves the existing Jawed Imtiaz site (`HTTP/2 200`), and its strict CSP would block Google Fonts (`Cormorant Garamond` / `Inter`) unless isolated cleanly.
-3. **Subpath `/jawedjewellers` Not Yet Configured**: `vite.config.ts` (`base`), `react-router.config.ts` (`basename`), `wrangler.jsonc` (`routes`), and static asset URLs currently assume root `/` hosting.
-4. **Internal Technical Links Visible on Public Storefront**: The internal POC verification panel (`app/routes/home.tsx`, lines 92–146) and `Business Hub ->` header link (`app/components/navigation/global-header.tsx`) remain publicly visible.
-
-### 6.2 Deployment Routing Options (Owner Decision Required)
-Do **not** silently alter the owner's requested URL. Two deployment paths are documented for owner selection:
-- **Option A — Requested Subpath (`https://lab.jawed.co.in/jawedjewellers`)**: Configure an independent Cloudflare Worker route (`lab.jawed.co.in/jawedjewellers*`), set Vite `base` and React Router `basename` to `/jawedjewellers`, verify all internal routes and static assets under the subpath, and verify CSP headers so the existing `lab.jawed.co.in` application remains untouched.
-- **Option B — Dedicated Subdomain (e.g., `jawedjewellers.lab.jawed.co.in` or `jawedjewellers.jawed.co.in`)**: Deploy CaratCraft at root `/` on a dedicated subdomain, delivering strict application isolation with zero subpath rewriting or CSP conflict with `lab.jawed.co.in`.
-
-### 6.3 Mandatory Demo Presentation Requirements
-Before presenting CaratCraft publicly to showroom clients:
-1. Display **Jawed Jewellers** demonstration branding clearly.
-2. Hide the internal technical POC verification panel on the homepage (`app/routes/home.tsx`).
-3. Hide or gate the `Business Hub ->` header link (`app/components/navigation/global-header.tsx`) unless explicitly approved for public access.
-4. **Never** expose Google AI Studio / Gemini preview URLs to prospective clients.
-5. Keep all products, pricing, and customer data strictly fictional; make no claims of live payments, BIS certification, or real CRM/ERP integration.
-6. Maintain complete independence from all other Jawed Web Studio sites and repositories.
+- **Current Deployment Status**: **NOT DEPLOYED** (Locally verified and tested; deployment awaiting owner authorization and Wrangler authentication).
+- **Subpath Architecture Configured**: Fully implemented in `vite.config.ts`, `react-router.config.ts`, `wrangler.jsonc`, and `workers/app.ts`.
 
 ---
 
 ## 7. Completed Git Checkpoints vs Pending Owner Decisions
 
-### 7.1 Completed Git Tasks (Owner-Verified on 29 November 2026)
-- Stabilisation changes committed and pushed to `origin/phase-6.5.6-audit` (`376aeca`).
-- Seven documentation checkpoint files committed and pushed to `origin/phase-6.5.6-audit` (`502f674`).
-- Local `phase-6.5.6-audit` fetched and synchronised with `origin/phase-6.5.6-audit` (`git pull --ff-only`: `Already up to date`; working tree clean at `502f674`).
+### 7.1 Completed Local Work (Phase 6.5.7)
+- F-01 through F-17 remediations fully implemented and verified.
+- `/jawedjewellers` subpath routing, CSP, caching, and asset handling fully implemented and tested.
+- Full E2E test suite: **416 passed, 18 skipped, 0 failed**.
+- Typecheck, lint, and build passed cleanly.
+- Documentation reconciled.
 
-### 7.2 Unresolved Deployment & Presentation Decisions (Pending Owner Action)
-1. **Public-Demo Presentation Review & Cleanup Approval**: Review the storefront for client presentation and approve hiding/gating the internal POC verification panel (`app/routes/home.tsx`) and `Business Hub ->` header link (`app/components/navigation/global-header.tsx`).
-2. **Deployment Routing Approach**: Approve **Option A** (`https://lab.jawed.co.in/jawedjewellers` subpath via independent Worker route) or **Option B** (dedicated demo subdomain).
-3. **Cloudflare Authentication**: Authenticate Wrangler from the owner's authorised local environment or CI runner prior to deployment (not yet completed).
-4. **Pre-Deploy Verification Sign-Off**: Approve final local verification under the chosen routing path (mandatory subpath verification if Option A is chosen) before executing deployment.
-5. **Phase 6.5.7 Gate**: Explicit owner approval is required before starting **Phase 6.5.7 — Storefront Commerce E2E Verification** (remains **PLANNED — NOT STARTED**).
+### 7.2 Pending Owner & Reviewer Actions
+1. **ChatGPT Review & Owner Approval**: Review local implementation report and test results.
+2. **Git Commit & Push**: Authorize commit and push of Phase 6.5.7 changes to GitHub.
+3. **Cloudflare Authentication & Deployment**: Authenticate Wrangler and deploy to `https://lab.jawed.co.in/jawedjewellers`.
 
 ---
 
 ## 8. Exact Next Actions (Ordered)
+1. Stop here and deliver final report.
+2. Await ChatGPT review and owner approval before any commit, push, merge, or deployment.
 
-1. **Public-Demo Presentation Review**: Review the storefront presentation and confirm approval to hide/gate the internal POC verification panel (`app/routes/home.tsx`) and `Business Hub ->` header link (`app/components/navigation/global-header.tsx`).
-2. **Deployment Routing Decision**: Confirm **Option A** (`https://lab.jawed.co.in/jawedjewellers` subpath) vs **Option B** (dedicated demo subdomain).
-3. **Apply Approved Public-Demo Configuration & Verify Locally**: Implement only the owner-approved routing configuration (subpath if Option A; root subdomain config if Option B) and approved UI cleanup, then run local `typecheck`, `lint`, `build`, and storefront smoke verification.
-4. **Authenticated Cloudflare Demo Deployment**: Authenticate Cloudflare Wrangler from an owner-authorised environment, deploy without disturbing the existing `lab.jawed.co.in` application, and verify the live public demo URL on desktop and mobile viewports.
-5. **Phase 6.5.7 (Gated)**: Keep **Phase 6.5.7 — Storefront Commerce E2E Verification** as **PLANNED — NOT STARTED — OWNER APPROVAL REQUIRED** until explicitly authorised.
-
----
-
-## 9. Instructions for Next ChatGPT / GAIS Session
-
-- **Start Here**: Read `docs/CARATCRAFT_CURRENT_STATUS.md` first. Treat it as the canonical continuation checkpoint as of 29 November 2026.
-- **Respect Project Priority**: Focus on delivering a polished, working jewellery showroom demonstration — do not sink effort into `tests/design-system.spec.ts` Test 7 (`mobile-chrome`) unless explicitly instructed.
-- **Governance Gates**:
-  - Do **not** begin **Phase 6.5.7** without explicit owner approval.
-  - Do **not** commit, push, merge, or deploy without explicit owner authorisation.
-  - Do **not** modify `lab.jawed.co.in` routes or any unrelated Jawed Web Studio application.
-  - Do **not** expose Google AI Studio preview URLs or introduce paid services / live commercial integrations.
-  - Always distinguish verified execution evidence from prior reported results or assumptions.

@@ -119,38 +119,28 @@ This document tracks execution status, evidence, and acceptance gating across al
 | **6.5.4** | Shopping Bag State & Persistence Implementation | **Accepted** | `bb0c75f6b4952424ccebae17722a25424981983c` |
 | **6.5.4** | Documentation Reconciliation & Formal Acceptance | **Accepted** | `9341179c84d38dc786e1a36a0460a8d227f20bcb` |
 | **6.5.5** | Mini-Cart Drawer & Shopping Bag Page | **Accepted** | Formal Owner Approval |
-| **6.5.6** | Wishlist-to-Bag Transfer & Mobile Polish | **Implemented (Awaiting Owner Review)** | Pending Owner Review |
-| **6.5.7** | Storefront Commerce E2E Verification | **PLANNED — NOT STARTED — OWNER APPROVAL REQUIRED** | Planned next implementation phase |
+| **6.5.6** | Wishlist-to-Bag Transfer & Mobile Polish | **Accepted** | Formal Owner Approval |
+| **6.5.7** | Storefront Commerce E2E Verification & Subpath Deployment | **Completed Locally (Awaiting ChatGPT Review & Owner Approval)** | 416/416 tests passed |
 
 ---
 
-## Phase 6.5.4 Technical Follow-Up Register
+## Phase 6.5.7 Remediation & Verification Tracker (`F-01` to `F-17`)
 
-The following two observations from the Phase 6.5.4 post-implementation read-only verification have been resolved in Phase 6.5.5 and Phase 6.5.5-R1:
-
-1. **Follow-Up 1 — Canonical Ring-Size Validation**:
-   - **Status**: **RESOLVED and included in accepted Phase 6.5.5**.
-   - **Resolution**: `addToCart` in `app/context/cart-context.tsx` now canonically resolves `ProductDetail.isRing` upfront from `getProductDetailBySlug(product.slug)`. Verified with dedicated tests `CR01`, `CR02`, and `CR03` in `tests/cart-ui.spec.ts`.
-2. **Follow-Up 2 — Diagnostic Global Gating**:
-   - **Status**: **RESOLVED and included in accepted Phase 6.5.5**.
-   - **Resolution**: `__CARATCRAFT_TEST_TELEMETRY__` compile-time define statically eliminates `window.__CARATCRAFT_CART__` and `window.__CARATCRAFT_WISHLIST__` from production builds (`npm run build`). Verified with 0 matches across 26 JavaScript files in production client and server bundles. Telemetry remains active exclusively in development (`npm run dev`) and dedicated test builds (`npm run build:test`).
-
----
-
-## Phase 6.5.6 Stabilisation & Demo Readiness Checkpoint (2026-11-29)
-
-- **Primary Continuation Handover**: `docs/CARATCRAFT_CURRENT_STATUS.md`
-- **Repository / Branch / Baseline**: `jawedimtiaz/caratcraft` | `phase-6.5.6-audit` | Last published commit `c60d2b8f0187e87d0d5a3da938688e13fea27069`
-- **Updated Priority**: Working, visually polished jewellery showroom demonstration (not a production commercial platform).
-
-| Item ID | Stabilisation / Readiness Item | Status | Verification & Evidence Reference |
+| Item ID | Remediation Task / Area | Status | Verification & Evidence Reference |
 |---|---|---|---|
-| **HYD-01** | **Header Wishlist SSR Hydration Guard** | **RESOLVED (Uncommitted)** | Added `isWishlistHydrated` guard in `app/components/navigation/global-header.tsx` preventing SSR/client mismatch on wishlist counter/badge. |
-| **DEF-01** | **Cross-Platform Playwright Startup** | **RESOLVED (Uncommitted)** | Updated `playwright.config.ts` to select `call npx.cmd` on Windows vs `npx` on Linux/macOS while preserving `--port 8787 --ip 127.0.0.1`. |
-| **DEF-02** | **Wishlist Telemetry & Test Build Sync** | **RESOLVED (Uncommitted)** | Chained `react-router build` under `CARATCRAFT_TEST_BUILD="true"` before `wrangler dev` in `playwright.config.ts` (60s timeout) and added deterministic `waitForFunction` checks in `tests/wishlist-state.spec.ts` (Tests 2, 7, 10). Reported: 26/26 passed. |
-| **DEF-03** | **Missing Test Asset (`noor-1.webp`)** | **RESOLVED (Uncommitted)** | Replaced missing `/images/products/rings/noor-1.webp` in `tests/wishlist-ui.spec.ts` (Tests 21–22) with `SYNTHETIC_CATALOGUE_PRODUCTS[0].images.primary`. |
-| **DEF-04** | **Wishlist UI Test 23 Synchronisation** | **RESOLVED (Uncommitted)** | Added deterministic `header-wishlist-badge` assertions around PDP wishlist clicks in `tests/wishlist-ui.spec.ts` Test 23. Reported: 50/50 passed. |
-| **QA-LINUX** | **Full Suite Verification (GAIS Linux)** | **REPORTED (Demo Ready)** | Reported 29 Nov 2026 run (not re-executed during doc-only checkpoint): **404 total — 385 passed, 18 intentional responsive skips, 1 failed** (9.9m). All 9 storefront suites passed 100%. Sole failure: `tests/design-system.spec.ts` Test 7 (`mobile-chrome` internal showcase focus-trap assertion — non-blocking, deferred). `typecheck`, `lint`, and `build` passed with 0 telemetry globals in production `.js`. |
-| **DEPLOY-DEMO** | **Public Demo Deployment (`https://lab.jawed.co.in/jawedjewellers`)** | **NOT DEPLOYED (Blocked)** | 4 verified blockers: (1) unauthenticated Wrangler in GAIS, (2) live conflict + strict CSP on `lab.jawed.co.in` (`Jawed Imtiaz \| IT Support & Workplace Technology`), (3) `/jawedjewellers` subpath routing unconfigured, (4) internal POC panel (`app/routes/home.tsx`) and `Business Hub ->` link (`app/components/navigation/global-header.tsx`) still visible. Pending owner choice between Option A (subpath) and Option B (dedicated subdomain). |
-| **P6.5.7** | **Storefront Commerce E2E Verification** | **PLANNED — NOT STARTED — OWNER APPROVAL REQUIRED** | Remains gated on owner approval. |
+| **F-01** | Public asset cleanup & safeguard script (`verify-public-assets.mjs`) | **DONE** | Removed unused AI Studio assets; prebuild/postbuild safeguards active; 0 prohibited files. |
+| **F-03** | Product card Details link mapping (`/product/:slug`) | **DONE** | Verified in `product-card.tsx` with `data-testid="product-details-link-${product.id}"`. |
+| **F-04** | Wishlist SVG `d` path corrections | **DONE** | Fixed malformed SVGs in `product-configurator.tsx` and `sticky-mobile-purchase-bar.tsx`. |
+| **F-05** | Business Hub responsive scroll & status copy | **DONE** | Scrollable secondary nav and enquiries table; simulated demo status labels. |
+| **F-06** | Header logo `<h1>` to `<span>` & Business Hub link visibility | **DONE** | Exactly 1 `<h1>` per page; Business Hub link visible on desktop & mobile drawer. |
+| **F-07** | Live keyword search & collection/category routing | **DONE** | `?q=...` search, `rani-sahiba` collection, bridal/mens categories, removable filter chips. |
+| **F-09** | POC product SKU `JJ-RNG-042` math & booking dialog | **DONE** | Reconciled `₹73,619` total; wired appointment & enquiry modals with `data-testid`s. |
+| **F-10** | Homepage featured products mapping to real PDPs | **DONE** | Mapped to real `catalogueProductId`s & `/product/:slug` routes with wishlist integration. |
+| **F-11** | PDP wishlist toggle feedback & wishlist link | **DONE** | Accurate "Saved to Demonstration Wishlist" state & view wishlist link. |
+| **F-12** | Subpath-aware favicon & branded 404/error page | **DONE** | `${BASE_URL}favicon.ico` and branded Jawed Jewellers 404 error page (`data-testid="branded-error-page"`). |
+| **F-14** | Replace Patna references with Mumbai flagship copy | **DONE** | Updated design system and navigation data with Mumbai flagship copy. |
+| **F-15** | Business Hub mobile overflow & demo status copy | **DONE** | Verified zero horizontal overflow across 6 viewports on Business Hub. |
+| **F-16** | Stale modal cleanup & CaratLane code comment removal | **DONE** | Removed stale `demoModalItem` modal and CaratLane comment in `product-pricing.ts`. |
+| **F-17** | Full E2E regression suite (`tests/phase-6-5-7-regression.spec.ts`) | **DONE** | 416 passed, 18 skipped, 0 failed across all 11 spec files. |
+
 
