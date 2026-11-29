@@ -22,7 +22,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   const [isMobileNavOpen, setIsMobileNavOpen] = React.useState(false);
 
   // Wishlist and Cart context counters
-  const { wishlistCount } = useWishlist();
+  const { wishlistCount, isHydrated: isWishlistHydrated } = useWishlist();
   const { itemCount: cartCount, isHydrated: isCartHydrated } = useCart();
   const { openMiniCart } = useCartUI();
 
@@ -126,7 +126,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             <Link
               to="/wishlist"
               aria-label={
-                wishlistCount > 0
+                isWishlistHydrated && wishlistCount > 0
                   ? `Saved Wishlist (${wishlistCount} item${wishlistCount === 1 ? "" : "s"})`
                   : "Saved Wishlist (0 items)"
               }
@@ -136,7 +136,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
               </svg>
-              {wishlistCount > 0 && (
+              {isWishlistHydrated && wishlistCount > 0 && (
                 <span
                   data-testid="header-wishlist-badge"
                   className="absolute -top-1 -right-1 bg-[#B45309] text-white text-[10px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center ring-2 ring-white shadow-xs"
@@ -145,7 +145,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                 </span>
               )}
               <span className="sr-only">
-                {wishlistCount > 0
+                {isWishlistHydrated && wishlistCount > 0
                   ? `Wishlist, ${wishlistCount} saved product${wishlistCount === 1 ? "" : "s"}`
                   : "Saved items: 0"}
               </span>

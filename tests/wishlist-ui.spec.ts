@@ -1,8 +1,10 @@
 import { test, expect } from "@playwright/test";
+import { SYNTHETIC_CATALOGUE_PRODUCTS } from "~/data/catalogue";
 
 test.describe("CaratCraft Phase 6.5.3 — Wishlist UI & Interactions", () => {
   const STORAGE_KEY = "caratcraft_wishlist_v1";
   const FLAGSHIP_SLUG = "noor-celestial-diamond-band";
+  const FLAGSHIP_IMAGE = SYNTHETIC_CATALOGUE_PRODUCTS[0].images.primary;
 
   test.beforeEach(async ({ page }) => {
     // Clear storage before each test
@@ -404,7 +406,7 @@ test.describe("CaratCraft Phase 6.5.3 — Wishlist UI & Interactions", () => {
   test("21. Unavailable product displays status and disables Add to Bag", async ({ page }) => {
     // Inject unavailable product into wishlist storage
     await page.goto("/");
-    await page.evaluate(() => {
+    await page.evaluate((primaryImage) => {
       const payload = {
         schemaVersion: 1,
         updatedAt: new Date().toISOString(),
@@ -416,13 +418,13 @@ test.describe("CaratCraft Phase 6.5.3 — Wishlist UI & Interactions", () => {
             category: "necklaces",
             basePrice: 185000,
             retailPrice: 210000,
-            primaryImage: "/images/products/rings/noor-1.webp",
+            primaryImage,
             addedAt: new Date().toISOString(),
           },
         ],
       };
       window.localStorage.setItem("caratcraft_wishlist_v1", JSON.stringify(payload));
-    });
+    }, FLAGSHIP_IMAGE);
 
     await page.goto("/wishlist");
     await expect(page.getByTestId("wishlist-grid")).toBeVisible();
@@ -450,7 +452,7 @@ test.describe("CaratCraft Phase 6.5.3 — Wishlist UI & Interactions", () => {
     await expect(page.getByTestId("header-wishlist-badge")).toHaveText("1");
 
     // 2. Pre-seed cart with 5 units of this exact line item
-    await page.evaluate(() => {
+    await page.evaluate((primaryImage) => {
       const lineItemKey = "prod-r01__yellow-gold__18-kt__fg-si__14";
       const cartPayload = {
         schemaVersion: 1,
@@ -462,7 +464,7 @@ test.describe("CaratCraft Phase 6.5.3 — Wishlist UI & Interactions", () => {
             productSlug: "noor-celestial-diamond-band",
             title: "Noor Celestial Diamond Band",
             category: "rings",
-            primaryImage: "/images/products/rings/noor-1.webp",
+            primaryImage,
             configuration: {
               metal: "Yellow Gold",
               purity: "18 KT",
@@ -478,7 +480,7 @@ test.describe("CaratCraft Phase 6.5.3 — Wishlist UI & Interactions", () => {
         ],
       };
       window.localStorage.setItem("caratcraft_cart_v1", JSON.stringify(cartPayload));
-    });
+    }, FLAGSHIP_IMAGE);
 
     // 3. Navigate to /wishlist and attempt to transfer the item
     await page.goto("/wishlist");
@@ -497,9 +499,12 @@ test.describe("CaratCraft Phase 6.5.3 — Wishlist UI & Interactions", () => {
     // Add 2 products to wishlist
     await page.goto("/product/noor-cascade-diamond-earrings");
     await page.getByTestId("pdp-wishlist-button").click();
+    await expect(page.getByTestId("header-wishlist-badge")).toHaveText("1");
 
     await page.goto(`/product/${FLAGSHIP_SLUG}?size=14`);
+    await expect(page.getByTestId("header-wishlist-badge")).toHaveText("1");
     await page.getByTestId("pdp-wishlist-button").click();
+    await expect(page.getByTestId("header-wishlist-badge")).toHaveText("2");
 
     await page.goto("/wishlist");
     await expect(page.getByTestId("header-wishlist-badge")).toHaveText("2");

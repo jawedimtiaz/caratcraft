@@ -46,6 +46,8 @@ test.describe("CaratCraft Phase 6.5.2 — Wishlist State & Storage Architecture"
       window.__CARATCRAFT_WISHLIST__?.addToWishlist(prod);
     }, sampleProduct1);
 
+    await page.waitForFunction(() => window.__CARATCRAFT_WISHLIST__?.wishlistCount === 1);
+
     const result = await page.evaluate(
       ({ prod, key }) => {
         const wl = window.__CARATCRAFT_WISHLIST__;
@@ -232,6 +234,8 @@ test.describe("CaratCraft Phase 6.5.2 — Wishlist State & Storage Architecture"
       window.__CARATCRAFT_WISHLIST__?.addToWishlist(prod);
     }, sampleProduct1);
 
+    await page.waitForFunction(() => window.__CARATCRAFT_WISHLIST__?.wishlistCount === 1);
+
     // Reload page
     await page.reload();
     await page.waitForFunction(() => window.__CARATCRAFT_WISHLIST__?.isHydrated);
@@ -332,6 +336,8 @@ test.describe("CaratCraft Phase 6.5.2 — Wishlist State & Storage Architecture"
     await page.evaluate((prod) => {
       window.__CARATCRAFT_WISHLIST__?.addToWishlist(prod);
     }, sampleProduct1);
+
+    await page.waitForFunction(() => window.__CARATCRAFT_WISHLIST__?.wishlistCount === 1);
 
     const state = await page.evaluate((prod) => {
       const wl = window.__CARATCRAFT_WISHLIST__;
