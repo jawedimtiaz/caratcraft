@@ -5,6 +5,37 @@ All notable changes to the CaratCraft demonstration project will be documented i
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to strict evidence-based verification before marking tasks complete.
 
+## [Phase 6.5.10] - 2026-11-29
+
+### Completed — Phase 6.5.10: Deployment Readiness & Infrastructure Audit
+- **Deployment Readiness Report (`docs/PHASE_6_5_10_DEPLOYMENT_READINESS_REPORT.md`)**:
+  - Validated Cloudflare Worker configuration (`wrangler.jsonc`, `workers/app.ts`), static asset bindings, base paths, and subpath routing isolation (`/jawedjewellers`).
+  - Audited deployment commands, security and demo boundaries, rollback procedures, and post-deployment verification checklist.
+- **Quality & Verification**:
+  - `npm run typecheck`: PASSED (0 errors).
+  - `npm run lint`: PASSED (0 errors, 0 warnings).
+  - `npm run build`: PASSED cleanly.
+  - Playwright Regression Suite: 416 passed, 18 skipped, 0 failed.
+
+## [Phase 6.5.9] - 2026-11-29
+
+### Completed — Phase 6.5.9: Targeted Premium Design Refinement
+- **Design Refinement (`docs/PHASE_6_5_9_DESIGN_REFINEMENT_REPORT.md`)**:
+  - Enhanced product card hover elevation (`hover:shadow-xl`) and border precision (`hover:border-[#B45309]/60`).
+  - Upgraded top brand micro-bar messaging and uppercase letter-spacing (`tracking-widest uppercase`).
+- **Quality & Verification**:
+  - `npm run typecheck`: PASSED (0 errors).
+  - `npm run lint`: PASSED (0 errors, 0 warnings).
+  - `npm run build`: PASSED cleanly.
+  - Playwright Regression Suite: 416 passed, 18 skipped, 0 failed.
+
+## [Phase 6.5.8] - 2026-11-29
+
+### Completed — Phase 6.5.8: Visual QA, Screenshot Evidence & Design Gap Assessment
+- **Visual QA Report (`docs/PHASE_6_5_8_VISUAL_QA_REPORT.md`)**:
+  - Captured 14 viewport screenshots across Desktop (1366×768) and Mobile (375×812) covering Homepage, Catalogue, PDP, Wishlist, Bag, Business Hub, and Design System (`docs/screenshots/`).
+  - Verified visual quality across brand presentation, typography, header/navigation, product cards, catalogue filters, PDP gallery/pricing, and Business Hub.
+
 ## [Phase 6.5.7] - 2026-11-29
 
 ### Completed Locally (Awaiting ChatGPT Review & Owner Approval) — Phase 6.5.7: Storefront Commerce E2E Verification & Subpath Deployment Compatibility

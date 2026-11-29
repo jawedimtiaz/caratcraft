@@ -40,7 +40,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   return (
     <article
       data-testid={`product-card-${product.id}`}
-      className="group relative flex flex-col bg-white border border-[#E2E8F0] rounded-lg overflow-hidden hover:border-[#B45309]/40 hover:shadow-md transition-all duration-300"
+      className="group relative flex flex-col bg-white border border-[#E2E8F0] rounded-lg overflow-hidden hover:border-[#B45309]/60 hover:shadow-xl transition-all duration-300"
     >
       {/* Media Container (Strict 1:1 Aspect Ratio) */}
       <div className="relative aspect-square w-full bg-[#FAF8F5] overflow-hidden">

@@ -67,8 +67,8 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
       className="relative z-30 bg-white border-b border-neutral-200 shadow-xs"
     >
       {/* 1. Top Brand Micro-Bar */}
-      <div className="bg-[#064e3b] text-white text-[11px] py-1.5 px-4 text-center tracking-wider font-medium">
-        <span>Explore Our Collections &bull; Crafted for Every Occasion &bull; Personal Showroom Assistance</span>
+      <div className="bg-[#064e3b] text-white text-[11px] py-1.5 px-4 text-center tracking-widest font-medium uppercase">
+        <span>Jawed Jewellers &bull; Mastercraft Fine Jewellery &bull; Bespoke Showroom Appointments</span>
       </div>
 
       {/* 2. Main Header Bar */}
