@@ -5,6 +5,18 @@ All notable changes to the CaratCraft demonstration project will be documented i
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to strict evidence-based verification before marking tasks complete.
 
+## [Phase 6.6] - 2026-11-29
+
+### Completed — Phase 6.6: Controlled Deployment Preflight
+- **Deployment Preflight Report (`docs/PHASE_6_6_DEPLOYMENT_PREFLIGHT_REPORT.md`)**:
+  - Successfully executed `npm run typecheck`, `npm run lint`, `npm run build`, and `npx wrangler deploy --dry-run` with zero errors.
+  - Verified asset binding, subpath routing isolation, security headers, and existing Lab infrastructure protection.
+- **Quality & Verification**:
+  - `npm run typecheck`: PASSED (0 errors).
+  - `npm run lint`: PASSED (0 errors, 0 warnings).
+  - `npm run build`: PASSED cleanly.
+  - Wrangler Dry-Run: PASSED (27 files read, 1549.88 KiB total upload).
+
 ## [Phase 6.5.10] - 2026-11-29
 
 ### Completed — Phase 6.5.10: Deployment Readiness & Infrastructure Audit
