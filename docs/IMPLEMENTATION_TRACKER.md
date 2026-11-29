@@ -106,6 +106,7 @@ This document tracks execution status, evidence, and acceptance gating across al
 | **P6.5.9** | **Targeted Premium Design Refinement** | **ACCEPTED** | Delivered `docs/PHASE_6_5_9_DESIGN_REFINEMENT_REPORT.md`, refined product card hover elevation and micro-bar typography hierarchy. |
 | **P6.5.10** | **Deployment Readiness & Infrastructure Audit** | **ACCEPTED** | Delivered `docs/PHASE_6_5_10_DEPLOYMENT_READINESS_REPORT.md`, verifying Cloudflare Worker configuration, subpath routing isolation, security headers, and deployment runbook. |
 | **P6.6** | **Controlled Deployment Preflight** | **ACCEPTED** | Delivered `docs/PHASE_6_6_DEPLOYMENT_PREFLIGHT_REPORT.md`, successfully executing typecheck, linting, production build, and Wrangler dry-run validation with zero errors. |
+| **P6.7A** | **Dependency Lock Reconciliation** | **ACCEPTED** | Delivered `docs/PHASE_6_7A_DEPENDENCY_RECONCILIATION_REPORT.md`, generated `package-lock.json`, verified reproducible `npm ci`, and confirmed clean build and dry-run. |
 | **P6.7** | **Storefront E2E Testing & Acceptance Gate** | Planned | Comprehensive Playwright test suite for all storefront consumer journeys and user review before commencing Phase 7. |
 
 ---
