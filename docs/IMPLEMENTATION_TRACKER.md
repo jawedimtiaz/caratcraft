@@ -108,7 +108,7 @@ This document tracks execution status, evidence, and acceptance gating across al
 | **P6.6** | **Controlled Deployment Preflight** | **ACCEPTED** | Delivered `docs/PHASE_6_6_DEPLOYMENT_PREFLIGHT_REPORT.md`, successfully executing typecheck, linting, production build, and Wrangler dry-run validation with zero errors. |
 | **P6.7A** | **Dependency Lock Reconciliation** | **ACCEPTED** | Delivered `docs/PHASE_6_7A_DEPENDENCY_RECONCILIATION_REPORT.md`, generated `package-lock.json`, verified reproducible `npm ci`, and confirmed clean build and dry-run. |
 | **P6.7C** | **Remote Source Integrity Verification** | **ACCEPTED** | Delivered `docs/PHASE_6_7C_REMOTE_SOURCE_INTEGRITY_REPORT.md`, comparing GAIS workspace against remote baseline commit `4069b833a4abfb2472c01a888235ee1762e682e8`. |
-| **P6.7** | **Storefront E2E Testing & Acceptance Gate** | Planned | Comprehensive Playwright test suite for all storefront consumer journeys and user review before commencing Phase 7. |
+| **P6.7D** | **Storefront E2E Testing & Acceptance Gate** | **CONDITIONAL PASS** | Delivered `docs/PHASE_6_7D_E2E_RECOVERY_AND_TEST_REPORT.md`. Resolved stale port 8787 collision with `CI=1` isolated testing. 441/462 tests passed, 18 skipped, 3 assertion mismatches documented. Typecheck, lint, and build verified cleanly. |
 
 ---
 

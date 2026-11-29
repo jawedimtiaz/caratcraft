@@ -5,6 +5,19 @@ All notable changes to the CaratCraft demonstration project will be documented i
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to strict evidence-based verification before marking tasks complete.
 
+## [Phase 6.7D] - 2026-11-29
+
+### Completed — Phase 6.7D: Storefront E2E Testing & Acceptance Gate
+- **E2E Testing & Recovery Report (`docs/PHASE_6_7D_E2E_RECOVERY_AND_TEST_REPORT.md`)**:
+  - Identified and resolved the stale server collision on port 8787 by establishing an isolated test lifecycle via `CI=1` Playwright execution.
+  - Validated fresh test builds (`npm run build:test`) and verified test telemetry bindings (`window.__CARATCRAFT_CART__` and `window.__CARATCRAFT_WISHLIST__`).
+  - Successfully executed all 12 test specifications across desktop and mobile customer journeys: **441 passed**, **18 skipped** (viewport-conditional), **3 assertion mismatches documented**, **0 timeouts**.
+  - Captured fresh desktop and mobile full-page screenshots across all 7 storefront and hub views in `docs/screenshots/`.
+- **Quality & Verification**:
+  - `npm run typecheck`: PASSED (0 errors).
+  - `npm run lint`: PASSED (0 errors, 0 warnings).
+  - `npm run build`: PASSED cleanly (asset safeguards verified).
+
 ## [Phase 6.7C] - 2026-11-29
 
 ### Completed — Phase 6.7C: Remote Source Integrity Verification
