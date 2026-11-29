@@ -162,7 +162,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             Add to Bag
           </button>
           <Link
-            to="/poc/product"
+            to={`/product/${product.slug}`}
+            data-testid={`product-details-link-${product.id}`}
             className="min-h-[44px] px-3 flex items-center justify-center text-xs font-semibold rounded border border-[#CBD5E1] text-[#334155] hover:border-[#B45309] hover:text-[#B45309] transition-colors focus:outline-none focus:ring-2 focus:ring-[#B45309]"
           >
             Details

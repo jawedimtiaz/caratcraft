@@ -104,6 +104,7 @@ export interface CatalogueProduct {
 
 export interface CatalogueFilterState {
   category?: ProductCategory;
+  query?: string;
   priceRanges: PriceBracket[];
   metals: MetalType[];
   purities: GoldPurity[];

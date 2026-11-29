@@ -1,7 +1,10 @@
 import * as React from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { Container } from "~/components/layout/container";
 import { Button } from "~/components/ui/button";
+import { SYNTHETIC_CATALOGUE_PRODUCTS } from "~/data/catalogue";
+import { filterProducts } from "~/utils/catalogue-filters";
+import { DEFAULT_FILTER_STATE } from "~/utils/catalogue-url-state";
 import { DEMO_SEARCH_SUGGESTIONS } from "./navigation-data";
 
 export interface SearchOverlayProps {
@@ -13,6 +16,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
   isOpen,
   onClose,
 }) => {
+  const navigate = useNavigate();
   const [query, setQuery] = React.useState("");
   const [submittedQuery, setSubmittedQuery] = React.useState<string | null>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -52,13 +56,24 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
     };
   }, [isOpen, onClose]);
 
+  const activeQuery = (submittedQuery || query).trim();
+  const matchedProducts = React.useMemo(() => {
+    if (!activeQuery) return [];
+    return filterProducts(SYNTHETIC_CATALOGUE_PRODUCTS, {
+      ...DEFAULT_FILTER_STATE,
+      query: activeQuery,
+    });
+  }, [activeQuery]);
+
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (query.trim()) {
-      setSubmittedQuery(query.trim());
-    }
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    setSubmittedQuery(trimmed);
+    onClose();
+    navigate(`/catalogue?q=${encodeURIComponent(trimmed)}`);
   };
 
   const handleSuggestionClick = (suggestion: string) => {
@@ -85,7 +100,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descId}
-        className="w-full bg-white border-b border-neutral-200 shadow-2xl py-6 focus:outline-hidden"
+        className="w-full max-h-[90vh] overflow-y-auto bg-white border-b border-neutral-200 shadow-2xl py-6 focus:outline-hidden"
       >
         <Container size="md">
           {/* Header row */}
@@ -137,7 +152,10 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                 ref={inputRef}
                 type="search"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setSubmittedQuery(null);
+                }}
                 placeholder="Search rings, diamonds, gold purity, or collection names..."
                 aria-label="Search keywords"
                 data-testid="input-search-field"
@@ -172,38 +190,75 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
             </div>
           </form>
 
-          {/* Submission Feedback state */}
-          {submittedQuery && (
+          {/* Live Matching Results */}
+          {activeQuery && (
             <div
               role="status"
               data-testid="search-results-feedback"
-              className="mt-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex flex-col md:flex-row md:items-center justify-between gap-3 animate-in fade-in"
+              className="mt-6 p-4 rounded-xl bg-[#FAF8F5] border border-amber-200/80 text-xs text-[#0f172a] space-y-3 animate-in fade-in"
             >
-              <div>
-                <span className="font-bold uppercase tracking-wider text-[#b45309] block text-[10px]">
-                  Demonstration Search Query Captured
-                </span>
-                <p className="mt-0.5 text-sm font-medium">
-                  Query: <span className="font-mono font-bold text-[#064e3b]">"{submittedQuery}"</span>
-                </p>
-                <p className="mt-1 text-[11px] text-neutral-600">
-                  Full multi-faceted catalogue search engine is scheduled for Phase 6.3 integration.
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span className="font-bold uppercase tracking-wider text-[#b45309] block text-[10px]">
+                    Catalogue Search Results
+                  </span>
+                  <p className="mt-0.5 text-sm font-medium">
+                    {matchedProducts.length} matching{" "}
+                    {matchedProducts.length === 1 ? "design" : "designs"} for{" "}
+                    <span className="font-mono font-bold text-[#064e3b]">"{activeQuery}"</span>
+                  </p>
+                </div>
+                <Link
+                  to={`/catalogue?q=${encodeURIComponent(activeQuery)}`}
+                  onClick={onClose}
+                  data-testid="search-view-all-catalogue-link"
+                  className="self-start sm:self-auto text-xs font-bold text-[#064e3b] hover:text-[#043628] inline-flex items-center gap-1 underline underline-offset-2 min-h-[44px]"
+                >
+                  View Results in Catalogue &rarr;
+                </Link>
               </div>
-              <Link
-                to="/poc/product"
-                onClick={onClose}
-                className="self-start md:self-auto text-xs font-bold text-[#064e3b] hover:text-[#043628] flex items-center gap-1 underline underline-offset-2 min-h-[44px] flex items-center"
-              >
-                View Noor Diamond Band POC &rarr;
-              </Link>
+
+              {matchedProducts.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-amber-200/60">
+                  {matchedProducts.slice(0, 4).map((prod) => (
+                    <Link
+                      key={prod.id}
+                      to={`/product/${prod.slug}`}
+                      onClick={onClose}
+                      data-testid={`search-result-${prod.slug}`}
+                      className="flex items-center gap-3 p-2.5 rounded-lg bg-white border border-neutral-200 hover:border-[#b45309] transition-colors"
+                    >
+                      <img
+                        src={prod.images.primary}
+                        alt={prod.images.altText}
+                        className="w-12 h-12 rounded-md object-cover bg-[#FAF8F5] shrink-0"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="font-serif font-bold text-xs text-[#0f172a] truncate">
+                          {prod.title}
+                        </p>
+                        <p className="text-[11px] text-neutral-500 truncate">
+                          {prod.purity} {prod.metal}
+                        </p>
+                        <p className="text-xs font-mono font-bold text-[#064e3b]">
+                          ₹{prod.price.toLocaleString("en-IN")}
+                        </p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-neutral-600 pt-1">
+                  No direct matches found. Try searching for "Noor", "Solitaire", "Jhumkas", "Choker", or browse the full catalogue.
+                </p>
+              )}
             </div>
           )}
 
           {/* Demonstration Suggestions */}
           <div className="mt-6 pt-4 border-t border-neutral-100">
             <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-2.5">
-              Popular Demonstration Searches
+              Popular Jewellery Searches
             </h3>
             <div className="flex flex-wrap gap-2">
               {DEMO_SEARCH_SUGGESTIONS.map((suggestion, idx) => (

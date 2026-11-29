@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test-base";
 
 test.describe("CaratCraft Phase 5 — Design System & Core UI Components", () => {
   // Test 1: Design System Showcase route loads
@@ -74,7 +74,7 @@ test.describe("CaratCraft Phase 5 — Design System & Core UI Components", () =>
     await page.goto("/design-system");
     await expect(page.getByTestId("badge-default")).toHaveText("18KT Yellow Gold");
     await expect(page.getByTestId("badge-success")).toHaveText("In Stock • Ships in 24 Hrs");
-    await expect(page.getByTestId("badge-warning")).toHaveText("Only 2 Left in Patna");
+    await expect(page.getByTestId("badge-warning")).toHaveText("Only 2 Left in Mumbai");
     await expect(page.getByTestId("badge-error")).toHaveText("Made to Order (14 Days)");
     await expect(page.getByTestId("badge-info")).toHaveText("Showroom Assistance");
   });

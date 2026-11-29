@@ -5,7 +5,7 @@
  * Strictly tests user-facing DOM interactions without using window.__CARATCRAFT_CART__.
  */
 
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test-base";
 import { SYNTHETIC_CATALOGUE_PRODUCTS } from "~/data/catalogue";
 
 const STORAGE_KEY = "caratcraft_cart_v1";

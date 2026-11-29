@@ -14,6 +14,7 @@ interface ActiveFilterChipsProps {
   onRemoveWeightRange: (weight: string) => void;
   onRemoveCollection: (collection: string) => void;
   onRemoveReadyToShip: () => void;
+  onRemoveQuery?: () => void;
   onClearAll: () => void;
 }
 
@@ -35,9 +36,18 @@ export const ActiveFilterChips: React.FC<ActiveFilterChipsProps> = ({
   onRemoveWeightRange,
   onRemoveCollection,
   onRemoveReadyToShip,
+  onRemoveQuery,
   onClearAll,
 }) => {
   const chips: ChipItem[] = [];
+
+  if (filterState.query && onRemoveQuery) {
+    chips.push({
+      id: "search-query",
+      label: `Search: "${filterState.query}"`,
+      onRemove: onRemoveQuery,
+    });
+  }
 
   // Price ranges
   filterState.priceRanges.forEach((pr) => {

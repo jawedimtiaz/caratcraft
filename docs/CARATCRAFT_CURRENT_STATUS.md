@@ -5,8 +5,10 @@
 **Owner:** Jawed Web Studio  
 **Demonstration Showroom:** Jawed Jewellers  
 **Repository:** `jawedimtiaz/caratcraft`  
-**Branch:** `phase-6.5.6-audit`  
-**Last Published Commit:** `c60d2b8f0187e87d0d5a3da938688e13fea27069`  
+**Branch:** `phase-6.5.6-audit` (local and `origin/phase-6.5.6-audit` synchronised)  
+**Last Published Commit:** `502f674` (`docs: perform project stabilisation and documentation`)  
+**Previous Commit:** `376aeca` (`fix: improve hydration handling and test stability`)  
+**Baseline Implementation Commit:** `c60d2b8` (`c60d2b8f0187e87d0d5a3da938688e13fea27069` — `feat(commerce): implement wishlist transfer and bag experience`)  
 **Public Demo Deployment Status:** **NOT DEPLOYED** (Target: `https://lab.jawed.co.in/jawedjewellers`)
 
 > **Primary Continuation Document**: Future ChatGPT and Google AI Studio (GAIS) sessions should read this file first to resume work accurately without reconstructing prior conversation history.
@@ -49,8 +51,8 @@ CaratCraft is an independent jewellery e-commerce demonstration platform built b
 - **Phases 6.1–6.4**: **ACCEPTED & COMPLETE** — Global Header & Mega-Menu (`P6.1`), Luxury 10-Section Homepage (`P6.2`), Faceted Product Listing Page (`/catalogue/:category?`, `P6.3`), and Product Detail Page (`/product/:slug`, `P6.4`).
 - **Phases 6.5.1–6.5.5**: **ACCEPTED & COMPLETE** — Wishlist & Bag architecture specification (`P6.5.1`), persistent SSR-safe Wishlist state (`P6.5.2`), Wishlist UI & `/wishlist` route (`P6.5.3`), Shopping Bag state & canonical pricing (`P6.5.4`), and Mini-Cart Drawer, Catalogue Quick-Config Modal, `/bag` route, canonical ring validation, and compile-time telemetry isolation (`P6.5.5`).
 
-### 3.2 Implemented & Stabilised (Uncommitted Local Workspace Changes)
-- **Phase 6.5.6 — Wishlist-to-Bag Transfer & Mobile Usability Polish**: **IMPLEMENTED & STABILISED (Awaiting Owner Review & Commit)**
+### 3.2 Implemented, Stabilised, Committed & Pushed
+- **Phase 6.5.6 — Wishlist-to-Bag Transfer & Mobile Usability Polish**: **IMPLEMENTED, STABILISED, COMMITTED & PUSHED** (`c60d2b8`, `376aeca`, `502f674`)
   - Dual wishlist card actions ("Add to Bag" + "View Details"), wishlist item retention, inline "Added to Bag ✓" feedback without opening mini-cart drawer, unavailable-item handling, canonical ring-size routing via `QuickConfigModal`, and $\ge 44\times44\text{px}$ mobile touch targets with safe-area drawer padding.
 - **Storefront Visual Direction**: Independent Jawed Jewellers luxury visual identity using Deep Emerald (`#064E3B`), Warm Ivory (`#FCFBF9` / `#FFFDF9`), Heritage Gold (`#B45309`), Dark Slate (`#0F172A`), and Cormorant Garamond + Inter typography.
 - **Runtime & Test-Infrastructure Remediation Completed (29 November 2026)**:
@@ -98,19 +100,29 @@ CaratCraft is an independent jewellery e-commerce demonstration platform built b
 
 ---
 
-## 5. Uncommitted Workspace Changes (Since `c60d2b8f0187e87d0d5a3da938688e13fea27069`)
+## 5. Published Git History & Checkpoint Record (`phase-6.5.6-audit`)
 
-### 5.1 Code & Test Stabilisation Files (Preserved Untouched)
+Based on owner-provided terminal verification on 29 November 2026:
+- **Local Branch:** `phase-6.5.6-audit`
+- **Remote Branch:** `origin/phase-6.5.6-audit`
+- **Synchronisation State:** Local and remote branches are synchronised (`git pull --ff-only` reports `Already up to date`) and the local working tree is clean at `502f674`.
+
+### 5.1 Verified Commit Chain
+1. **`c60d2b8`** (`c60d2b8f0187e87d0d5a3da938688e13fea27069`) — `feat(commerce): implement wishlist transfer and bag experience` *(baseline implementation commit)*
+2. **`376aeca`** — `fix: improve hydration handling and test stability` *(published stabilisation changes)*
+3. **`502f674`** — `docs: perform project stabilisation and documentation` *(published documentation checkpoint)*
+
+### 5.2 Code & Test Stabilisation Files (Published in Commit `376aeca`)
 1. `app/components/navigation/global-header.tsx` — Added `isWishlistHydrated` guard on header wishlist badge to prevent SSR hydration mismatch.
 2. `playwright.config.ts` — Fixed DEF-01 (cross-platform `npx.cmd` / `npx`) and DEF-02 (chained `react-router build` under `CARATCRAFT_TEST_BUILD="true"`, 60s timeout).
 3. `tests/wishlist-state.spec.ts` — Fixed DEF-02 with deterministic `waitForFunction` checks in Tests 2, 7, and 10.
 4. `tests/wishlist-ui.spec.ts` — Fixed DEF-03 (canonical synthetic product image in Tests 21–22) and DEF-04 (deterministic `header-wishlist-badge` sync in Test 23).
 
-### 5.2 Documentation Reconciliation Files (29 November 2026)
+### 5.3 Documentation Checkpoint Files (Published in Commit `502f674`)
 - Created: `docs/CARATCRAFT_CURRENT_STATUS.md`
 - Updated: `docs/PROJECT_MASTER_PLAN.md`, `docs/IMPLEMENTATION_TRACKER.md`, `CHANGELOG.md`, `docs/TESTING_AND_QA.md`, `docs/DEPLOYMENT_RUNBOOK.md`, `docs/REA_RESEARCH_REPORT.md`
 
-> **Workspace Git Note**: The GAIS imported workspace snapshot does not contain a `.git` metadata directory; git staging, commits, and pushes must be executed from the owner's local clone of `jawedimtiaz/caratcraft` (branch `phase-6.5.6-audit`, baseline `c60d2b8f0187e87d0d5a3da938688e13fea27069`) after review.
+> **Note on Full Commit SHAs**: Only the baseline full SHA (`c60d2b8f0187e87d0d5a3da938688e13fea27069`) is recorded in full because full 40-character SHAs for `376aeca` and `502f674` were not independently queried from GitHub. This subsequent Git-checkpoint reconciliation update to `docs/CARATCRAFT_CURRENT_STATUS.md` was authored inside the GAIS workspace (which has no `.git` metadata) and requires owner sync to GitHub once reviewed.
 
 ---
 
@@ -143,21 +155,29 @@ Before presenting CaratCraft publicly to showroom clients:
 
 ---
 
-## 7. Owner Decisions Pending
+## 7. Completed Git Checkpoints vs Pending Owner Decisions
 
-1. **Deployment Routing Approach**: Approve **Option A** (`https://lab.jawed.co.in/jawedjewellers` subpath) or **Option B** (dedicated demo subdomain).
-2. **Cloudflare Authentication**: Authenticate Wrangler from the owner's authorised local environment or CI runner prior to deployment.
-3. **Public Demo Cleanup Approval**: Approve hiding/gating the internal POC verification panel (`app/routes/home.tsx`) and `Business Hub ->` link (`app/components/navigation/global-header.tsx`) for the public demo build.
-4. **Pre-Deploy Verification Sign-Off**: Approve final local verification under the chosen routing path (mandatory subpath verification if Option A is chosen) and review the documentation + stabilisation diff before committing to `phase-6.5.6-audit`.
+### 7.1 Completed Git Tasks (Owner-Verified on 29 November 2026)
+- Stabilisation changes committed and pushed to `origin/phase-6.5.6-audit` (`376aeca`).
+- Seven documentation checkpoint files committed and pushed to `origin/phase-6.5.6-audit` (`502f674`).
+- Local `phase-6.5.6-audit` fetched and synchronised with `origin/phase-6.5.6-audit` (`git pull --ff-only`: `Already up to date`; working tree clean at `502f674`).
+
+### 7.2 Unresolved Deployment & Presentation Decisions (Pending Owner Action)
+1. **Public-Demo Presentation Review & Cleanup Approval**: Review the storefront for client presentation and approve hiding/gating the internal POC verification panel (`app/routes/home.tsx`) and `Business Hub ->` header link (`app/components/navigation/global-header.tsx`).
+2. **Deployment Routing Approach**: Approve **Option A** (`https://lab.jawed.co.in/jawedjewellers` subpath via independent Worker route) or **Option B** (dedicated demo subdomain).
+3. **Cloudflare Authentication**: Authenticate Wrangler from the owner's authorised local environment or CI runner prior to deployment (not yet completed).
+4. **Pre-Deploy Verification Sign-Off**: Approve final local verification under the chosen routing path (mandatory subpath verification if Option A is chosen) before executing deployment.
+5. **Phase 6.5.7 Gate**: Explicit owner approval is required before starting **Phase 6.5.7 — Storefront Commerce E2E Verification** (remains **PLANNED — NOT STARTED**).
 
 ---
 
 ## 8. Exact Next Actions (Ordered)
 
-1. **Owner Review & Git Checkpoint**: Review the 4 stabilisation edits and 7 documentation files, then commit them on branch `phase-6.5.6-audit` from an authorised git workspace.
-2. **Owner Routing & Demo-Polish Decision**: Confirm Option A vs Option B and approve hiding/gating the internal POC panel and Business Hub header link.
-3. **Apply Approved Public-Demo Configuration**: Implement only the owner-approved routing configuration (subpath if Option A; root subdomain config if Option B) and approved UI cleanup, then run local `typecheck`, `lint`, `build`, and storefront smoke verification.
-4. **Authenticated Cloudflare Demo Deployment**: Deploy from an owner-authenticated Cloudflare environment without disturbing the existing `lab.jawed.co.in` application, and verify the live public demo URL on desktop and mobile viewports.
+1. **Public-Demo Presentation Review**: Review the storefront presentation and confirm approval to hide/gate the internal POC verification panel (`app/routes/home.tsx`) and `Business Hub ->` header link (`app/components/navigation/global-header.tsx`).
+2. **Deployment Routing Decision**: Confirm **Option A** (`https://lab.jawed.co.in/jawedjewellers` subpath) vs **Option B** (dedicated demo subdomain).
+3. **Apply Approved Public-Demo Configuration & Verify Locally**: Implement only the owner-approved routing configuration (subpath if Option A; root subdomain config if Option B) and approved UI cleanup, then run local `typecheck`, `lint`, `build`, and storefront smoke verification.
+4. **Authenticated Cloudflare Demo Deployment**: Authenticate Cloudflare Wrangler from an owner-authorised environment, deploy without disturbing the existing `lab.jawed.co.in` application, and verify the live public demo URL on desktop and mobile viewports.
+5. **Phase 6.5.7 (Gated)**: Keep **Phase 6.5.7 — Storefront Commerce E2E Verification** as **PLANNED — NOT STARTED — OWNER APPROVAL REQUIRED** until explicitly authorised.
 
 ---
 

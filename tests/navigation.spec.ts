@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test-base";
 
 test.describe("CaratCraft Phase 6.1 — Global Navigation & Luxury Mega-Menu", () => {
   // Test 1: Homepage header rendering with brand and category navigation
@@ -10,7 +10,7 @@ test.describe("CaratCraft Phase 6.1 — Global Navigation & Luxury Mega-Menu", (
     expect(response?.status()).toBe(200);
 
     // Header brand and micro-bar
-    await expect(page.getByRole("heading", { name: "JAWED JEWELLERS" })).toBeVisible();
+    await expect(page.getByTestId("brand-logo-link")).toBeVisible();
     await expect(
       page.getByText("Explore Our Collections • Crafted for Every Occasion • Personal Showroom Assistance")
     ).toBeVisible();
@@ -47,10 +47,10 @@ test.describe("CaratCraft Phase 6.1 — Global Navigation & Luxury Mega-Menu", (
   test("2. Brand link navigates cleanly to homepage", async ({ page }) => {
     await page.goto("/poc/product");
     await page.goto("/");
-    const brandHeading = page.getByRole("heading", { name: "JAWED JEWELLERS" });
-    await expect(brandHeading).toBeVisible();
-    await brandHeading.click();
-    await expect(page).toHaveURL(/\//);
+    const brandLink = page.getByTestId("brand-logo-link");
+    await expect(brandLink).toBeVisible();
+    await brandLink.click();
+    await expect(page).toHaveURL(/\/jawedjewellers\/?$/);
   });
 
   // Test 3: Desktop category menu opening
@@ -154,9 +154,9 @@ test.describe("CaratCraft Phase 6.1 — Global Navigation & Luxury Mega-Menu", (
     await expect(firstSuggestion).toBeVisible();
     await firstSuggestion.click();
 
-    // Check captured feedback state
+    // Check live catalogue search results feedback state
     await expect(page.getByTestId("search-results-feedback")).toBeVisible();
-    await expect(page.getByText("Demonstration Search Query Captured")).toBeVisible();
+    await expect(page.getByTestId("search-view-all-catalogue-link")).toBeVisible();
 
     // Close overlay via Escape
     await page.keyboard.press("Escape");
@@ -284,7 +284,7 @@ test.describe("CaratCraft Phase 6.1 — Global Navigation & Luxury Mega-Menu", (
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto("/");
 
-      await expect(page.getByRole("heading", { name: "JAWED JEWELLERS" })).toBeVisible();
+      await expect(page.getByTestId("brand-logo-link")).toBeVisible();
 
       const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
       const clientWidth = await page.evaluate(() => document.documentElement.clientWidth);
@@ -312,7 +312,7 @@ test.describe("CaratCraft Phase 6.1 — Global Navigation & Luxury Mega-Menu", (
     // Product route
     await page.goto("/poc/product");
     await expect(page.getByTestId("product-title")).toHaveText("Noor Diamond Band");
-    await expect(page.getByTestId("product-price")).toHaveText("₹74,850");
+    await expect(page.getByTestId("product-price")).toHaveText("₹73,619");
 
     // Design System route
     await page.goto("/design-system");

@@ -33,8 +33,39 @@ interface ProductVariant {
   totalPrice: number;
 }
 
+interface ProductVariantInput {
+  id: string;
+  name: string;
+  metal: string;
+  karat: string;
+  color: string;
+  purityPct: number;
+  grossWeight: number;
+  netGoldWeight: number;
+  diamondWeightCt: number;
+  diamondPieces: number;
+  goldRatePerGram: number;
+  diamondValue: number;
+  makingCharges: number;
+}
+
+function buildPocVariant(input: ProductVariantInput): ProductVariant {
+  const metalValue = Math.round(input.netGoldWeight * input.goldRatePerGram);
+  const subtotal = metalValue + input.diamondValue + input.makingCharges;
+  const gstAmount = Math.round(subtotal * 0.03);
+  const totalPrice = subtotal + gstAmount;
+
+  return {
+    ...input,
+    metalValue,
+    subtotal,
+    gstAmount,
+    totalPrice,
+  };
+}
+
 const VARIANTS: Record<string, ProductVariant> = {
-  "14k-yellow": {
+  "14k-yellow": buildPocVariant({
     id: "14k-yellow",
     name: "14KT Yellow Gold",
     metal: "Gold",
@@ -46,14 +77,10 @@ const VARIANTS: Record<string, ProductVariant> = {
     diamondWeightCt: 0.35,
     diamondPieces: 14,
     goldRatePerGram: 5850,
-    metalValue: 21938,
     diamondValue: 31500,
     makingCharges: 4500,
-    subtotal: 57938,
-    gstAmount: 1738,
-    totalPrice: 59676,
-  },
-  "18k-yellow": {
+  }),
+  "18k-yellow": buildPocVariant({
     id: "18k-yellow",
     name: "18KT Yellow Gold",
     metal: "Gold",
@@ -65,14 +92,10 @@ const VARIANTS: Record<string, ProductVariant> = {
     diamondWeightCt: 0.35,
     diamondPieces: 14,
     goldRatePerGram: 7500,
-    metalValue: 31875,
     diamondValue: 34500,
     makingCharges: 5100,
-    subtotal: 71475,
-    gstAmount: 2144,
-    totalPrice: 74850,
-  },
-  "18k-rose": {
+  }),
+  "18k-rose": buildPocVariant({
     id: "18k-rose",
     name: "18KT Rose Gold",
     metal: "Gold",
@@ -84,13 +107,9 @@ const VARIANTS: Record<string, ProductVariant> = {
     diamondWeightCt: 0.35,
     diamondPieces: 14,
     goldRatePerGram: 7500,
-    metalValue: 31875,
     diamondValue: 36500,
     makingCharges: 5500,
-    subtotal: 73875,
-    gstAmount: 2216,
-    totalPrice: 76091,
-  },
+  }),
 };
 
 export function loader() {
@@ -112,6 +131,9 @@ export default function ProductPOC({ loaderData }: Route.ComponentProps) {
   const [selectedVariantId, setSelectedVariantId] = useState<string>(
     product.defaultVariantId
   );
+  const [activeActionModal, setActiveActionModal] = useState<
+    "appointment" | "enquiry" | null
+  >(null);
 
   const activeVariant = variants[selectedVariantId] || variants["18k-yellow"];
 
@@ -221,7 +243,7 @@ export default function ProductPOC({ loaderData }: Route.ComponentProps) {
                   <span>
                     Gold Value ({activeVariant.karat}, {activeVariant.netGoldWeight}g @ ₹{activeVariant.goldRatePerGram.toLocaleString("en-IN")}/g):
                   </span>
-                  <span className="font-mono font-medium text-neutral-900">
+                  <span data-testid="poc-metal-value" className="font-mono font-medium text-neutral-900">
                     ₹{activeVariant.metalValue.toLocaleString("en-IN")}
                   </span>
                 </div>
@@ -229,31 +251,31 @@ export default function ProductPOC({ loaderData }: Route.ComponentProps) {
                   <span>
                     Diamond Value ({activeVariant.diamondPieces} pcs, {activeVariant.diamondWeightCt} ct):
                   </span>
-                  <span className="font-mono font-medium text-neutral-900">
+                  <span data-testid="poc-diamond-value" className="font-mono font-medium text-neutral-900">
                     ₹{activeVariant.diamondValue.toLocaleString("en-IN")}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Making Charges:</span>
-                  <span className="font-mono font-medium text-neutral-900">
+                  <span data-testid="poc-making-charges" className="font-mono font-medium text-neutral-900">
                     ₹{activeVariant.makingCharges.toLocaleString("en-IN")}
                   </span>
                 </div>
                 <div className="flex justify-between border-t border-neutral-100 pt-1.5">
                   <span>Subtotal:</span>
-                  <span className="font-mono font-medium text-neutral-900">
+                  <span data-testid="poc-subtotal" className="font-mono font-medium text-neutral-900">
                     ₹{activeVariant.subtotal.toLocaleString("en-IN")}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span>GST (3%):</span>
-                  <span className="font-mono font-medium text-neutral-900">
+                  <span data-testid="poc-gst" className="font-mono font-medium text-neutral-900">
                     ₹{activeVariant.gstAmount.toLocaleString("en-IN")}
                   </span>
                 </div>
                 <div className="flex justify-between border-t border-neutral-200 pt-1.5 font-bold text-neutral-900 text-sm">
                   <span>Total Payable:</span>
-                  <span className="font-mono text-amber-800">
+                  <span data-testid="poc-total-payable" className="font-mono text-amber-800">
                     ₹{activeVariant.totalPrice.toLocaleString("en-IN")}
                   </span>
                 </div>
@@ -261,16 +283,20 @@ export default function ProductPOC({ loaderData }: Route.ComponentProps) {
             </div>
 
             {/* Action Buttons */}
-            <div className="mt-6 flex gap-3">
+            <div className="mt-6 flex flex-col sm:flex-row gap-3">
               <button
                 type="button"
-                className="flex-1 cursor-pointer rounded-lg bg-neutral-900 py-3 text-center text-sm font-semibold text-white shadow-xs hover:bg-neutral-800 transition-colors"
+                data-testid="poc-book-appointment-btn"
+                onClick={() => setActiveActionModal("appointment")}
+                className="flex-1 min-h-[44px] cursor-pointer rounded-lg bg-neutral-900 py-3 px-4 text-center text-sm font-semibold text-white shadow-xs hover:bg-neutral-800 transition-colors"
               >
                 Book Showroom Appointment
               </button>
               <button
                 type="button"
-                className="cursor-pointer rounded-lg border border-neutral-300 bg-white px-5 py-3 text-center text-sm font-semibold text-neutral-700 hover:bg-neutral-50 transition-colors"
+                data-testid="poc-enquire-btn"
+                onClick={() => setActiveActionModal("enquiry")}
+                className="min-h-[44px] cursor-pointer rounded-lg border border-neutral-300 bg-white px-5 py-3 text-center text-sm font-semibold text-neutral-700 hover:bg-neutral-50 transition-colors"
               >
                 Enquire
               </button>
@@ -278,6 +304,59 @@ export default function ProductPOC({ loaderData }: Route.ComponentProps) {
           </div>
         </div>
       </main>
+
+      {/* Demonstration Action Feedback Modal */}
+      {activeActionModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={() => setActiveActionModal(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="poc-action-modal-title"
+            data-testid="poc-action-dialog"
+            className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className="inline-block rounded-full bg-amber-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-amber-800">
+              Simulated Demonstration Action
+            </span>
+            <h2
+              id="poc-action-modal-title"
+              className="mt-3 font-serif text-xl font-bold text-neutral-900"
+            >
+              {activeActionModal === "appointment"
+                ? "Showroom Appointment Request (Demo)"
+                : "Product Consultation Enquiry (Demo)"}
+            </h2>
+            <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
+              {activeActionModal === "appointment"
+                ? `Your simulated private viewing request for ${product.title} (${activeVariant.name}, ₹${activeVariant.totalPrice.toLocaleString("en-IN")}) at our Mumbai, New Delhi, or Bengaluru demo boutiques has been captured locally.`
+                : `Your simulated consultation enquiry for ${product.title} (SKU: ${product.sku} • ${activeVariant.name} • ₹${activeVariant.totalPrice.toLocaleString("en-IN")}) has been previewed.`}
+            </p>
+            <div className="mt-4 rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-xs text-neutral-600">
+              <strong>Demonstration Safeguard:</strong> No live booking, CRM, SMS, WhatsApp, or payment system is connected. All showroom details are fictional.
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <Link
+                to="/catalogue"
+                className="min-h-[44px] inline-flex items-center justify-center rounded-lg border border-neutral-300 px-4 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50"
+              >
+                Explore Full Catalogue
+              </Link>
+              <button
+                type="button"
+                data-testid="poc-action-dialog-close"
+                onClick={() => setActiveActionModal(null)}
+                className="min-h-[44px] cursor-pointer rounded-lg bg-neutral-900 px-5 py-2 text-xs font-semibold text-white hover:bg-neutral-800"
+              >
+                Close Preview
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

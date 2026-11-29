@@ -217,7 +217,7 @@ export default function DesignSystemShowcase(_props: Route.ComponentProps) {
               <div className="border-b border-neutral-100 pb-4">
                 <span className="text-[11px] font-mono text-neutral-400">Technical Specs & Price Display (font-mono numerals)</span>
                 <p className="font-sans text-sm text-[#0f172a] mt-1 flex items-baseline gap-3">
-                  <span className="font-mono text-xl font-bold text-[#064e3b]">₹74,850</span>
+                  <span className="font-mono text-xl font-bold text-[#064e3b]">₹73,619</span>
                   <span className="text-neutral-500 font-mono text-xs">(Gross: 4.32g &bull; Net: 4.25g 18KT &bull; 0.35 ct VVS-VS)</span>
                 </p>
               </div>
@@ -321,7 +321,7 @@ export default function DesignSystemShowcase(_props: Route.ComponentProps) {
                 In Stock &bull; Ships in 24 Hrs
               </Badge>
               <Badge variant="warning" withDot data-testid="badge-warning">
-                Only 2 Left in Patna
+                Only 2 Left in Mumbai
               </Badge>
               <Badge variant="error" withDot data-testid="badge-error">
                 Made to Order (14 Days)
@@ -363,7 +363,7 @@ export default function DesignSystemShowcase(_props: Route.ComponentProps) {
 
               <Input
                 label="Disabled Field (System Locked)"
-                value="Patna Main Branch (Showroom 01)"
+                value="Mumbai Flagship Branch (Showroom 01)"
                 disabled
                 helperText="Branch location assigned automatically."
                 data-testid="input-disabled"
@@ -449,7 +449,7 @@ export default function DesignSystemShowcase(_props: Route.ComponentProps) {
 
               <Button
                 variant="outline"
-                onClick={() => addToast("Showroom Open Today", "info", "Patna flagship open until 8:30 PM.")}
+                onClick={() => addToast("Showroom Open Today", "info", "Mumbai flagship open until 8:30 PM.")}
                 data-testid="btn-toast-info"
               >
                 Trigger Info Toast
@@ -486,7 +486,7 @@ export default function DesignSystemShowcase(_props: Route.ComponentProps) {
                     Dark Slate Luxury Section
                   </p>
                   <p className="text-sm font-serif font-bold text-white mt-1">
-                    Jawed Jewellers Flagship Showroom &bull; Exhibition Road, Patna
+                    Jawed Jewellers Flagship Showroom &bull; Bandra West, Mumbai
                   </p>
                 </Container>
               </Section>
@@ -551,7 +551,7 @@ export default function DesignSystemShowcase(_props: Route.ComponentProps) {
           <div className="w-full flex flex-col gap-2">
             <div className="flex justify-between text-sm font-bold text-[#0f172a]">
               <span>Estimated Total:</span>
-              <span className="font-mono text-[#064e3b]">₹74,850</span>
+              <span className="font-mono text-[#064e3b]">₹73,619</span>
             </div>
             <Button
               variant="primary"
@@ -575,7 +575,7 @@ export default function DesignSystemShowcase(_props: Route.ComponentProps) {
             <div className="flex-1 text-xs">
               <h4 className="font-serif font-bold text-sm text-[#0f172a]">Noor Diamond Band</h4>
               <p className="text-neutral-500 font-mono">18KT Yellow Gold &bull; 4.25g</p>
-              <p className="mt-1 font-mono font-bold text-[#064e3b]">₹74,850</p>
+              <p className="mt-1 font-mono font-bold text-[#064e3b]">₹73,619</p>
             </div>
           </div>
           <p className="text-xs text-neutral-500 leading-relaxed">

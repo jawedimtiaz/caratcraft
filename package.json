@@ -3,7 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "verify:assets": "node scripts/verify-public-assets.mjs",
+    "prebuild": "node scripts/verify-public-assets.mjs --public-only",
     "build": "react-router build",
+    "postbuild": "node scripts/verify-public-assets.mjs",
     "build:test": "node -e \"process.env.CARATCRAFT_TEST_BUILD='true'; require('child_process').execSync('npx react-router build', {stdio:'inherit', env: process.env})\"",
     "dev": "react-router dev",
     "typecheck": "wrangler types && react-router typegen && tsc -b",

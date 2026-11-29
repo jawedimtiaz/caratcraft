@@ -85,7 +85,7 @@ export const ServicesShowcase: React.FC = () => {
 
         {/* Fictional Demonstration Notice */}
         <div className="mt-8 text-center text-[11px] text-neutral-400">
-          Demonstration notice: Showroom consultation appointments and video streaming integrations are scheduled for Phase 6.6.
+          Demonstration notice: Showroom appointments and virtual consultations shown here are simulated interactive previews with no live booking or external video integration.
         </div>
       </Container>
 

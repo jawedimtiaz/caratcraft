@@ -38,7 +38,7 @@ export default defineConfig({
   ],
   webServer: {
     command: `${buildPrefix} react-router build && ${npxCommand} wrangler dev --port 8787 --ip 127.0.0.1`,
-    url: "http://127.0.0.1:8787/health",
+    url: "http://127.0.0.1:8787/jawedjewellers/health",
     reuseExistingServer: !process.env.CI,
     timeout: 60000,
     env: webServerEnv,

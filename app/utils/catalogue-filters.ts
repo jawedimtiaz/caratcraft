@@ -44,6 +44,34 @@ export function filterProducts(
   state: CatalogueFilterState
 ): CatalogueProduct[] {
   return products.filter((prod) => {
+    // 0. Keyword Search Query (?q=...)
+    if (state.query && state.query.trim()) {
+      const tokens = state.query
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .split(/\s+/)
+        .filter(Boolean);
+      if (tokens.length > 0) {
+        const haystack = [
+          prod.title,
+          prod.sku,
+          prod.category,
+          prod.metal,
+          prod.purity,
+          prod.gemstone || "",
+          prod.style || "",
+          prod.occasion || "",
+          prod.collection || "",
+          prod.description,
+        ]
+          .join(" ")
+          .toLowerCase()
+          .replace(/[^a-z0-9\s]/g, " ");
+        const matchesAll = tokens.every((t) => haystack.includes(t));
+        if (!matchesAll) return false;
+      }
+    }
+
     // 1. Category (P0)
     if (state.category && prod.category !== state.category) {
       return false;

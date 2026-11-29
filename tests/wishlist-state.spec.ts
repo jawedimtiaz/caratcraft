@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test-base";
 import { SYNTHETIC_CATALOGUE_PRODUCTS } from "~/data/catalogue";
 
 test.describe("CaratCraft Phase 6.5.2 — Wishlist State & Storage Architecture", () => {

@@ -4,7 +4,7 @@ import { ProductCard } from "./product-card";
 
 interface ProductGridProps {
   products: CatalogueProduct[];
-  onWishlistClick: (product: CatalogueProduct) => void;
+  onWishlistClick?: (product: CatalogueProduct) => void;
   onQuickViewClick: (product: CatalogueProduct) => void;
 }
 

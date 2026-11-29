@@ -4,6 +4,7 @@
  */
 
 import * as React from "react";
+import { Link } from "react-router";
 import type { ActiveVariantSelection, ProductDetail } from "~/types/product-detail";
 import { formatCurrencyINR } from "~/utils/product-pricing";
 
@@ -11,6 +12,7 @@ interface DemonstrationFeedbackModalProps {
   isOpen: boolean;
   onClose: () => void;
   actionType: "bag" | "wishlist";
+  wishlistAction?: "saved" | "removed";
   product: ProductDetail;
   selection: ActiveVariantSelection;
   activePrice: number;
@@ -20,6 +22,7 @@ export const DemonstrationFeedbackModal: React.FC<DemonstrationFeedbackModalProp
   isOpen,
   onClose,
   actionType,
+  wishlistAction = "saved",
   product,
   selection,
   activePrice,
@@ -33,6 +36,14 @@ export const DemonstrationFeedbackModal: React.FC<DemonstrationFeedbackModalProp
   }, [isOpen]);
 
   if (!isOpen) return null;
+
+  const isRemoved = actionType === "wishlist" && wishlistAction === "removed";
+  const titleText =
+    actionType === "bag"
+      ? "Added to Demonstration Bag"
+      : isRemoved
+      ? "Removed from Demonstration Wishlist"
+      : "Saved to Demonstration Wishlist";
 
   return (
     <div
@@ -49,10 +60,12 @@ export const DemonstrationFeedbackModal: React.FC<DemonstrationFeedbackModalProp
             className={`w-12 h-12 rounded-full flex items-center justify-center text-xl shrink-0 ${
               actionType === "bag"
                 ? "bg-[#064E3B]/10 text-[#064E3B]"
+                : isRemoved
+                ? "bg-neutral-100 text-neutral-600"
                 : "bg-[#DC2626]/10 text-[#DC2626]"
             }`}
           >
-            {actionType === "bag" ? "🛍️" : "❤️"}
+            {actionType === "bag" ? "🛍️" : isRemoved ? "🤍" : "❤️"}
           </div>
           <div>
             <h3
@@ -60,7 +73,7 @@ export const DemonstrationFeedbackModal: React.FC<DemonstrationFeedbackModalProp
               data-testid="demo-feedback-title"
               className="font-serif text-lg font-bold text-[#0F172A]"
             >
-              {actionType === "bag" ? "Added to Demonstration Bag" : "Saved to Demonstration Wishlist"}
+              {titleText}
             </h3>
             <p className="text-xs text-[#64748B]">Jawed Jewellers Demonstration Storefront</p>
           </div>
@@ -91,22 +104,34 @@ export const DemonstrationFeedbackModal: React.FC<DemonstrationFeedbackModalProp
           </div>
         </div>
 
-        {/* Phase 6.5 Notice */}
+        {/* Honest Demonstration Notice */}
         <div
-          data-testid="phase-6-5-notice"
+          data-testid="demo-storefront-notice"
           className="p-3 bg-[#FEF3C7]/50 rounded-lg border border-[#FDE68A] text-xs text-[#92400E] leading-relaxed"
         >
-          <strong>Demonstration Storefront Notice:</strong> Full persistent shopping bag, wishlist drawers, and order checkout are scheduled for <strong>Phase 6.5</strong>. No live purchase or payment will be made.
+          <strong>Demonstration Storefront Notice:</strong>{" "}
+          {isRemoved
+            ? "This configuration has been removed from your local browser wishlist."
+            : "Your selection is saved locally in this browser's demonstration wishlist and bag. No live purchase or payment will be made."}
         </div>
 
-        {/* Close CTA */}
-        <div className="flex justify-end pt-2">
+        {/* Actions */}
+        <div className="flex flex-wrap justify-end gap-2 pt-2">
+          {actionType === "wishlist" && !isRemoved && (
+            <Link
+              to="/wishlist"
+              onClick={onClose}
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-[#064E3B] text-[#064E3B] hover:bg-emerald-50 text-xs font-semibold transition-colors"
+            >
+              View Saved Wishlist &rarr;
+            </Link>
+          )}
           <button
             ref={closeBtnRef}
             type="button"
             onClick={onClose}
             data-testid="feedback-modal-close-button"
-            className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold shadow-xs focus:outline-none focus:ring-2 focus:ring-[#B45309]"
+            className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold shadow-xs focus:outline-none focus:ring-2 focus:ring-[#B45309]"
           >
             Continue Browsing
           </button>

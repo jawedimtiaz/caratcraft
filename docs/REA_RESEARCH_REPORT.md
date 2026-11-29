@@ -182,3 +182,17 @@ Key recorded updates (see `docs/CARATCRAFT_CURRENT_STATUS.md` as the primary con
 - **Latest Reported Verification Evidence (29 Nov 2026 GAIS Linux Run)**: 404 Playwright tests executed — **385 passed, 18 intentional responsive skips, 1 failed** (9.9m). All 9 customer-facing storefront suites passed 100%; the single failure (`tests/design-system.spec.ts` Test 7 on `mobile-chrome`) is a non-blocking internal showcase assertion deferred under the updated showroom demonstration priority. `npm run typecheck`, `npm run lint`, and `npm run build` passed with 0 occurrences of `__CARATCRAFT_WISHLIST__` or `__CARATCRAFT_CART__` in production `.js`.
 - **Public Demo Deployment Status**: Target URL `https://lab.jawed.co.in/jawedjewellers` remains **NOT DEPLOYED** pending Cloudflare authentication, owner selection between Option A (subpath) and Option B (dedicated subdomain), and approval to hide/gate internal technical controls. Phase 6.5.7 remains **PLANNED — NOT STARTED — OWNER APPROVAL REQUIRED**.
 
+---
+
+## 14. Phase 6.5.7 Showroom Presentation, Compliance & Subpath Readiness Cross-Reference (29 November 2026)
+
+In strict accordance with project governance, **no new external REA sessions, live CaratLane captures, or third-party scrapes** were conducted during Phase 6.5.7.
+
+Key compliance and architectural cross-references implemented locally (awaiting ChatGPT review and owner approval):
+- **Public Reference Screenshot Elimination (`F-01`)**: Removed `public/assets/aistudio/image_ae53e4c1.png`, `public/assets/aistudio/image_8f74ac5d.png`, and `public/assets/aistudio/` so zero external or reference screenshots exist in `public/` or `build/client/` (only `public/favicon.ico` remains in `public/`). Added automated build safeguard `scripts/verify-public-assets.mjs` (`npm run verify:assets`, `prebuild`, `postbuild`) blocking `assets/aistudio`, `caratlane`, `aistudio`, `.env`, and unapproved raster images.
+- **Zero-Proprietary Source Hygiene (`F-16`)**: Replaced the remaining reference-brand comment in `app/utils/product-pricing.ts` with neutral demonstration wording (`Standardised sizing benchmark for demonstration ring configuration.`).
+- **Owner-Approved Visibility Boundaries**: Reconciled prior Section 13 deployment notes — by explicit owner directive, the homepage POC verification panel (`CaratCraft Technical POC`), `/poc/product`, `/business-hub`, `/design-system`, `/health`, and Business Hub header/mobile navigation are **visibly retained** and must not be hidden or gated.
+- **Subpath Compatibility (`F-02`, `F-08`)**: Configured `/jawedjewellers` subpath hosting across `vite.config.ts`, `react-router.config.ts`, `wrangler.jsonc`, and `workers/app.ts` with local verification under `http://127.0.0.1:8787/jawedjewellers`; zero live Cloudflare modifications or deployments were executed.
+- **Primary Continuation & Verification Record**: See `docs/CARATCRAFT_CURRENT_STATUS.md`, `docs/TESTING_AND_QA.md`, and `docs/DEPLOYMENT_RUNBOOK.md` for full Phase 6.5.7 test counts, 6-viewport responsive matrix results, and remaining Cloudflare prerequisites.
+
+

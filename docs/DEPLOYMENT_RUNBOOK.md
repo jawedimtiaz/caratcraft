@@ -132,4 +132,38 @@ When authorized to deploy the demo in Phase 10:
   - Keep all catalog items, pricing, and customer records fictional; make no claims of unimplemented integrations.
 - **Cross-Platform Test Runner Update**: As of 29 November 2026 (DEF-01 & DEF-02), `playwright.config.ts` automatically selects `call npx.cmd` on Windows and `npx` on Linux/macOS and chains `react-router build` under `CARATCRAFT_TEST_BUILD="true"` prior to starting `wrangler dev --port 8787 --ip 127.0.0.1` (superseding the Windows-only manual pre-build note in Section 5.2).
 
+### 5.6 Phase 6.5.7 Subpath Deployment Architecture & Cloudflare Runbook (`https://lab.jawed.co.in/jawedjewellers`)
+- **Governance Status**: **IMPLEMENTED LOCALLY — AWAITING CHATGPT REVIEW & OWNER APPROVAL** (No deployment executed; zero Cloudflare modifications made).
+- **Owner-Approved Visibility Supersession**: The prior "Blocker 4" recommendation in Section 5.5 to hide or gate the homepage POC verification panel (`app/routes/home.tsx`) and `Business Hub` navigation (`app/components/navigation/global-header.tsx`, `mobile-nav-drawer.tsx`) is **formally superseded**. By explicit owner instruction, the homepage POC verification panel, `/poc/product`, `/business-hub`, `/design-system`, `/health`, and Business Hub navigation remain **visibly retained** for showroom and architecture demonstrations.
+- **Implemented Subpath Architecture (`/jawedjewellers`)**:
+  - `vite.config.ts`: Sets `base` from `CARATCRAFT_BASE_PATH` (defaulting to `"/jawedjewellers/"`) and adds a dev-only middleware redirecting `/` and `/jawedjewellers` to `/jawedjewellers/` for local preview compatibility.
+  - `react-router.config.ts`: Sets `basename` to `"/jawedjewellers/"` (matching Vite `base` as required by React Router Framework Mode v8).
+  - `wrangler.jsonc`: Configures `"assets": { "binding": "ASSETS" }` and `"vars": { "CARATCRAFT_BASE_PATH": "/jawedjewellers" }`. Intended exact Cloudflare routes remain commented until live Cloudflare zone verification and owner deployment approval.
+  - `workers/app.ts`:
+    - Enforces strict subpath scoping: only `/jawedjewellers` and `/jawedjewellers/*` are handled by CaratCraft; outside paths (including `/other-project` and `/jawedjewellers-other`) return `404 Not Found` without interfering with unrelated `lab.jawed.co.in` applications.
+    - Normalizes exact `/jawedjewellers` (no trailing slash) internally so both `/jawedjewellers` and `/jawedjewellers/` return HTTP 200.
+    - Rewrites `/jawedjewellers/assets/*` and `/jawedjewellers/favicon.ico` against `env.ASSETS` with `Cache-Control: public, max-age=31536000, immutable` for hashed bundles and `public, max-age=86400` for favicon.
+    - Emits `Cache-Control: public, max-age=0, must-revalidate` for SSR HTML, `Cache-Control: no-store` for `/jawedjewellers/health`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and a CaratCraft-compatible `Content-Security-Policy` allowing `'self'`, `'unsafe-inline'`, `https://fonts.googleapis.com`, and `https://fonts.gstatic.com`.
+- **Public Asset Hygiene Safeguard (`F-01`)**:
+  - Deleted `public/assets/aistudio/` reference screenshots. Only `public/favicon.ico` remains in `public/`.
+  - Automated `scripts/verify-public-assets.mjs` runs via `npm run verify:assets`, `prebuild` (`--public-only`), and `postbuild` (full `public/` + `build/client/` scan) to fail builds if prohibited paths (`assets/aistudio`, `caratlane`, `aistudio`, `.env`) or unapproved raster images exist.
+- **Intended Exact Cloudflare Routes (DO NOT Configure Unsafe Wildcard)**:
+  ```jsonc
+  "routes": [
+    { "pattern": "lab.jawed.co.in/jawedjewellers", "zone_name": "jawed.co.in" },
+    { "pattern": "lab.jawed.co.in/jawedjewellers/*", "zone_name": "jawed.co.in" }
+  ]
+  ```
+  - **Prohibited Pattern**: Never configure `lab.jawed.co.in/jawedjewellers*`, which could capture unrelated sibling paths such as `/jawedjewellers-other`.
+- **Cloudflare Verification Checklist (Owner Action Required Before Live Deploy)**:
+  1. Authenticate Wrangler in an owner-authorised environment (`npx wrangler whoami`).
+  2. Inspect existing `jawed.co.in` / `lab.jawed.co.in` Cloudflare Worker routes, Pages projects, and Transform Rules to confirm no conflicting rule overrides CaratCraft's `Content-Security-Policy` (`fonts.googleapis.com` / `fonts.gstatic.com`) or caches SSR HTML aggressively.
+  3. Confirm no existing route on `lab.jawed.co.in` serves `/jawedjewellers` or `/jawedjewellers/*` intentionally.
+  4. Uncomment only the two exact route patterns in `wrangler.jsonc`, run `npm run typecheck && npm run lint && npm run build`, and execute `npx wrangler deploy` only after explicit owner approval.
+  5. Post-deploy live check: verify HTTP 200 on `https://lab.jawed.co.in/` (existing site unchanged), `https://lab.jawed.co.in/jawedjewellers`, `https://lab.jawed.co.in/jawedjewellers/catalogue`, `https://lab.jawed.co.in/jawedjewellers/health`, zero 404s on `/jawedjewellers/assets/*`, and HTTP 404 on `/jawedjewellers/non-existent`.
+- **Rollback Procedure**:
+  - Immediate Worker version rollback: `npx wrangler rollback` (or `npx wrangler rollback <version-id>`).
+  - Immediate route detachment (restores `lab.jawed.co.in` to pre-deploy state with zero downtime to the existing site): remove the two exact Worker routes `lab.jawed.co.in/jawedjewellers` and `lab.jawed.co.in/jawedjewellers/*` in the Cloudflare Dashboard or redeploy with routes detached.
+
+
 

@@ -90,7 +90,7 @@ export const CategoryRail: React.FC = () => {
             Popular Jewellery Categories
           </h2>
           <p className="text-xs sm:text-sm text-neutral-500 mt-1.5 max-w-xl mx-auto">
-            Discover signature artisan designs across 8 core categories. Select any category to view planned catalogue destinations.
+            Discover signature artisan designs across 8 curated jewellery categories with instant faceted catalogue filtering.
           </p>
         </div>
 
@@ -125,7 +125,7 @@ export const CategoryRail: React.FC = () => {
 
         {/* Clarification footnote */}
         <div className="mt-6 text-center text-[11px] text-neutral-400">
-          Planned demonstration categories • Comprehensive faceted catalogue filtering scheduled for Phase 6.3
+          Select any category to explore interactive metal, purity, occasion, and price filters in the catalogue.
         </div>
       </Container>
     </section>

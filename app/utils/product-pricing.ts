@@ -15,7 +15,7 @@ import type {
 
 /**
  * Reconciled Indian Standard Ring Sizing Table (Sizes 5 through 25).
- * Empirically verified against CaratLane reference PDP.
+ * Standardised sizing benchmark for demonstration ring configuration.
  * Distinguishes Inner Circumference (mm circ.) and Inner Diameter (mm dia.).
  * Core in-stock sizes are 10 through 18. Outer sizes (5-9, 19-25) are made-to-order.
  */

@@ -8,31 +8,29 @@
 	"compatibility_date": "2026-11-23",
 	"main": "./workers/app.ts",
 	"vars": {
-		"VALUE_FROM_CLOUDFLARE": "Hello from Cloudflare"
+		"VALUE_FROM_CLOUDFLARE": "Hello from Cloudflare",
+		"CARATCRAFT_BASE_PATH": "/jawedjewellers"
 	},
 	"observability": {
 		"enabled": true
 	},
-	"upload_source_maps": true
+	"upload_source_maps": true,
 	/**
-	 * Smart Placement
-	 * https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement
+	 * Static Assets binding required for subpath asset rewriting under /jawedjewellers/assets/*
+	 * and /jawedjewellers/favicon.ico in workers/app.ts.
 	 */
-	// "placement": {  "mode": "smart" }
+	"assets": {
+		"binding": "ASSETS"
+	}
 	/**
-	 * Bindings
-	 * Bindings allow your Worker to interact with resources on the Cloudflare Developer Platform, including
-	 * databases, object storage, AI inference, real-time communication and more.
-	 * https://developers.cloudflare.com/workers/runtime-apis/bindings/
+	 * Intended Cloudflare Production Routes (DO NOT enable or deploy without owner approval
+	 * and live Cloudflare zone/route verification):
+	 *
+	 * "routes": [
+	 *   { "pattern": "lab.jawed.co.in/jawedjewellers", "zone_name": "jawed.co.in" },
+	 *   { "pattern": "lab.jawed.co.in/jawedjewellers/*", "zone_name": "jawed.co.in" }
+	 * ]
+	 *
+	 * IMPORTANT: Never use the unsafe wildcard "lab.jawed.co.in/jawedjewellers*".
 	 */
-	/**
-	 * Static Assets
-	 * https://developers.cloudflare.com/workers/static-assets/binding/
-	 */
-	// "assets": {  "directory": "./public/",  "binding": "ASSETS" }
-	/**
-	 * Service Bindings (communicate between multiple Workers)
-	 * https://developers.cloudflare.com/workers/wrangler/configuration/#service-bindings
-	 */
-	// "services": [  {   "binding": "MY_SERVICE",   "service": "my-service"  } ]
 }

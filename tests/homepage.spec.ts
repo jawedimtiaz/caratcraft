@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, withBase } from "./test-base";
 
 test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
   test("1. Homepage loads with 200 OK and luxury title", async ({ page }) => {
@@ -7,7 +7,7 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
 
     // Title and brand header
     await expect(page).toHaveTitle(/Jawed Jewellers/i);
-    await expect(page.getByRole("heading", { name: "JAWED JEWELLERS" })).toBeVisible();
+    await expect(page.getByTestId("brand-logo-link")).toBeVisible();
   });
 
   test("2. All ten sections render in the exact expected order", async ({ page }) => {
@@ -161,7 +161,7 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
 
     // Noor links to active POC route
     const noorCta = page.getByTestId("collection-card-col-noor").getByRole("link", { name: /Explore Noor Band POC/i });
-    await expect(noorCta).toHaveAttribute("href", "/poc/product");
+    await expect(noorCta).toHaveAttribute("href", withBase("/poc/product"));
   });
 
   test("8. Featured Products showcase tabs switch between Latest and Bestsellers", async ({ page }) => {
@@ -186,19 +186,19 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
     await expect(page.getByTestId("product-card-prod-aarya-solitaire")).toBeVisible();
   });
 
-  test("9. Product Wishlist button opens honest demonstration modal", async ({ page }) => {
+  test("9. Product Wishlist button synchronises with real WishlistProvider and header badge", async ({ page }) => {
     await page.goto("/");
     const wishlistBtn = page.getByTestId("btn-wishlist-prod-noor-band");
+    await expect(wishlistBtn).toHaveAttribute("aria-pressed", "false");
     await wishlistBtn.click();
 
-    // Modal opens with honest explanation
-    const modal = page.getByRole("dialog", { name: "Wishlist Demonstration Notice" });
-    await expect(modal).toBeVisible();
-    await expect(modal.getByText(/Phase 6.5/i)).toBeVisible();
+    await expect(wishlistBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("header-wishlist-badge")).toHaveText("1");
 
-    // Close button dismisses modal
-    await modal.getByRole("button", { name: /Close Notice/i }).click();
-    await expect(modal).not.toBeVisible();
+    // Clicking again removes from wishlist
+    await wishlistBtn.click();
+    await expect(wishlistBtn).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByTestId("header-wishlist-badge")).not.toBeVisible();
   });
 
   test("10. Showroom service cards trigger simulated demonstration modal without claiming live integration", async ({ page }) => {
@@ -212,7 +212,7 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
     // Honest modal opens
     const modal = page.getByRole("dialog", { name: "Simulated Showroom Appointment" });
     await expect(modal).toBeVisible();
-    await expect(modal.getByText(/Phase 6.6/i)).toBeVisible();
+    await expect(modal.getByText(/Simulated Omnichannel Workflow/i)).toBeVisible();
 
     // Close modal
     await modal.getByRole("button", { name: /Close Preview/i }).click();
@@ -296,7 +296,7 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
       await page.goto("/");
 
       // Wait for page to settle
-      await expect(page.getByRole("heading", { name: "JAWED JEWELLERS" })).toBeVisible();
+      await expect(page.getByTestId("brand-logo-link")).toBeVisible();
 
       // Check overflow
       const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);

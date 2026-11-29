@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, withBase } from "./test-base";
 import { SYNTHETIC_CATALOGUE_PRODUCTS } from "~/data/catalogue";
 
 test.describe("CaratCraft Phase 6.5.3 — Wishlist UI & Interactions", () => {
@@ -20,7 +20,7 @@ test.describe("CaratCraft Phase 6.5.3 — Wishlist UI & Interactions", () => {
     await page.goto("/");
     const wishlistBtn = page.getByTestId("btn-wishlist-entry");
     await expect(wishlistBtn).toBeVisible();
-    await expect(wishlistBtn).toHaveAttribute("href", "/wishlist");
+    await expect(wishlistBtn).toHaveAttribute("href", withBase("/wishlist"));
 
     // Header counter badge should not render when count is zero
     await expect(page.getByTestId("header-wishlist-badge")).not.toBeVisible();
@@ -198,7 +198,7 @@ test.describe("CaratCraft Phase 6.5.3 — Wishlist UI & Interactions", () => {
 
     const catalogueLink = page.getByTestId("browse-catalogue-link");
     await expect(catalogueLink).toBeVisible();
-    await expect(catalogueLink).toHaveAttribute("href", "/catalogue");
+    await expect(catalogueLink).toHaveAttribute("href", withBase("/catalogue"));
   });
 
   // Test 12: PDP wishlist interaction saves the correct product

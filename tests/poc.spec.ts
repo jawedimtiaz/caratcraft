@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test-base";
 
 test.describe("CaratCraft Architecture POC Smoke Tests", () => {
   // Scenario 1: Root page loads with 200 OK and expected title / branding
@@ -9,7 +9,7 @@ test.describe("CaratCraft Architecture POC Smoke Tests", () => {
     expect(response?.status()).toBe(200);
     await expect(page).toHaveTitle(/Jawed Jewellers/i);
     await expect(
-      page.getByRole("heading", { name: "JAWED JEWELLERS" })
+      page.getByTestId("brand-logo-link")
     ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "CaratCraft Technical POC" })
@@ -26,7 +26,7 @@ test.describe("CaratCraft Architecture POC Smoke Tests", () => {
     const titleLocator = page.getByTestId("product-title");
     await expect(titleLocator).toHaveText("Noor Diamond Band");
     await expect(page.getByText("SKU: JJ-RNG-042")).toBeVisible();
-    await expect(page.getByTestId("product-price")).toHaveText("₹74,850");
+    await expect(page.getByTestId("product-price")).toHaveText("₹73,619");
   });
 
   // Scenario 3: Changing variant updates displayed price
@@ -35,7 +35,7 @@ test.describe("CaratCraft Architecture POC Smoke Tests", () => {
   }) => {
     await page.goto("/poc/product");
     const priceLocator = page.getByTestId("product-price");
-    await expect(priceLocator).toHaveText("₹74,850");
+    await expect(priceLocator).toHaveText("₹73,619");
 
     // Click 14KT Yellow Gold pill
     const pill14k = page.getByTestId("variant-pill-14k-yellow");
@@ -51,7 +51,7 @@ test.describe("CaratCraft Architecture POC Smoke Tests", () => {
     // Click back to 18KT Yellow Gold
     const pill18kYellow = page.getByTestId("variant-pill-18k-yellow");
     await pill18kYellow.click();
-    await expect(priceLocator).toHaveText("₹74,850");
+    await expect(priceLocator).toHaveText("₹73,619");
   });
 
   // Scenario 4: Business Hub route loads and displays three metric cards
@@ -109,7 +109,7 @@ test.describe("CaratCraft Architecture POC Smoke Tests", () => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { name: "JAWED JEWELLERS" })
+      page.getByTestId("brand-logo-link")
     ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "CaratCraft Technical POC" })

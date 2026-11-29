@@ -139,7 +139,10 @@ function ActiveProductDetailView({ product }: { product: ProductDetail }) {
   // UI state
   const [isBreakdownOpen, setIsBreakdownOpen] = React.useState(false);
   const [hasRingSizeError, setHasRingSizeError] = React.useState(false);
-  const [feedbackModal, setFeedbackModal] = React.useState<"bag" | "wishlist" | null>(null);
+  const [feedbackModal, setFeedbackModal] = React.useState<{
+    actionType: "bag" | "wishlist";
+    wishlistAction?: "saved" | "removed";
+  } | null>(null);
 
   // Find active variant matching current selection
   const activeVariant = React.useMemo(() => {
@@ -210,13 +213,17 @@ function ActiveProductDetailView({ product }: { product: ProductDetail }) {
 
   // Wishlist toggle handler
   const handleAddToWishlist = () => {
+    const wasWishlisted = isWishlisted;
     toggleWishlist(product, {
       metal: selection.metal,
       purity: selection.purity,
       diamondQuality: selection.diamondQuality,
       ringSize: selection.ringSize,
     });
-    setFeedbackModal("wishlist");
+    setFeedbackModal({
+      actionType: "wishlist",
+      wishlistAction: wasWishlisted ? "removed" : "saved",
+    });
   };
 
   return (
@@ -328,7 +335,8 @@ function ActiveProductDetailView({ product }: { product: ProductDetail }) {
       <DemonstrationFeedbackModal
         isOpen={feedbackModal !== null}
         onClose={() => setFeedbackModal(null)}
-        actionType={feedbackModal || "bag"}
+        actionType={feedbackModal?.actionType || "bag"}
+        wishlistAction={feedbackModal?.wishlistAction || "saved"}
         product={product}
         selection={selection}
         activePrice={priceBreakup.totalPrice}

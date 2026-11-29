@@ -1,9 +1,8 @@
 import * as React from "react";
-import { useSearchParams, useParams, Link } from "react-router";
+import { useSearchParams, useParams } from "react-router";
 import { Container } from "~/components/layout/container";
 import { GlobalHeader } from "~/components/navigation/global-header";
 import { FooterFoundation } from "~/components/layout/footer-foundation";
-import { Modal } from "~/components/ui/modal";
 
 import { SYNTHETIC_CATALOGUE_PRODUCTS } from "~/data/catalogue";
 import type {
@@ -73,17 +72,12 @@ export default function CatalogueRoute() {
   // Quick Config modal product
   const [quickConfigProduct, setQuickConfigProduct] = React.useState<CatalogueProduct | null>(null);
 
-  // Honest demonstration modal
-  const [demoModalItem, setDemoModalItem] = React.useState<{
-    product: CatalogueProduct;
-    action: "wishlist" | "bag";
-  } | null>(null);
-
   // Reset pagination whenever filters or sort changes
   React.useEffect(() => {
     setVisibleCount(BATCH_SIZE);
   }, [
     filterState.category,
+    filterState.query,
     filterState.priceRanges,
     filterState.metals,
     filterState.purities,
@@ -127,77 +121,86 @@ export default function CatalogueRoute() {
     setSearchParams(newParams, { replace: false });
   };
 
-  // Handlers for individual filter facet toggles
+  // Handlers for individual filter facet toggles (functional updater avoids losing rapid consecutive clicks)
   const handleOptionToggle = (groupId: string, optionValue: string) => {
-    const next: CatalogueFilterState = { ...filterState };
+    const includeCategoryParam = !routeParams.category;
+    setSearchParams(
+      (prevParams) => {
+        const next: CatalogueFilterState = parseUrlFilterState(
+          prevParams,
+          routeParams.category
+        );
 
-    switch (groupId) {
-      case "price": {
-        const val = optionValue as PriceBracket;
-        next.priceRanges = next.priceRanges.includes(val)
-          ? next.priceRanges.filter((x) => x !== val)
-          : [...next.priceRanges, val];
-        break;
-      }
-      case "metal": {
-        const val = optionValue as MetalType;
-        next.metals = next.metals.includes(val)
-          ? next.metals.filter((x) => x !== val)
-          : [...next.metals, val];
-        break;
-      }
-      case "purity": {
-        const val = optionValue as GoldPurity;
-        next.purities = next.purities.includes(val)
-          ? next.purities.filter((x) => x !== val)
-          : [...next.purities, val];
-        break;
-      }
-      case "occasion": {
-        const val = optionValue as OccasionType;
-        next.occasions = next.occasions.includes(val)
-          ? next.occasions.filter((x) => x !== val)
-          : [...next.occasions, val];
-        break;
-      }
-      case "ringSize": {
-        const val = parseInt(optionValue, 10);
-        next.ringSizes = next.ringSizes.includes(val)
-          ? next.ringSizes.filter((x) => x !== val)
-          : [...next.ringSizes, val];
-        break;
-      }
-      case "gemstone": {
-        const val = optionValue as GemstoneType;
-        next.gemstones = next.gemstones.includes(val)
-          ? next.gemstones.filter((x) => x !== val)
-          : [...next.gemstones, val];
-        break;
-      }
-      case "style": {
-        const val = optionValue as RingStyle;
-        next.styles = next.styles.includes(val)
-          ? next.styles.filter((x) => x !== val)
-          : [...next.styles, val];
-        break;
-      }
-      case "weight": {
-        const val = optionValue as WeightRange;
-        next.weightRanges = next.weightRanges.includes(val)
-          ? next.weightRanges.filter((x) => x !== val)
-          : [...next.weightRanges, val];
-        break;
-      }
-      case "collection": {
-        const val = optionValue as ProductCollection;
-        next.collections = next.collections.includes(val)
-          ? next.collections.filter((x) => x !== val)
-          : [...next.collections, val];
-        break;
-      }
-    }
+        switch (groupId) {
+          case "price": {
+            const val = optionValue as PriceBracket;
+            next.priceRanges = next.priceRanges.includes(val)
+              ? next.priceRanges.filter((x) => x !== val)
+              : [...next.priceRanges, val];
+            break;
+          }
+          case "metal": {
+            const val = optionValue as MetalType;
+            next.metals = next.metals.includes(val)
+              ? next.metals.filter((x) => x !== val)
+              : [...next.metals, val];
+            break;
+          }
+          case "purity": {
+            const val = optionValue as GoldPurity;
+            next.purities = next.purities.includes(val)
+              ? next.purities.filter((x) => x !== val)
+              : [...next.purities, val];
+            break;
+          }
+          case "occasion": {
+            const val = optionValue as OccasionType;
+            next.occasions = next.occasions.includes(val)
+              ? next.occasions.filter((x) => x !== val)
+              : [...next.occasions, val];
+            break;
+          }
+          case "ringSize": {
+            const val = parseInt(optionValue, 10);
+            next.ringSizes = next.ringSizes.includes(val)
+              ? next.ringSizes.filter((x) => x !== val)
+              : [...next.ringSizes, val];
+            break;
+          }
+          case "gemstone": {
+            const val = optionValue as GemstoneType;
+            next.gemstones = next.gemstones.includes(val)
+              ? next.gemstones.filter((x) => x !== val)
+              : [...next.gemstones, val];
+            break;
+          }
+          case "style": {
+            const val = optionValue as RingStyle;
+            next.styles = next.styles.includes(val)
+              ? next.styles.filter((x) => x !== val)
+              : [...next.styles, val];
+            break;
+          }
+          case "weight": {
+            const val = optionValue as WeightRange;
+            next.weightRanges = next.weightRanges.includes(val)
+              ? next.weightRanges.filter((x) => x !== val)
+              : [...next.weightRanges, val];
+            break;
+          }
+          case "collection": {
+            const val = optionValue as ProductCollection;
+            next.collections = next.collections.includes(val)
+              ? next.collections.filter((x) => x !== val)
+              : [...next.collections, val];
+            break;
+          }
+        }
 
-    updateUrlState(next);
+        return serializeFilterStateToParams(next, includeCategoryParam);
+      },
+      { replace: false }
+    );
   };
 
   // Toggle ready to ship
@@ -220,6 +223,7 @@ export default function CatalogueRoute() {
   const handleClearAll = () => {
     updateUrlState({
       ...filterState,
+      query: undefined,
       priceRanges: [],
       metals: [],
       purities: [],
@@ -304,8 +308,16 @@ export default function CatalogueRoute() {
     });
   };
 
+  const handleRemoveQuery = () => {
+    updateUrlState({
+      ...filterState,
+      query: undefined,
+    });
+  };
+
   // Check if any non-category filters are active
   const hasActiveFilters =
+    Boolean(filterState.query) ||
     filterState.priceRanges.length > 0 ||
     filterState.metals.length > 0 ||
     filterState.purities.length > 0 ||
@@ -318,6 +330,7 @@ export default function CatalogueRoute() {
     filterState.readyToShipOnly;
 
   const activeFilterCount =
+    (filterState.query ? 1 : 0) +
     filterState.priceRanges.length +
     filterState.metals.length +
     filterState.purities.length +
@@ -354,6 +367,7 @@ export default function CatalogueRoute() {
             onRemoveWeightRange={handleRemoveWeightRange}
             onRemoveCollection={handleRemoveCollection}
             onRemoveReadyToShip={handleRemoveReadyToShip}
+            onRemoveQuery={handleRemoveQuery}
             onClearAll={handleClearAll}
           />
 
@@ -391,9 +405,6 @@ export default function CatalogueRoute() {
                 <>
                   <ProductGrid
                     products={visibleProducts}
-                    onWishlistClick={(prod) =>
-                      setDemoModalItem({ product: prod, action: "wishlist" })
-                    }
                     onQuickViewClick={(prod) =>
                       setQuickConfigProduct(prod)
                     }
@@ -471,57 +482,6 @@ export default function CatalogueRoute() {
         onClose={() => setQuickConfigProduct(null)}
         product={quickConfigProduct}
       />
-
-      {/* Honest Demonstration Modal (Wishlist) */}
-      {demoModalItem && (
-        <Modal
-          isOpen={true}
-          onClose={() => setDemoModalItem(null)}
-          title={
-            demoModalItem.action === "wishlist"
-              ? "Wishlist Demonstration Notice"
-              : "Shopping Bag Demonstration Notice"
-          }
-          description="Fictional Demonstration Feature"
-          maxWidth="md"
-        >
-          <div className="space-y-4 text-xs text-[#475569]">
-            <div className="p-3 bg-amber-50 rounded-lg border border-amber-200 text-amber-900 font-medium">
-              You selected <strong>{demoModalItem.product.title}</strong> (
-              {demoModalItem.product.sku}) at{" "}
-              <strong>₹{demoModalItem.product.price.toLocaleString("en-IN")}</strong>.
-            </div>
-
-            <p>
-              In this demonstration environment, personal wishlist persistence and cart checkout
-              are scheduled for <strong>Phase 6.5</strong>.
-            </p>
-
-            <p>
-              To experience interactive pricing recalculation with live variant selection right now,
-              explore our <strong>Noor Diamond Band Proof-of-Concept</strong>.
-            </p>
-
-            <div className="pt-3 flex items-center justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setDemoModalItem(null)}
-                data-testid="close-demo-modal"
-                className="min-h-[44px] px-4 rounded border border-[#CBD5E1] text-[#334155] hover:bg-neutral-50 font-medium"
-              >
-                Close Notice
-              </button>
-              <Link
-                to="/poc/product"
-                onClick={() => setDemoModalItem(null)}
-                className="min-h-[44px] inline-flex items-center px-4 rounded bg-[#064E3B] text-white hover:bg-[#043327] font-medium"
-              >
-                Explore Noor POC &rarr;
-              </Link>
-            </div>
-          </div>
-        </Modal>
-      )}
 
       <FooterFoundation />
     </div>

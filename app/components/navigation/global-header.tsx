@@ -99,11 +99,12 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             </span>
             <Link
               to="/"
-              className="text-2xl md:text-2xl font-serif font-bold tracking-tight text-[#0f172a] hover:text-[#064e3b] transition-colors"
+              data-testid="brand-logo-link"
+              className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-[#0f172a] hover:text-[#064e3b] transition-colors"
             >
-              <h1 className="text-2xl font-serif font-bold tracking-tight inline">
+              <span className="text-xl sm:text-2xl font-serif font-bold tracking-tight inline">
                 JAWED JEWELLERS
-              </h1>
+              </span>
             </Link>
           </div>
 
@@ -185,7 +186,8 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             {/* Quick Link to Business Hub */}
             <Link
               to="/business-hub"
-              className="hidden lg:inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-800 transition-colors ml-2 min-h-[44px] flex items-center focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#b45309]"
+              data-testid="header-business-hub-link"
+              className="hidden md:inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-800 transition-colors ml-1 lg:ml-2 min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#b45309] whitespace-nowrap"
             >
               <span>Business Hub &rarr;</span>
             </Link>

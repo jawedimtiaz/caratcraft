@@ -72,6 +72,7 @@ const VALID_SORTS: SortOptionKey[] = [
 
 export const DEFAULT_FILTER_STATE: CatalogueFilterState = {
   category: undefined,
+  query: undefined,
   priceRanges: [],
   metals: [],
   purities: [],
@@ -99,6 +100,16 @@ export function parseUrlFilterState(
   const rawCat = (pathCategory || searchParams.get("category") || "").toLowerCase().trim();
   if (VALID_CATEGORIES.includes(rawCat as ProductCategory)) {
     state.category = rawCat as ProductCategory;
+  } else if (rawCat === "bridal") {
+    state.occasions = ["Bridal & Wedding"];
+  } else if (rawCat === "mens" || rawCat === "mens-jewellery") {
+    state.metals = ["Platinum"];
+  }
+
+  // Search query
+  const rawQuery = searchParams.get("q")?.trim();
+  if (rawQuery) {
+    state.query = rawQuery.slice(0, 100);
   }
 
   // Price ranges
@@ -170,10 +181,12 @@ export function parseUrlFilterState(
     );
   }
 
-  // Collections (case-insensitive mapping)
+  // Collections (case-insensitive & hyphen-tolerant mapping, e.g. "rani-sahiba" -> "Rani Sahiba")
   const rawCollection = searchParams.get("collection");
   if (rawCollection) {
-    const list = rawCollection.split(",").map((s) => s.trim().toLowerCase());
+    const list = rawCollection
+      .split(",")
+      .map((s) => s.trim().toLowerCase().replace(/-/g, " "));
     state.collections = VALID_COLLECTIONS.filter((c) =>
       list.includes(c.toLowerCase())
     );
@@ -205,6 +218,10 @@ export function serializeFilterStateToParams(
 
   if (includeCategoryParam && state.category) {
     params.set("category", state.category);
+  }
+
+  if (state.query && state.query.trim()) {
+    params.set("q", state.query.trim());
   }
 
   if (state.priceRanges.length > 0) {

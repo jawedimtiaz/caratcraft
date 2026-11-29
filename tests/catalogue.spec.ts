@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, BASE_PATH, withBase } from "./test-base";
 
 test.describe("CaratCraft Phase 6.3 — Catalogue & Product Listing Page (PLP)", () => {
   // Test 1: Catalogue route renders
@@ -18,8 +18,14 @@ test.describe("CaratCraft Phase 6.3 — Catalogue & Product Listing Page (PLP)",
     // Semantic breadcrumb
     const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
     await expect(breadcrumb).toBeVisible();
-    await expect(breadcrumb.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
-    await expect(breadcrumb.getByRole("link", { name: "Jewellery" })).toHaveAttribute("href", "/catalogue");
+    await expect(breadcrumb.getByRole("link", { name: "Home" })).toHaveAttribute(
+      "href",
+      new RegExp(`^${BASE_PATH}/?$`)
+    );
+    await expect(breadcrumb.getByRole("link", { name: "Jewellery" })).toHaveAttribute(
+      "href",
+      withBase("/catalogue")
+    );
     await expect(breadcrumb.getByText("Rings", { exact: true })).toBeVisible();
 
     // H1 Heading
@@ -528,27 +534,25 @@ test.describe("CaratCraft Phase 6.3 — Catalogue & Product Listing Page (PLP)",
     await expect(page.getByTestId("design-counter")).toContainText("16 Designs");
   });
 
-  // Test 24: Honest Wishlist and Bag modals operate truthful demonstration notices
-  test("24. Product card Wishlist and Add to Bag buttons open honest demonstration modals", async ({
+  // Test 24: Product card Wishlist syncs with header and Add to Bag opens Quick-Config modal
+  test("24. Product card Wishlist syncs with header badge and Add to Bag opens Quick-Config modal", async ({
     page,
   }) => {
     await page.goto("/catalogue/rings");
 
     const firstCard = page.getByTestId("product-grid").locator("article").first();
 
-    // Click Wishlist
-    await firstCard.locator("[data-testid^='wishlist-button-']").click();
-    const wishModal = page.getByRole("dialog", { name: "Wishlist Demonstration Notice" });
-    await expect(wishModal).toBeVisible();
-    await expect(wishModal.getByText("Fictional Demonstration Feature")).toBeVisible();
-    await page.getByTestId("close-demo-modal").click();
-    await expect(wishModal).not.toBeVisible();
+    // Click Wishlist toggles saved state and header badge
+    const wishlistBtn = firstCard.locator("[data-testid^='wishlist-button-']");
+    await wishlistBtn.click();
+    await expect(wishlistBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("header-wishlist-badge")).toHaveText("1");
 
-    // Click Add to Bag
+    // Click Add to Bag opens Quick-Config modal for ring size configuration
     await firstCard.locator("[data-testid^='add-to-bag-']").click();
-    const bagModal = page.getByRole("dialog", { name: "Shopping Bag Demonstration Notice" });
-    await expect(bagModal).toBeVisible();
-    await page.getByTestId("close-demo-modal").click();
-    await expect(bagModal).not.toBeVisible();
+    const quickConfigModal = page.getByTestId("quick-config-modal-content");
+    await expect(quickConfigModal).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(quickConfigModal).not.toBeVisible();
   });
 });

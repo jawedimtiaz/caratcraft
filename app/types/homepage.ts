@@ -54,6 +54,7 @@ export interface CuratedCollection {
 
 export interface FeaturedProduct {
   id: string;
+  catalogueProductId?: string;
   sku: string;
   name: string;
   subtitle: string;

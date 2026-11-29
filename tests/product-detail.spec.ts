@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, withBase } from "./test-base";
 
 test.describe("CaratCraft Phase 6.4 — Premium Product Detail Page (PDP)", () => {
   const FLAGSHIP_SLUG = "noor-celestial-diamond-band";
@@ -33,7 +33,10 @@ test.describe("CaratCraft Phase 6.4 — Premium Product Detail Page (PDP)", () =
 
     await expect(page.getByTestId("pdp-not-found-container")).toBeVisible();
     await expect(page.getByTestId("pdp-not-found-title")).toHaveText("Jewellery Design Not Found");
-    await expect(page.getByTestId("back-to-catalogue-link")).toHaveAttribute("href", "/catalogue");
+    await expect(page.getByTestId("back-to-catalogue-link")).toHaveAttribute(
+      "href",
+      withBase("/catalogue")
+    );
   });
 
   // Test 4: Product gallery renders

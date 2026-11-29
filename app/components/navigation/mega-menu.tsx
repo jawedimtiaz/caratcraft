@@ -135,9 +135,15 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
           )}
         </div>
 
-        {/* Informational demonstration notice */}
-        <div className="mt-6 pt-4 border-t border-neutral-100 flex items-center justify-between text-[11px] text-neutral-500">
-          <span>Planned demonstration category • Full catalogue filtering scheduled for Phase 6.3</span>
+        {/* Category catalogue & POC shortcut bar */}
+        <div className="mt-6 pt-4 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-3 text-[11px] text-neutral-500">
+          <Link
+            to={category.href}
+            onClick={onClose}
+            className="text-[#0f172a] hover:text-[#064e3b] hover:underline font-semibold"
+          >
+            View All {category.label} in Catalogue &rarr;
+          </Link>
           <Link
             to="/poc/product"
             onClick={onClose}

@@ -215,12 +215,21 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
         {/* Footer / Utility Shortcuts */}
         <div className="p-4 border-t border-neutral-200 bg-neutral-50 space-y-2 text-xs">
           <Link
+            to="/business-hub"
+            onClick={onClose}
+            data-testid="mobile-drawer-business-hub-link"
+            className="flex items-center justify-between p-2.5 rounded-lg bg-neutral-900 border border-neutral-800 text-white font-medium min-h-[44px] hover:bg-neutral-800 transition-colors"
+          >
+            <span>🏢 Business Hub</span>
+            <span>&rarr;</span>
+          </Link>
+          <Link
             to="/poc/product"
             onClick={onClose}
             className="flex items-center justify-between p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[#064e3b] font-medium min-h-[44px] hover:bg-emerald-100 transition-colors"
           >
             <span>💍 Noor Diamond Band POC</span>
-            <span className="font-mono font-bold">₹74,850</span>
+            <span className="font-mono font-bold">₹73,619</span>
           </Link>
           <Link
             to="/design-system"
