@@ -169,7 +169,7 @@ export const FooterFoundation: React.FC = () => {
         <Container size="lg">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-neutral-500 text-center md:text-left">
             <div>
-              <p>&copy; {new Date().getFullYear()} Jawed Jewellers. Engineered by Jawed Web Studio.</p>
+              <p>&copy; 2026 Jawed Jewellers. Engineered by Jawed Web Studio.</p>
               <p className="mt-1 text-[11px] text-neutral-600">
                 Demonstration platform. All pricing, inventory, and showroom entities are fictional demonstration data.
               </p>
