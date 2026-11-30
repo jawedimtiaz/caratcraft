@@ -77,7 +77,7 @@ export const RingSizeGuideModal: React.FC<RingSizeGuideModalProps> = ({
             data-testid="size-guide-close-button"
             className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-[#F1F5F9] text-[#64748B] hover:text-[#0F172A] transition-colors focus:outline-none focus:ring-2 focus:ring-[#B45309]"
           >
-            <svg className="w-5 h-5 fill-none stroke-currentColor" viewBox="0 0 24 24" strokeWidth="2">
+            <svg className="w-5 h-5 fill-none stroke-current" viewBox="0 0 24 24" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>

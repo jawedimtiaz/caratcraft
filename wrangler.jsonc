@@ -9,15 +9,15 @@
 	"main": "./workers/app.ts",
 	"vars": {
 		"VALUE_FROM_CLOUDFLARE": "Hello from Cloudflare",
-		"CARATCRAFT_BASE_PATH": "/jawedjewellers"
+		"CARATCRAFT_BASE_PATH": "/jawedjeweller"
 	},
 	"observability": {
 		"enabled": true
 	},
 	"upload_source_maps": true,
 	/**
-	 * Static Assets binding required for subpath asset rewriting under /jawedjewellers/assets/*
-	 * and /jawedjewellers/favicon.ico in workers/app.ts.
+	 * Static Assets binding required for subpath asset rewriting under /jawedjeweller/assets/*
+	 * and /jawedjeweller/favicon.ico in workers/app.ts.
 	 */
 	"assets": {
 		"binding": "ASSETS"
@@ -27,10 +27,10 @@
 	 * and live Cloudflare zone/route verification):
 	 *
 	 * "routes": [
-	 *   { "pattern": "lab.jawed.co.in/jawedjewellers", "zone_name": "jawed.co.in" },
-	 *   { "pattern": "lab.jawed.co.in/jawedjewellers/*", "zone_name": "jawed.co.in" }
+	 *   { "pattern": "lab.jawed.co.in/jawedjeweller", "zone_name": "jawed.co.in" },
+	 *   { "pattern": "lab.jawed.co.in/jawedjeweller/*", "zone_name": "jawed.co.in" }
 	 * ]
 	 *
-	 * IMPORTANT: Never use the unsafe wildcard "lab.jawed.co.in/jawedjewellers*".
+	 * IMPORTANT: Never use the unsafe wildcard "lab.jawed.co.in/jawedjeweller*".
 	 */
 }

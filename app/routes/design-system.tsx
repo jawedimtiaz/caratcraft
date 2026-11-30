@@ -569,9 +569,11 @@ export default function DesignSystemShowcase(_props: Route.ComponentProps) {
       >
         <div className="space-y-4">
           <div className="flex items-start gap-3 p-3 rounded-xl border border-neutral-200 bg-neutral-50/60">
-            <div className="w-14 h-14 rounded-lg bg-amber-100 flex items-center justify-center text-2xl" aria-hidden="true">
-              💍
-            </div>
+            <img
+              src="/jawedjeweller/assets/products/prod-r01.webp"
+              alt="Noor Diamond Band"
+              className="w-14 h-14 rounded-lg object-cover border border-amber-200 shrink-0"
+            />
             <div className="flex-1 text-xs">
               <h4 className="font-serif font-bold text-sm text-[#0f172a]">Noor Diamond Band</h4>
               <p className="text-neutral-500 font-mono">18KT Yellow Gold &bull; 4.25g</p>

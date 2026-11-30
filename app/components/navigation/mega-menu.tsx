@@ -110,6 +110,16 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
                   </span>
                   <span className="text-xs font-mono text-neutral-400">Jawed Jewellers</span>
                 </div>
+                {category.featured.imageSrc && (
+                  <div className="mt-3 aspect-[16/10] w-full rounded-lg overflow-hidden border border-amber-200/70 bg-white">
+                    <img
+                      src={category.featured.imageSrc}
+                      alt={category.featured.imageAlt || category.featured.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover object-center"
+                    />
+                  </div>
+                )}
                 <h4 className="mt-3 text-base font-serif font-bold text-[#0f172a]">
                   {category.featured.title}
                 </h4>

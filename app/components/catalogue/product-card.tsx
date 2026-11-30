@@ -75,7 +75,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           }`}
         >
           <svg
-            className={`w-5 h-5 ${saved ? "fill-current text-[#DC2626]" : "fill-none stroke-currentColor"}`}
+            className={`w-5 h-5 ${saved ? "fill-current text-[#DC2626]" : "fill-none stroke-current"}`}
             viewBox="0 0 24 24"
             strokeWidth={saved ? "2" : "1.75"}
             aria-hidden="true"

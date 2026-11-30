@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite";
 
 function normalizeBase(rawBase: string | undefined): string {
-  const trimmed = (rawBase ?? "/jawedjewellers").trim();
+  const trimmed = (rawBase ?? "/jawedjeweller").trim();
   if (!trimmed || trimmed === "/") return "/";
   const withLeading = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
   return withLeading.endsWith("/") ? withLeading : `${withLeading}/`;

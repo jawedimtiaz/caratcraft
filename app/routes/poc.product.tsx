@@ -155,13 +155,20 @@ export default function ProductPOC({ loaderData }: Route.ComponentProps) {
       <main className="mx-auto max-w-5xl px-6 py-10">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
           {/* Product Media Column */}
-          <div className="rounded-2xl border border-neutral-200 bg-white p-8 flex flex-col items-center justify-center min-h-[380px] shadow-xs">
-            <div className="h-48 w-48 rounded-full bg-linear-to-tr from-amber-100 via-amber-200 to-yellow-50 flex items-center justify-center ring-8 ring-amber-50">
-              <span className="text-4xl select-none" role="img" aria-label="Diamond Ring">
-                💍
-              </span>
+          <div className="rounded-2xl border border-neutral-200 bg-white p-6 sm:p-8 flex flex-col items-center justify-center shadow-xs">
+            <div className="w-full max-w-[320px] aspect-square rounded-xl overflow-hidden border border-neutral-100 bg-[#FAF8F5] shadow-xs">
+              <img
+                src={
+                  activeVariant.color === "Rose"
+                    ? "/jawedjeweller/assets/products/prod-r16.webp"
+                    : "/jawedjeweller/assets/products/prod-r01.webp"
+                }
+                alt={`${product.title} in ${activeVariant.name}`}
+                data-testid="poc-product-image"
+                className="w-full h-full object-cover object-center transition-all duration-300"
+              />
             </div>
-            <div className="mt-6 text-center">
+            <div className="mt-5 text-center">
               <span className="text-xs font-mono uppercase text-neutral-500">
                 SKU: {product.sku}
               </span>

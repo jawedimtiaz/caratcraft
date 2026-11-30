@@ -22,7 +22,10 @@ export const HERO_SLIDES: HeroSlide[] = [
     secondaryCtaText: "Browse All Collections",
     secondaryCtaHref: "/catalogue",
     theme: "emerald",
-    imageAlt: "The Noor Collection signature 18KT diamond eternity band in yellow and rose gold",
+    imageSrc: "/jawedjeweller/assets/products/hero-noor.webp",
+    imageAlt: "The Noor Collection signature 18KT yellow gold diamond eternity band photographed on champagne suede",
+    featuredLabel: "Noor Diamond Eternity Band",
+    featuredSpec: "18KT Yellow Gold • Pavé Brilliant Diamonds",
     accentNote: "Interactive Product Variant POC Active",
   },
   {
@@ -37,7 +40,10 @@ export const HERO_SLIDES: HeroSlide[] = [
     secondaryCtaText: "Showroom Appointments",
     secondaryCtaHref: "/business-hub",
     theme: "gold",
-    imageAlt: "Rani Sahiba bridal heritage choker set handcrafted in pure 22KT gold with uncut Polki",
+    imageSrc: "/jawedjeweller/assets/products/hero-rani.webp",
+    imageAlt: "Rani Sahiba bridal heritage choker crafted in 22KT gold with uncut Polki, emeralds, and pearls",
+    featuredLabel: "Rani Sahiba Polki Choker",
+    featuredSpec: "22KT Heritage Gold • Emerald & Pearl Drops",
     accentNote: "Fictional Demonstration Concept",
   },
   {
@@ -52,7 +58,10 @@ export const HERO_SLIDES: HeroSlide[] = [
     secondaryCtaText: "22KT Gold Collection",
     secondaryCtaHref: "/catalogue?purity=22%20KT",
     theme: "slate",
-    imageAlt: "Virasat sacred temple jewellery handcrafted in antique 22KT matte gold",
+    imageSrc: "/jawedjeweller/assets/products/hero-virasat.webp",
+    imageAlt: "Virasat sacred temple embossed gold kada bangle photographed on dark slate stone",
+    featuredLabel: "Virasat Antique Temple Kada",
+    featuredSpec: "22KT Pure Gold • Hand-Carved Relief",
     accentNote: "Fictional Demonstration Concept",
   },
 ];
@@ -95,6 +104,7 @@ export const POPULAR_CATEGORIES: PopularCategory[] = [
     subtitle: "Solitaires & Bands",
     href: "/catalogue?category=rings",
     iconType: "ring",
+    imageSrc: "/jawedjeweller/assets/products/cat-rings.webp",
   },
   {
     id: "earrings",
@@ -102,6 +112,7 @@ export const POPULAR_CATEGORIES: PopularCategory[] = [
     subtitle: "Studs, Drops & Jhumkas",
     href: "/catalogue?category=earrings",
     iconType: "earring",
+    imageSrc: "/jawedjeweller/assets/products/cat-earrings.webp",
   },
   {
     id: "necklaces",
@@ -109,6 +120,7 @@ export const POPULAR_CATEGORIES: PopularCategory[] = [
     subtitle: "Chokers & Chains",
     href: "/catalogue?category=necklaces",
     iconType: "necklace",
+    imageSrc: "/jawedjeweller/assets/products/cat-necklaces.webp",
   },
   {
     id: "bracelets",
@@ -116,6 +128,7 @@ export const POPULAR_CATEGORIES: PopularCategory[] = [
     subtitle: "Tennis & Cuffs",
     href: "/catalogue?category=bracelets",
     iconType: "bracelet",
+    imageSrc: "/jawedjeweller/assets/products/cat-bracelets.webp",
   },
   {
     id: "bangles",
@@ -123,6 +136,7 @@ export const POPULAR_CATEGORIES: PopularCategory[] = [
     subtitle: "Heritage Kadas",
     href: "/catalogue?category=bangles",
     iconType: "bangle",
+    imageSrc: "/jawedjeweller/assets/products/cat-bangles.webp",
   },
   {
     id: "solitaires",
@@ -130,6 +144,7 @@ export const POPULAR_CATEGORIES: PopularCategory[] = [
     subtitle: "Certified Cuts",
     href: "/catalogue?category=solitaires",
     iconType: "solitaire",
+    imageSrc: "/jawedjeweller/assets/products/cat-solitaires.webp",
   },
   {
     id: "mens",
@@ -137,6 +152,7 @@ export const POPULAR_CATEGORIES: PopularCategory[] = [
     subtitle: "Kadas & Rings",
     href: "/catalogue?category=mens",
     iconType: "mens",
+    imageSrc: "/jawedjeweller/assets/products/cat-mens.webp",
   },
   {
     id: "bridal",
@@ -144,6 +160,7 @@ export const POPULAR_CATEGORIES: PopularCategory[] = [
     subtitle: "Grand Wedding Suites",
     href: "/catalogue?category=bridal",
     iconType: "bridal",
+    imageSrc: "/jawedjeweller/assets/products/cat-bridal.webp",
   },
 ];
 
@@ -158,6 +175,8 @@ export const CURATED_COLLECTIONS: CuratedCollection[] = [
     purityBadge: "18KT Gold • SI/VVS Diamonds",
     href: "/poc/product",
     ctaText: "Explore Noor Band POC →",
+    imageSrc: "/jawedjeweller/assets/products/col-noor.webp",
+    imageAlt: "Noor 18KT yellow gold diamond eternity band studio preview",
     palette: {
       bg: "bg-emerald-950/90",
       border: "border-emerald-700/40",
@@ -175,6 +194,8 @@ export const CURATED_COLLECTIONS: CuratedCollection[] = [
     purityBadge: "22KT Heritage Gold • Uncut Polki",
     href: "/catalogue?category=necklaces&collection=rani-sahiba",
     ctaText: "View Bridal Showcase →",
+    imageSrc: "/jawedjeweller/assets/products/col-rani.webp",
+    imageAlt: "Rani Sahiba 22KT gold bridal Polki choker with emerald drops",
     palette: {
       bg: "bg-amber-950/90",
       border: "border-amber-700/40",
@@ -192,6 +213,8 @@ export const CURATED_COLLECTIONS: CuratedCollection[] = [
     purityBadge: "22KT Pure Gold • Nakashi Finish",
     href: "/catalogue?category=rings&collection=virasat",
     ctaText: "Discover Virasat →",
+    imageSrc: "/jawedjeweller/assets/products/col-virasat.webp",
+    imageAlt: "Virasat 22KT antique carved temple gold kada bangle",
     palette: {
       bg: "bg-stone-900/90",
       border: "border-amber-600/30",
@@ -209,6 +232,8 @@ export const CURATED_COLLECTIONS: CuratedCollection[] = [
     purityBadge: "18KT Gold & Platinum • Pavé Cuts",
     href: "/catalogue?category=bracelets&collection=falak",
     ctaText: "Explore Falak →",
+    imageSrc: "/jawedjeweller/assets/products/col-falak.webp",
+    imageAlt: "Falak modern 18KT white gold diamond tennis bracelet",
     palette: {
       bg: "bg-slate-950/90",
       border: "border-slate-700/40",

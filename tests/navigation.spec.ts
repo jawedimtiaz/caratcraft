@@ -50,7 +50,7 @@ test.describe("CaratCraft Phase 6.1 — Global Navigation & Luxury Mega-Menu", (
     const brandLink = page.getByTestId("brand-logo-link");
     await expect(brandLink).toBeVisible();
     await brandLink.click();
-    await expect(page).toHaveURL(/\/jawedjewellers\/?$/);
+    await expect(page).toHaveURL(/\/jawedjeweller\/?$/);
   });
 
   // Test 3: Desktop category menu opening

@@ -1,61 +1,5 @@
 import type { CatalogueProduct } from "~/types/catalogue";
 
-/**
- * Helper to generate elegant inline SVG jewellery illustrations for demonstration.
- * Free of external network dependencies, crisp on high-DPI displays.
- */
-function createJewellerySvg(title: string, category: string, metal: string, accent: string = "#B45309"): string {
-  const metalFill = metal.includes("Rose")
-    ? "#F43F5E"
-    : metal.includes("White") || metal.includes("Platinum")
-    ? "#94A3B8"
-    : "#D97706";
-
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="100%" height="100%">
-    <defs>
-      <radialGradient id="bgGrad" cx="50%" cy="50%" r="60%">
-        <stop offset="0%" stop-color="#FFFDF9" />
-        <stop offset="100%" stop-color="#F8FAFC" />
-      </radialGradient>
-      <linearGradient id="metalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="${metalFill}" stop-opacity="0.9" />
-        <stop offset="50%" stop-color="#FDE68A" stop-opacity="0.95" />
-        <stop offset="100%" stop-color="${metalFill}" stop-opacity="0.8" />
-      </linearGradient>
-      <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-        <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0F172A" flood-opacity="0.08" />
-      </filter>
-    </defs>
-    <rect width="400" height="400" fill="url(#bgGrad)" />
-    <!-- Pedestal ring/oval shadow -->
-    <ellipse cx="200" cy="300" rx="100" ry="24" fill="#0F172A" opacity="0.04" />
-    <g filter="url(#shadow)" transform="translate(200, 190)">
-      <!-- Central jewellery silhouette based on category -->
-      ${
-        category === "rings" || category === "solitaires"
-          ? `<circle cx="0" cy="20" r="70" fill="none" stroke="url(#metalGrad)" stroke-width="16" />
-             <polygon points="0,-70 30,-30 0,-10 -30,-30" fill="${accent}" opacity="0.85" />
-             <circle cx="0" cy="-40" r="14" fill="#FFFFFF" stroke="${metalFill}" stroke-width="2" />`
-          : category === "earrings"
-          ? `<path d="M-30,-50 Q-30,20 0,60 Q30,20 30,-50 Z" fill="none" stroke="url(#metalGrad)" stroke-width="12" />
-             <circle cx="0" cy="65" r="18" fill="${accent}" opacity="0.85" />
-             <circle cx="0" cy="-50" r="10" fill="#FFFFFF" stroke="${metalFill}" stroke-width="2" />`
-          : category === "bracelets" || category === "bangles"
-          ? `<ellipse cx="0" cy="0" rx="90" ry="45" fill="none" stroke="url(#metalGrad)" stroke-width="18" />
-             <circle cx="-60" cy="0" r="10" fill="${accent}" />
-             <circle cx="0" cy="45" r="12" fill="${accent}" />
-             <circle cx="60" cy="0" r="10" fill="${accent}" />`
-          : `<path d="M-80,-60 Q0,80 80,-60" fill="none" stroke="url(#metalGrad)" stroke-width="14" />
-             <polygon points="0,50 25,85 0,110 -25,85" fill="${accent}" opacity="0.85" />
-             <circle cx="0" cy="85" r="8" fill="#FFFFFF" />`
-      }
-    </g>
-    <text x="200" y="365" font-family="serif" font-size="14" font-weight="600" fill="#0F172A" text-anchor="middle" letter-spacing="1">${title.slice(0, 26)}</text>
-  </svg>`;
-
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
-
 export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
   // --- RINGS (16 items) ---
   {
@@ -73,7 +17,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     discountPercentage: 8,
     makingChargeOffer: "Flat 50% off Making Charges",
     images: {
-      primary: createJewellerySvg("Noor Celestial Diamond Band", "rings", "Yellow Gold", "#064E3B"),
+      primary: "/jawedjeweller/assets/products/prod-r01.webp",
       altText: "Noor Celestial Diamond Band in 18KT Yellow Gold",
     },
     badge: "Bestseller",
@@ -105,7 +49,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     discountPercentage: 10,
     makingChargeOffer: "Flat 25% off Making Charges",
     images: {
-      primary: createJewellerySvg("Rani Sahiba Polki Ring", "rings", "Yellow Gold", "#B45309"),
+      primary: "/jawedjeweller/assets/products/prod-r02.webp",
       altText: "Rani Sahiba Heritage Polki Ring in 22KT Gold",
     },
     badge: "Trending",
@@ -136,7 +80,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 54000,
     discountPercentage: 7,
     images: {
-      primary: createJewellerySvg("Virasat Kundan Band", "rings", "Yellow Gold", "#DC2626"),
+      primary: "/jawedjeweller/assets/products/prod-r03.webp",
       altText: "Virasat Classic Kundan Band in 22KT Yellow Gold",
     },
     badge: "Staff Pick",
@@ -168,7 +112,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 68000,
     discountPercentage: 8,
     images: {
-      primary: createJewellerySvg("Falak Solitaire Open Ring", "rings", "Rose Gold", "#F43F5E"),
+      primary: "/jawedjeweller/assets/products/prod-r04.webp",
       altText: "Falak Solitaire Open Ring in 18KT Rose Gold",
     },
     badge: "New",
@@ -201,7 +145,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     discountPercentage: 10,
     makingChargeOffer: "Flat 50% off Making Charges",
     images: {
-      primary: createJewellerySvg("Iris Emerald Halo Ring", "rings", "White Gold", "#059669"),
+      primary: "/jawedjeweller/assets/products/prod-r05.webp",
       altText: "Iris Emerald Halo Cocktail Ring in 18KT White Gold",
     },
     badge: "Trending",
@@ -232,7 +176,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 14900,
     discountPercentage: 7,
     images: {
-      primary: createJewellerySvg("Daily Grace Minimalist Band", "rings", "Yellow Gold", "#D97706"),
+      primary: "/jawedjeweller/assets/products/prod-r06.webp",
       altText: "Daily Grace Minimalist Gold Band in 14KT Yellow Gold",
     },
     rating: 4.6,
@@ -264,7 +208,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     discountPercentage: 9,
     makingChargeOffer: "Flat 25% off Making Charges",
     images: {
-      primary: createJewellerySvg("Starlight Three Stone Ring", "rings", "Platinum", "#38BDF8"),
+      primary: "/jawedjeweller/assets/products/prod-r07.webp",
       altText: "Starlight Three Stone Platinum Ring with VVS Diamonds",
     },
     badge: "Trending",
@@ -296,7 +240,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 27000,
     discountPercentage: 8,
     images: {
-      primary: createJewellerySvg("Whispering Leaf Ring", "rings", "Rose Gold", "#F43F5E"),
+      primary: "/jawedjeweller/assets/products/prod-r08.webp",
       altText: "Whispering Leaf Rose Gold Ring in 14KT Gold",
     },
     rating: 4.7,
@@ -327,7 +271,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 96000,
     discountPercentage: 8,
     images: {
-      primary: createJewellerySvg("Azure Sapphire Ring", "rings", "White Gold", "#2563EB"),
+      primary: "/jawedjeweller/assets/products/prod-r09.webp",
       altText: "Azure Sapphire Cocktail Ring in 18KT White Gold",
     },
     badge: "Staff Pick",
@@ -358,7 +302,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 48500,
     discountPercentage: 8,
     images: {
-      primary: createJewellerySvg("Florence Eternity Ruby Band", "rings", "Yellow Gold", "#B91C1C"),
+      primary: "/jawedjeweller/assets/products/prod-r10.webp",
       altText: "Florence Eternity Ruby Band in 18KT Yellow Gold",
     },
     rating: 4.8,
@@ -390,7 +334,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     discountPercentage: 10,
     makingChargeOffer: "Flat 50% off Making Charges",
     images: {
-      primary: createJewellerySvg("Eternal Knot Solitaire Ring", "rings", "Platinum", "#0F172A"),
+      primary: "/jawedjeweller/assets/products/prod-r11.webp",
       altText: "Eternal Knot Solitaire Ring in PT950 Platinum",
     },
     badge: "Bestseller",
@@ -422,7 +366,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 35000,
     discountPercentage: 8,
     images: {
-      primary: createJewellerySvg("Aura Pearl Ring", "rings", "Yellow Gold", "#F1F5F9"),
+      primary: "/jawedjeweller/assets/products/prod-r12.webp",
       altText: "Aura Pearl and Diamond Ring in 18KT Gold",
     },
     rating: 4.6,
@@ -453,7 +397,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 64000,
     discountPercentage: 9,
     images: {
-      primary: createJewellerySvg("Geometric Radiance Ring", "rings", "Rose Gold", "#E11D48"),
+      primary: "/jawedjeweller/assets/products/prod-r13.webp",
       altText: "Geometric Radiance Cocktail Ring in 18KT Rose Gold",
     },
     rating: 4.7,
@@ -484,7 +428,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 23500,
     discountPercentage: 8,
     images: {
-      primary: createJewellerySvg("Serenity Slender Band", "rings", "White Gold", "#64748B"),
+      primary: "/jawedjeweller/assets/products/prod-r14.webp",
       altText: "Serenity Slender Diamond Band in 14KT White Gold",
     },
     rating: 4.7,
@@ -514,7 +458,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 90000,
     discountPercentage: 9,
     images: {
-      primary: createJewellerySvg("Royal Meenakari Ring", "rings", "Yellow Gold", "#991B1B"),
+      primary: "/jawedjeweller/assets/products/prod-r15.webp",
       altText: "Royal Meenakari Cocktail Ring in 22KT Gold",
     },
     badge: "Trending",
@@ -547,7 +491,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     discountPercentage: 9,
     makingChargeOffer: "Flat 50% off Making Charges",
     images: {
-      primary: createJewellerySvg("Twilight Crossover Ring", "rings", "Rose Gold", "#FB7185"),
+      primary: "/jawedjeweller/assets/products/prod-r16.webp",
       altText: "Twilight Crossover Diamond Ring in 18KT Rose Gold",
     },
     badge: "New",
@@ -582,7 +526,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     discountPercentage: 10,
     makingChargeOffer: "Flat 50% off Making Charges",
     images: {
-      primary: createJewellerySvg("Noor Solitaire Studs", "earrings", "Yellow Gold", "#064E3B"),
+      primary: "/jawedjeweller/assets/products/prod-e01.webp",
       altText: "Noor Solitaire Stud Earrings in 18KT Yellow Gold",
     },
     badge: "Bestseller",
@@ -611,7 +555,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 125000,
     discountPercentage: 10,
     images: {
-      primary: createJewellerySvg("Rani Sahiba Chandbalis", "earrings", "Yellow Gold", "#B45309"),
+      primary: "/jawedjeweller/assets/products/prod-e02.webp",
       altText: "Rani Sahiba Regal Chandbalis in 22KT Gold with Pearls",
     },
     badge: "Trending",
@@ -641,7 +585,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 71000,
     discountPercentage: 9,
     images: {
-      primary: createJewellerySvg("Iris Emerald Drops", "earrings", "Rose Gold", "#059669"),
+      primary: "/jawedjeweller/assets/products/prod-e03.webp",
       altText: "Iris Emerald Drop Earrings in 18KT Rose Gold",
     },
     badge: "Staff Pick",
@@ -671,7 +615,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 39500,
     discountPercentage: 8,
     images: {
-      primary: createJewellerySvg("Falak Geometric Hoops", "earrings", "White Gold", "#475569"),
+      primary: "/jawedjeweller/assets/products/prod-e04.webp",
       altText: "Falak Geometric Hoop Earrings in 18KT White Gold",
     },
     rating: 4.7,
@@ -699,7 +643,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 10800,
     discountPercentage: 9,
     images: {
-      primary: createJewellerySvg("Daily Gleam Studs", "earrings", "Yellow Gold", "#D97706"),
+      primary: "/jawedjeweller/assets/products/prod-e05.webp",
       altText: "Daily Gleam Gold Stud Earrings in 14KT Yellow Gold",
     },
     rating: 4.5,
@@ -728,7 +672,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     discountPercentage: 9,
     makingChargeOffer: "Flat 25% off Making Charges",
     images: {
-      primary: createJewellerySvg("Virasat Antique Jhumkas", "earrings", "Yellow Gold", "#991B1B"),
+      primary: "/jawedjeweller/assets/products/prod-e06.webp",
       altText: "Virasat Antique Jhumkas in 22KT Gold with Rubies",
     },
     badge: "Trending",
@@ -758,7 +702,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 79000,
     discountPercentage: 8,
     images: {
-      primary: createJewellerySvg("Sapphire Twinkle Drops", "earrings", "Platinum", "#1D4ED8"),
+      primary: "/jawedjeweller/assets/products/prod-e07.webp",
       altText: "Sapphire Twinkle Drop Earrings in PT950 Platinum",
     },
     rating: 4.8,
@@ -787,7 +731,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 29000,
     discountPercentage: 8,
     images: {
-      primary: createJewellerySvg("Luminous Arc Climbers", "earrings", "Rose Gold", "#F43F5E"),
+      primary: "/jawedjeweller/assets/products/prod-e08.webp",
       altText: "Luminous Arc Rose Gold Ear Climbers in 14KT Gold",
     },
     badge: "New",
@@ -819,7 +763,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     discountPercentage: 10,
     makingChargeOffer: "Flat 25% off Making Charges",
     images: {
-      primary: createJewellerySvg("Rani Sahiba Polki Choker", "necklaces", "Yellow Gold", "#B45309"),
+      primary: "/jawedjeweller/assets/products/prod-n01.webp",
       altText: "Rani Sahiba Heritage Polki Choker in 22KT Pure Gold",
     },
     badge: "Bestseller",
@@ -850,7 +794,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     discountPercentage: 10,
     makingChargeOffer: "Flat 50% off Making Charges",
     images: {
-      primary: createJewellerySvg("Noor Solitaire Pendant", "necklaces", "Yellow Gold", "#064E3B"),
+      primary: "/jawedjeweller/assets/products/prod-n02.webp",
       altText: "Noor Solitaire Pendant Necklace in 18KT Yellow Gold",
     },
     badge: "Bestseller",
@@ -880,7 +824,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 205000,
     discountPercentage: 9,
     images: {
-      primary: createJewellerySvg("Iris Emerald Collar", "necklaces", "White Gold", "#059669"),
+      primary: "/jawedjeweller/assets/products/prod-n03.webp",
       altText: "Iris Emerald and Diamond Collar Necklace in 18KT White Gold",
     },
     badge: "Trending",
@@ -910,7 +854,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 46000,
     discountPercentage: 8,
     images: {
-      primary: createJewellerySvg("Falak Celestial Chain", "necklaces", "Rose Gold", "#F43F5E"),
+      primary: "/jawedjeweller/assets/products/prod-n04.webp",
       altText: "Falak Celestial Layered Chain Necklace in 18KT Rose Gold",
     },
     rating: 4.8,
@@ -938,7 +882,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 235000,
     discountPercentage: 10,
     images: {
-      primary: createJewellerySvg("Virasat Temple Haram", "necklaces", "Yellow Gold", "#991B1B"),
+      primary: "/jawedjeweller/assets/products/prod-n05.webp",
       altText: "Virasat Temple Gold Long Haram in 22KT Gold",
     },
     badge: "Staff Pick",
@@ -967,7 +911,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 16000,
     discountPercentage: 9,
     images: {
-      primary: createJewellerySvg("Minimalist Bar Pendant", "necklaces", "Yellow Gold", "#D97706"),
+      primary: "/jawedjeweller/assets/products/prod-n06.webp",
       altText: "Minimalist Bar Pendant Necklace in 14KT Yellow Gold",
     },
     rating: 4.6,
@@ -996,7 +940,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 108000,
     discountPercentage: 9,
     images: {
-      primary: createJewellerySvg("Platinum Solitaire Chevron", "necklaces", "Platinum", "#38BDF8"),
+      primary: "/jawedjeweller/assets/products/prod-n07.webp",
       altText: "Platinum Solitaire Chevron Necklace with VVS Diamond",
     },
     badge: "New",
@@ -1025,7 +969,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 92000,
     discountPercentage: 8,
     images: {
-      primary: createJewellerySvg("South Sea Pearl String", "necklaces", "Yellow Gold", "#F8FAFC"),
+      primary: "/jawedjeweller/assets/products/prod-n08.webp",
       altText: "South Sea Pearl String Necklace with 18KT Clasp",
     },
     rating: 4.8,
@@ -1057,7 +1001,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     discountPercentage: 12,
     makingChargeOffer: "Flat 50% off Making Charges",
     images: {
-      primary: createJewellerySvg("Noor Tennis Bracelet", "bracelets", "White Gold", "#064E3B"),
+      primary: "/jawedjeweller/assets/products/prod-b01.webp",
       altText: "Noor Classic Diamond Tennis Bracelet in 18KT White Gold",
     },
     badge: "Bestseller",
@@ -1087,7 +1031,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 59000,
     discountPercentage: 8,
     images: {
-      primary: createJewellerySvg("Falak Sleek Cuff", "bracelets", "Rose Gold", "#F43F5E"),
+      primary: "/jawedjeweller/assets/products/prod-b02.webp",
       altText: "Falak Sleek Open Cuff Bracelet in 18KT Rose Gold",
     },
     badge: "Trending",
@@ -1116,7 +1060,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 185000,
     discountPercentage: 9,
     images: {
-      primary: createJewellerySvg("Rani Sahiba Polki Kada", "bracelets", "Yellow Gold", "#B45309"),
+      primary: "/jawedjeweller/assets/products/prod-b03.webp",
       altText: "Rani Sahiba Polki Kada Bracelet in 22KT Heritage Gold",
     },
     badge: "Staff Pick",
@@ -1145,7 +1089,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 20500,
     discountPercentage: 9,
     images: {
-      primary: createJewellerySvg("Daily Charm Link Bracelet", "bracelets", "Yellow Gold", "#D97706"),
+      primary: "/jawedjeweller/assets/products/prod-b04.webp",
       altText: "Daily Charm Link Bracelet in 14KT Yellow Gold",
     },
     rating: 4.6,
@@ -1174,7 +1118,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 102000,
     discountPercentage: 9,
     images: {
-      primary: createJewellerySvg("Iris Sapphire Bracelet", "bracelets", "Platinum", "#2563EB"),
+      primary: "/jawedjeweller/assets/products/prod-b05.webp",
       altText: "Iris Sapphire Accent Bracelet in Platinum",
     },
     badge: "New",
@@ -1207,7 +1151,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     discountPercentage: 10,
     makingChargeOffer: "Flat 50% off Making Charges",
     images: {
-      primary: createJewellerySvg("Empress Round Solitaire", "solitaires", "Platinum", "#38BDF8"),
+      primary: "/jawedjeweller/assets/products/prod-s01.webp",
       altText: "Empress Round Solitaire Ring in PT950 Platinum",
     },
     badge: "Bestseller",
@@ -1239,7 +1183,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 148000,
     discountPercentage: 10,
     images: {
-      primary: createJewellerySvg("Royal Cushion Solitaire", "solitaires", "Yellow Gold", "#064E3B"),
+      primary: "/jawedjeweller/assets/products/prod-s02.webp",
       altText: "Royal Cushion Halo Solitaire Ring in 18KT Yellow Gold",
     },
     badge: "Trending",
@@ -1271,7 +1215,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 108000,
     discountPercentage: 9,
     images: {
-      primary: createJewellerySvg("Aurora Oval Solitaire", "solitaires", "Rose Gold", "#F43F5E"),
+      primary: "/jawedjeweller/assets/products/prod-s03.webp",
       altText: "Aurora Oval Solitaire Ring in 18KT Rose Gold",
     },
     badge: "New",
@@ -1304,7 +1248,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     discountPercentage: 9,
     makingChargeOffer: "Flat 25% off Making Charges",
     images: {
-      primary: createJewellerySvg("Luminary Emerald Cut Solitaire", "solitaires", "White Gold", "#475569"),
+      primary: "/jawedjeweller/assets/products/prod-s04.webp",
       altText: "Luminary Emerald Cut Solitaire Ring in 18KT White Gold",
     },
     badge: "Staff Pick",
@@ -1337,7 +1281,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 202000,
     discountPercentage: 10,
     images: {
-      primary: createJewellerySvg("Virasat Antique Bangles", "bangles", "Yellow Gold", "#991B1B"),
+      primary: "/jawedjeweller/assets/products/prod-bg01.webp",
       altText: "Virasat Antique Gold Bangles Pair in 22KT Gold",
     },
     badge: "Trending",
@@ -1368,7 +1312,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     discountPercentage: 9,
     makingChargeOffer: "Flat 50% off Making Charges",
     images: {
-      primary: createJewellerySvg("Noor Stackable Bangle", "bangles", "Yellow Gold", "#064E3B"),
+      primary: "/jawedjeweller/assets/products/prod-bg02.webp",
       altText: "Noor Stackable Diamond Bangle in 18KT Yellow Gold",
     },
     badge: "Bestseller",
@@ -1398,7 +1342,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 54000,
     discountPercentage: 8,
     images: {
-      primary: createJewellerySvg("Falak Rose Gold Bangle", "bangles", "Rose Gold", "#F43F5E"),
+      primary: "/jawedjeweller/assets/products/prod-bg03.webp",
       altText: "Falak Contemporary Rose Gold Bangle in 18KT Gold",
     },
     rating: 4.7,
@@ -1426,7 +1370,7 @@ export const SYNTHETIC_CATALOGUE_PRODUCTS: CatalogueProduct[] = [
     retailPrice: 31000,
     discountPercentage: 8,
     images: {
-      primary: createJewellerySvg("Daily Grace Plain Bangle", "bangles", "Yellow Gold", "#D97706"),
+      primary: "/jawedjeweller/assets/products/prod-bg04.webp",
       altText: "Daily Grace Plain Gold Bangle in 14KT Yellow Gold",
     },
     rating: 4.6,

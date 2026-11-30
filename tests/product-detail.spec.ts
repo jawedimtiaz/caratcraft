@@ -70,7 +70,16 @@ test.describe("CaratCraft Phase 6.4 — Premium Product Detail Page (PDP)", () =
 
     const zoomModal = page.getByTestId("gallery-zoom-modal");
     await expect(zoomModal).toBeVisible();
-    await expect(page.getByTestId("enlarged-image")).toBeVisible();
+    const enlarged = page.getByTestId("enlarged-image");
+    await expect(enlarged).toBeVisible();
+
+    // Switch magnification levels (3x macro -> 1x fit) and step to next angle
+    await page.getByTestId("zoom-level-3").click();
+    await expect(enlarged).toHaveAttribute("alt", /3x Stone-Setting View/i);
+    await page.getByTestId("zoom-level-1").click();
+    await expect(enlarged).toHaveAttribute("alt", /1x Stone-Setting View/i);
+    await page.getByTestId("zoom-next-button").click();
+    await expect(zoomModal).toContainText("2 of ");
 
     // Close via close button
     const closeBtn = page.getByTestId("zoom-close-button");

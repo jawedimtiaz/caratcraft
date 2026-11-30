@@ -43,12 +43,14 @@ export const CollectionGrid: React.FC = () => {
                   </span>
                 </div>
 
-                {/* Decorative Motif Illustration */}
-                <div className="w-12 h-12 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-amber-300 mb-4" aria-hidden="true">
-                  {col.motif === "celestial" && <span className="text-2xl">✨</span>}
-                  {col.motif === "royal" && <span className="text-2xl">👑</span>}
-                  {col.motif === "temple" && <span className="text-2xl">🏛️</span>}
-                  {col.motif === "lotus" && <span className="text-2xl">🪷</span>}
+                {/* Editorial Studio Collection Photography */}
+                <div className="relative aspect-[3/2] w-full rounded-lg overflow-hidden border border-white/15 bg-black/30 mb-4 group">
+                  <img
+                    src={col.imageSrc}
+                    alt={col.imageAlt}
+                    loading="lazy"
+                    className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                  />
                 </div>
 
                 {/* Collection Name & Tagline */}

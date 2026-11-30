@@ -11,108 +11,32 @@ import type {
 } from "~/types/product-detail";
 import { INDIAN_RING_SIZES } from "~/utils/product-pricing";
 
-/**
- * Creates multi-angle studio SVG imagery for realistic demonstration without external network dependencies.
- */
-function createAngleSvg(
-  title: string,
-  category: string,
-  metalColor: string,
-  angleType: "pedestal" | "angle" | "model" | "macro"
-): string {
-  const metalFill = metalColor.includes("Rose")
-    ? "#F43F5E"
-    : metalColor.includes("White") || metalColor.includes("Platinum")
-    ? "#94A3B8"
-    : "#D97706";
-
-  const angleLabels = {
-    pedestal: "Studio View",
-    angle: "45° Profile",
-    model: "On-Body Scale",
-    macro: "Craftsmanship Macro",
-  };
-
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
-    <defs>
-      <radialGradient id="bgGrad_${angleType}" cx="50%" cy="50%" r="65%">
-        <stop offset="0%" stop-color="#FFFFFF" />
-        <stop offset="60%" stop-color="#F8FAFC" />
-        <stop offset="100%" stop-color="#E2E8F0" />
-      </radialGradient>
-      <linearGradient id="metalGrad_${angleType}" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="${metalFill}" stop-opacity="0.95" />
-        <stop offset="40%" stop-color="#FEF3C7" stop-opacity="1" />
-        <stop offset="70%" stop-color="${metalFill}" stop-opacity="0.9" />
-        <stop offset="100%" stop-color="#B45309" stop-opacity="0.8" />
-      </linearGradient>
-      <filter id="shadow_${angleType}" x="-25%" y="-25%" width="150%" height="150%">
-        <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#0F172A" flood-opacity="0.09" />
-      </filter>
-    </defs>
-    <rect width="500" height="500" fill="url(#bgGrad_${angleType})" />
-    <ellipse cx="250" cy="380" rx="140" ry="30" fill="#0F172A" opacity="0.05" />
-    <g filter="url(#shadow_${angleType})" transform="translate(250, 240)">
-      ${
-        angleType === "pedestal"
-          ? `<circle cx="0" cy="15" r="95" fill="none" stroke="url(#metalGrad_${angleType})" stroke-width="22" />
-             <polygon points="0,-95 40,-45 0,-15 -40,-45" fill="#064E3B" opacity="0.9" />
-             <circle cx="0" cy="-55" r="18" fill="#FFFFFF" stroke="${metalFill}" stroke-width="3" />
-             <circle cx="-35" cy="0" r="6" fill="#FFFFFF" />
-             <circle cx="35" cy="0" r="6" fill="#FFFFFF" />`
-          : angleType === "angle"
-          ? `<ellipse cx="0" cy="20" rx="110" ry="60" fill="none" stroke="url(#metalGrad_${angleType})" stroke-width="20" transform="rotate(-25)" />
-             <polygon points="-25,-70 15,-40 -15,-15 -55,-45" fill="#064E3B" opacity="0.9" />
-             <circle cx="-20" cy="-45" r="16" fill="#FFFFFF" stroke="${metalFill}" stroke-width="2.5" />`
-          : angleType === "model"
-          ? `<!-- Finger / Wrist silhouette simulation -->
-             <rect x="-35" y="-120" width="70" height="260" rx="35" fill="#FDE68A" opacity="0.35" />
-             <ellipse cx="0" cy="10" rx="55" ry="24" fill="none" stroke="url(#metalGrad_${angleType})" stroke-width="20" />
-             <circle cx="0" cy="-14" r="12" fill="#064E3B" />`
-          : `<!-- Extreme Macro Setting Detail (Demonstration atelier monogram) -->
-             <circle cx="0" cy="0" r="140" fill="none" stroke="url(#metalGrad_${angleType})" stroke-width="36" />
-             <circle cx="0" cy="-50" r="45" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="4" />
-             <circle cx="0" cy="-50" r="32" fill="#F8FAFC" />
-             <line x1="-30" y1="-80" x2="-20" y2="-65" stroke="${metalFill}" stroke-width="6" stroke-linecap="round" />
-             <line x1="30" y1="-80" x2="20" y2="-65" stroke="${metalFill}" stroke-width="6" stroke-linecap="round" />
-             <text x="0" y="55" font-family="sans-serif" font-size="11" font-weight="700" fill="#64748B" text-anchor="middle" letter-spacing="2">750 • JJ ATELIER (DEMO)</text>`
-      }
-    </g>
-    <!-- View Badge -->
-    <rect x="25" y="25" width="150" height="28" rx="6" fill="#FFFFFF" stroke="#E2E8F0" opacity="0.95" />
-    <text x="100" y="44" font-family="sans-serif" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">${angleLabels[angleType]}</text>
-    <text x="250" y="465" font-family="serif" font-size="14" font-weight="600" fill="#0F172A" text-anchor="middle" letter-spacing="1.5">${title.slice(0, 30)}</text>
-  </svg>`;
-
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
-
-function generateGalleryForProduct(title: string, category: string, metal: string): ProductImageAngle[] {
+function generateGalleryForProduct(assetKey: string, title: string): ProductImageAngle[] {
   return [
     {
       id: "img-1",
-      url: createAngleSvg(title, category, metal, "pedestal"),
+      url: `/jawedjeweller/assets/products/${assetKey}-pedestal.webp`,
       altText: `${title} - Studio Pedestal Presentation`,
       label: "Studio View",
       viewType: "pedestal",
     },
     {
       id: "img-2",
-      url: createAngleSvg(title, category, metal, "angle"),
+      url: `/jawedjeweller/assets/products/${assetKey}-angle.webp`,
       altText: `${title} - 45-Degree Profile Angle`,
       label: "Profile Angle",
       viewType: "angle",
     },
     {
       id: "img-3",
-      url: createAngleSvg(title, category, metal, "model"),
-      altText: `${title} - On-Body Scale Perspective`,
+      url: `/jawedjeweller/assets/products/${assetKey}-model.webp`,
+      altText: `${title} - Full Studio Perspective`,
       label: "On-Body View",
       viewType: "model",
     },
     {
       id: "img-4",
-      url: createAngleSvg(title, category, metal, "macro"),
+      url: `/jawedjeweller/assets/products/${assetKey}-macro.webp`,
       altText: `${title} - High-Resolution Craftsmanship & Prong Macro`,
       label: "Macro Detail",
       viewType: "macro",
@@ -141,7 +65,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     discountPercentage: 8,
     makingChargeOffer: "Flat 50% off Making Charges",
     images: {
-      primary: createAngleSvg("Noor Celestial Diamond Band", "rings", "Yellow Gold", "pedestal"),
+      primary: "/jawedjeweller/assets/products/prod-r01-pedestal.webp",
       altText: "Noor Celestial Diamond Band in 18KT Yellow Gold",
     },
     badge: "Bestseller",
@@ -167,7 +91,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     supportedMetals: ["Yellow Gold", "Rose Gold", "White Gold"],
     supportedPurities: ["14 KT", "18 KT"],
     supportedDiamondQualities: ["FG-SI", "GH-VS", "VVS"],
-    gallery: generateGalleryForProduct("Noor Celestial Diamond Band", "rings", "Yellow Gold"),
+    gallery: generateGalleryForProduct("prod-r01", "Noor Celestial Diamond Band"),
     variants: [
       // Yellow Gold
       {
@@ -347,7 +271,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     discountPercentage: 8,
     makingChargeOffer: "Flat 50% off Making Charges",
     images: {
-      primary: createAngleSvg("Virasat Fluted Gold Band", "rings", "Yellow Gold", "pedestal"),
+      primary: "/jawedjeweller/assets/products/virasat-fluted-gold-band-pedestal.webp",
       altText: "Virasat Fluted Gold Band in 22KT Yellow Gold",
     },
     badge: "Staff Pick",
@@ -371,7 +295,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     defaultRingSize: 14,
     supportedMetals: ["Yellow Gold", "Rose Gold"],
     supportedPurities: ["18 KT", "22 KT"],
-    gallery: generateGalleryForProduct("Virasat Fluted Gold Band", "rings", "Yellow Gold"),
+    gallery: generateGalleryForProduct("virasat-fluted-gold-band", "Virasat Fluted Gold Band"),
     variants: [
       {
         id: "var-fluted-yg-22k",
@@ -449,7 +373,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     discountPercentage: 10,
     makingChargeOffer: "Flat 50% off Making Charges",
     images: {
-      primary: createAngleSvg("Falak Solitaire Diamond Ring", "solitaires", "Platinum", "pedestal"),
+      primary: "/jawedjeweller/assets/products/prod-s01-pedestal.webp",
       altText: "Falak Solitaire Diamond Ring in Platinum",
     },
     badge: "Trending",
@@ -475,7 +399,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     supportedMetals: ["Platinum", "White Gold", "Yellow Gold"],
     supportedPurities: ["18 KT"],
     supportedDiamondQualities: ["GH-VS", "VVS"],
-    gallery: generateGalleryForProduct("Falak Solitaire Diamond Ring", "solitaires", "Platinum"),
+    gallery: generateGalleryForProduct("prod-s01", "Falak Solitaire Diamond Ring"),
     variants: [
       {
         id: "var-sol-plat-vvs",
@@ -583,7 +507,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     discountPercentage: 7,
     makingChargeOffer: "Flat 50% off Making Charges",
     images: {
-      primary: createAngleSvg("Noor Cascade Diamond Earrings", "earrings", "Rose Gold", "pedestal"),
+      primary: "/jawedjeweller/assets/products/noor-cascade-diamond-earrings-pedestal.webp",
       altText: "Noor Cascade Diamond Earrings in 18KT Rose Gold",
     },
     badge: "Bestseller",
@@ -605,7 +529,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     supportedMetals: ["Rose Gold", "Yellow Gold", "White Gold"],
     supportedPurities: ["14 KT", "18 KT"],
     supportedDiamondQualities: ["FG-SI", "GH-VS"],
-    gallery: generateGalleryForProduct("Noor Cascade Diamond Earrings", "earrings", "Rose Gold"),
+    gallery: generateGalleryForProduct("noor-cascade-diamond-earrings", "Noor Cascade Diamond Earrings"),
     variants: [
       {
         id: "var-er-rg-18k-fgsi",
@@ -691,7 +615,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     discountPercentage: 9,
     makingChargeOffer: "Flat 50% off Making Charges",
     images: {
-      primary: createAngleSvg("Rani Sahiba Emerald Choker", "necklaces", "Yellow Gold", "pedestal"),
+      primary: "/jawedjeweller/assets/products/prod-n01-pedestal.webp",
       altText: "Rani Sahiba Emerald Choker in 22KT Yellow Gold",
     },
     badge: "Trending",
@@ -711,7 +635,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     defaultPurity: "22 KT",
     supportedMetals: ["Yellow Gold"],
     supportedPurities: ["22 KT", "18 KT"],
-    gallery: generateGalleryForProduct("Rani Sahiba Emerald Choker", "necklaces", "Yellow Gold"),
+    gallery: generateGalleryForProduct("prod-n01", "Rani Sahiba Emerald Choker"),
     variants: [
       {
         id: "var-nk-yg-22k",
@@ -776,7 +700,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     discountPercentage: 8,
     makingChargeOffer: "Flat 50% off Making Charges",
     images: {
-      primary: createAngleSvg("Noor Tennis Diamond Bracelet", "bracelets", "White Gold", "pedestal"),
+      primary: "/jawedjeweller/assets/products/prod-b01-pedestal.webp",
       altText: "Noor Tennis Diamond Bracelet in 18KT White Gold",
     },
     badge: "Bestseller",
@@ -798,7 +722,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     supportedMetals: ["White Gold", "Yellow Gold", "Rose Gold"],
     supportedPurities: ["18 KT", "14 KT"],
     supportedDiamondQualities: ["FG-SI", "GH-VS"],
-    gallery: generateGalleryForProduct("Noor Tennis Diamond Bracelet", "bracelets", "White Gold"),
+    gallery: generateGalleryForProduct("prod-b01", "Noor Tennis Diamond Bracelet"),
     variants: [
       {
         id: "var-br-wg-18k-fgsi",
@@ -882,7 +806,7 @@ export function getProductDetailBySlug(slug: string): ProductDetail | undefined 
     supportedMetals: [...supportedMetals],
     supportedPurities: [...supportedPurities],
     supportedDiamondQualities: catalogProduct.diamondSpec ? ["FG-SI", "GH-VS"] : undefined,
-    gallery: generateGalleryForProduct(catalogProduct.title, catalogProduct.category, catalogProduct.metal),
+    gallery: generateGalleryForProduct(catalogProduct.id, catalogProduct.title),
     variants: [
       {
         id: `var-${catalogProduct.id}-default`,

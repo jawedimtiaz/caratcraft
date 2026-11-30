@@ -23,7 +23,7 @@ const SIX_VIEWPORTS = [
 
 rawTest.describe("CaratCraft Phase 6.5.7 — Subpath, Storefront Remediation & 6-Viewport QA", () => {
   // 1. Subpath deployment verification (F-02, F-08)
-  rawTest("1. Subpath /jawedjewellers (with and without trailing slash) loads with zero asset 404s and security headers", async ({
+  rawTest("1. Subpath /jawedjeweller (with and without trailing slash) loads with zero asset 404s and security headers", async ({
     page,
     request,
   }) => {
@@ -60,7 +60,7 @@ rawTest.describe("CaratCraft Phase 6.5.7 — Subpath, Storefront Remediation & 6
     expect(failedAssets).toEqual([]);
     expect(loadedSubpathAssets.length).toBeGreaterThan(0);
 
-    // Verify immutable cache headers on a loaded JS/CSS bundle under /jawedjewellers/assets/
+    // Verify immutable cache headers on a loaded JS/CSS bundle under /jawedjeweller/assets/
     const assetUrl = loadedSubpathAssets.find((u) => u.includes(`${BASE_PATH}/assets/`));
     expect(assetUrl).toBeDefined();
     const assetRes = await request.get(assetUrl!);
@@ -72,8 +72,8 @@ rawTest.describe("CaratCraft Phase 6.5.7 — Subpath, Storefront Remediation & 6
     expect(favRes.status()).toBe(200);
   });
 
-  // 2. Direct deep-link access and browser reload across all 9 routes under /jawedjewellers
-  rawTest("2. All 9 routes support direct deep-link access and reload under /jawedjewellers", async ({
+  // 2. Direct deep-link access and browser reload across all 9 routes under /jawedjeweller
+  rawTest("2. All 9 routes support direct deep-link access and reload under /jawedjeweller", async ({
     page,
     request,
   }) => {
@@ -86,7 +86,7 @@ rawTest.describe("CaratCraft Phase 6.5.7 — Subpath, Storefront Remediation & 6
       expect(reloadRes?.status(), `Reload GET ${target}`).toBe(200);
     }
 
-    // 9th route: /jawedjewellers/health
+    // 9th route: /jawedjeweller/health
     const healthRes = await request.get(`${BASE_PATH}/health`);
     expect(healthRes.status()).toBe(200);
     expect(healthRes.headers()["cache-control"]).toBe("no-store");
@@ -95,15 +95,15 @@ rawTest.describe("CaratCraft Phase 6.5.7 — Subpath, Storefront Remediation & 6
     expect(healthJson.brand).toBe("Jawed Jewellers");
   });
 
-  // 3. Non-interference outside /jawedjewellers & public asset hygiene (F-01, F-02)
-  rawTest("3. Paths outside /jawedjewellers and deleted reference screenshots return 404", async ({
+  // 3. Non-interference outside /jawedjeweller & public asset hygiene (F-01, F-02)
+  rawTest("3. Paths outside /jawedjeweller and deleted reference screenshots return 404", async ({
     request,
   }) => {
     const outside1 = await request.get("/other-project", { maxRedirects: 0 });
     expect(outside1.status()).toBe(404);
 
-    // Unsafe wildcard boundary check: /jawedjewellers-other must NOT match CaratCraft
-    const outside2 = await request.get("/jawedjewellers-other", { maxRedirects: 0 });
+    // Unsafe wildcard boundary check: /jawedjeweller-other must NOT match CaratCraft
+    const outside2 = await request.get("/jawedjeweller-other", { maxRedirects: 0 });
     expect(outside2.status()).toBe(404);
 
     // F-01: Deleted reference screenshots must return 404
@@ -254,14 +254,14 @@ rawTest.describe("CaratCraft Phase 6.5.7 — Subpath, Storefront Remediation & 6
   rawTest("9. Branded 404 recovery, Mumbai showroom consistency, and Business Hub honest demo status (F-12, F-14, F-15)", async ({
     page,
   }) => {
-    // Branded 404 under /jawedjewellers
+    // Branded 404 under /jawedjeweller
     const res404 = await page.goto(withBase("/non-existent-demo-page"));
     expect(res404?.status()).toBe(404);
     await expect(page.getByTestId("branded-error-page")).toBeVisible();
     await expect(page.getByTestId("error-status-heading")).toHaveText("404");
     await expect(page.getByTestId("error-home-link")).toHaveAttribute(
       "href",
-      /^\/jawedjewellers\/?$/
+      /^\/jawedjeweller\/?$/
     );
     await expect(page.getByTestId("error-catalogue-link")).toHaveAttribute(
       "href",

@@ -1,7 +1,7 @@
 import { test as base, expect } from "@playwright/test";
 
 export const BASE_PATH = (
-  process.env.CARATCRAFT_BASE_PATH ?? "/jawedjewellers"
+  process.env.CARATCRAFT_BASE_PATH ?? "/jawedjeweller"
 ).replace(/\/$/, "");
 
 export function withBase(path: string): string {

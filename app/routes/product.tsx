@@ -14,7 +14,7 @@ import { DeliveryChecker } from "~/components/pdp/delivery-checker";
 import { DemonstrationFeedbackModal } from "~/components/pdp/demonstration-feedback-modal";
 import { PriceBreakdown } from "~/components/pdp/price-breakdown";
 import { ProductConfigurator } from "~/components/pdp/product-configurator";
-import { ProductGallery } from "~/components/pdp/product-gallery";
+import { ProductGallery } from "~/components/pdp/ProductGallery";
 import { ProductGuidance } from "~/components/pdp/product-guidance";
 import { ProductHeaderInfo } from "~/components/pdp/product-header-info";
 import { ProductPrice } from "~/components/pdp/product-price";

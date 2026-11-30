@@ -40,7 +40,7 @@ CaratCraft is an independent jewellery e-commerce demonstration platform built b
 | **Edge Runtime** | Cloudflare Workers (`@cloudflare/vite-plugin` `1.70.2`, `wrangler` `4.168.0`) |
 | **Testing & Lint** | Playwright `1.65.1`, ESLint `10.15.0` |
 | **Demo Persistence** | Client-side browser `localStorage` (`caratcraft_wishlist_v1`, `caratcraft_cart_v1`) |
-| **Demo Imagery** | Zero-dependency inline SVG jewellery imagery (`createJewellerySvg`) |
+| **Demo Imagery** | Local studio `.webp` assets (`app/assets/images/products/*.webp` — 248 optimised files from 6 AI studio photos + calibrated variants + 3D-shaded renders, served via `/jawedjewellers/assets/products/`) |
 
 ---
 
@@ -49,7 +49,8 @@ CaratCraft is an independent jewellery e-commerce demonstration platform built b
 ### 3.1 Completed & Accepted Phases
 - **Phases 1–5**: **ACCEPTED & COMPLETE** — Project foundation, REA reference research, requirements & customer journeys, Cloudflare Workers POC, and Luxury Design System (`/design-system`).
 - **Phases 6.1–6.4**: **ACCEPTED & COMPLETE** — Global Header & Mega-Menu (`P6.1`), Luxury 10-Section Homepage (`P6.2`), Faceted Product Listing Page (`/catalogue/:category?`, `P6.3`), and Product Detail Page (`/product/:slug`, `P6.4`).
-- **Phases 6.5.1–6.7E**: **ACCEPTED & VERIFIED** — Wishlist & Bag architecture specification (`P6.5.1`), persistent SSR-safe Wishlist state (`P6.5.2`), Wishlist UI & `/wishlist` route (`P6.5.3`), Shopping Bag state & canonical pricing (`P6.5.4`), Mini-Cart Drawer & Shopping Bag Page (`P6.5.5`), Wishlist-to-Bag Transfer & Mobile Polish (`P6.5.6`), Storefront Commerce E2E Verification & Subpath Deployment (`P6.5.7`), Visual QA & Screenshot Evidence (`P6.5.8`), Targeted Premium Design Refinement (`P6.5.9`), Deployment Readiness & Infrastructure Audit (`P6.5.10`), Controlled Deployment Preflight (`P6.6`), Dependency Lock Reconciliation (`P6.7A`), Remote Source Integrity Verification (`P6.7C`), Storefront E2E Testing Recovery (`P6.7D`), and E2E Discrepancy Investigation & Documentation Reconciliation (`P6.7E`).
+- **Phases 6.5.1–6.7F**: **ACCEPTED & VERIFIED** — Wishlist & Bag architecture specification (`P6.5.1`), persistent SSR-safe Wishlist state (`P6.5.2`), Wishlist UI & `/wishlist` route (`P6.5.3`), Shopping Bag state & canonical pricing (`P6.5.4`), Mini-Cart Drawer & Shopping Bag Page (`P6.5.5`), Wishlist-to-Bag Transfer & Mobile Polish (`P6.5.6`), Storefront Commerce E2E Verification & Subpath Deployment (`P6.5.7`), Visual QA & Screenshot Evidence (`P6.5.8`), Targeted Premium Design Refinement (`P6.5.9`), Deployment Readiness & Infrastructure Audit (`P6.5.10`), Controlled Deployment Preflight (`P6.6`), Dependency Lock Reconciliation (`P6.7A`), Remote Source Integrity Verification (`P6.7C`), Storefront E2E Testing Recovery (`P6.7D`), E2E Discrepancy Investigation & Documentation Reconciliation (`P6.7E`), and Controlled E2E Remediation (`P6.7F`).
+- **Phase 6.8 — Jewellery Product Visual Upgrade & Studio Hero Showcase**: **IMPLEMENTED LOCALLY — AWAITING OWNER REVIEW** (`docs/PHASE_6_8_JEWELLERY_VISUAL_UPGRADE_REPORT.md`). Replaced illustrated vector/emoji jewellery across all 45 catalogue products, 4-angle PDP galleries, homepage `HomeHero` (`app/components/home/HomeHero.tsx` in `app/routes/home.tsx` with direct bundled `.webp` imports), `HeroCarousel`, Category Rail, Collection Grid, Featured Tabs, Mega-Menu, `/poc/product`, `/design-system`, `/wishlist`, `/bag`, and Mini-Cart Drawer with 248 local `.webp` assets (`7.2 MB`). Fixed invalid `stroke-currentColor` icon classes across 6 TSX files caught in screenshot QA.
 
 ### 3.2 Implemented, Stabilised, Committed & Pushed
 - **Phase 6.5.6 — Wishlist-to-Bag Transfer & Mobile Usability Polish**: **IMPLEMENTED, STABILISED, COMMITTED & PUSHED** (`c60d2b8`, `376aeca`, `502f674`)
@@ -75,7 +76,13 @@ CaratCraft is an independent jewellery e-commerce demonstration platform built b
 
 ## 4. Latest Reported Test & Quality Evidence
 
-### 4.0 Latest Phase 6.7D/6.7E Storefront E2E Suite (Verified — 29 Nov 2026, GAIS Linux)
+### 4.0a Phase 6.8 Storefront Visual Upgrade E2E Verification (Verified — 29 Nov 2026, GAIS Linux)
+- **Totals**: **416 passed, 18 intentional viewport skips, 0 failed, 0 timeouts** across all 11 functional spec files (`chromium` and `mobile-chrome`, `CI=1` isolated `workerd` runtime on port `8787`):
+  - Batch 1 (`homepage`, `navigation`, `catalogue`, `product-detail`, `poc`): **174 passed, 16 skipped, 0 failed**.
+  - Batch 2 (`wishlist-state`, `wishlist-ui`, `cart-state`, `cart-ui`, `design-system`, `phase-6-5-7-regression`): **242 passed, 2 skipped, 0 failed**.
+- **Visual & DOM Screenshot Audit (`docs/screenshots/phase68/`)**: Verified 14 desktop (`1440×900`) & mobile (`390×844`) captures with 100% loaded `<img>` tags (`naturalWidth > 0`), zero console errors, zero broken network assets, and zero horizontal overflow.
+
+### 4.0 Historical Phase 6.7D/6.7E Storefront E2E Suite (Verified — 29 Nov 2026, GAIS Linux)
 - **Totals**: **462 total executions across 12 spec files — 441 passed, 18 skipped, 3 failed assertions, 0 timeouts** (95.5% pass rate).
 - **Execution Mode**: Isolated `workerd` SSR runtime via Playwright 1.65.1 with `CI=1` on conservative worker=1 concurrency.
 - **Failures Identified & Investigated (`docs/PHASE_6_7E_QA_DISCREPANCY_REVIEW.md`)**:
@@ -140,16 +147,15 @@ CaratCraft is an independent jewellery e-commerce demonstration platform built b
 - Typecheck, lint, and build passed cleanly with zero errors.
 
 ### 7.2 Pending Owner & Reviewer Actions
-1. **Owner Review of QA Discrepancy Findings (`docs/PHASE_6_7E_QA_DISCREPANCY_REVIEW.md`)**:
-   - Confirm alignment of `tests/navigation.spec.ts:15` with Phase 6.5.9 micro-bar copy.
-   - Authorize bounded drawer focus trap hardening in `app/components/ui/drawer.tsx`.
-2. **Authorize Phase 6.7F Remediation**: Implement bounded fixes to achieve 100% test pass rate.
-3. **Git Commit & Push**: Authorize commit and push of reconciled changes to GitHub.
-4. **Cloudflare Authentication & Deployment**: Authenticate Wrangler and deploy to `https://lab.jawed.co.in/jawedjewellers`.
+1. **Owner Review of Phase 6.8 Visual Upgrade (`docs/PHASE_6_8_JEWELLERY_VISUAL_UPGRADE_REPORT.md`)**:
+   - Inspect `docs/screenshots/phase68/` desktop & mobile captures and studio hero carousel (`app/components/home/hero-carousel.tsx`).
+   - Review the 30 catalogue SKU IDs currently using 3D-shaded studio procedural `.webp` renders for future studio macro photography expansion if desired.
+2. **Git Commit & Push**: Authorize commit and push of Phase 6.7F + Phase 6.8 local changes to GitHub (`jawedimtiaz/caratcraft`, branch `phase-6.5.6-audit`).
+3. **Cloudflare Authentication & Deployment**: Authenticate Wrangler and deploy to `https://lab.jawed.co.in/jawedjewellers`.
 
 ---
 
 ## 8. Exact Next Actions (Ordered)
-1. Stop and deliver Phase 6.7E QA Discrepancy Review.
-2. Await owner review and authorization before modifying application code, test code, or executing commits.
+1. Deliver Phase 6.8 Jewellery Product Visual Upgrade & Studio Hero Report (`docs/PHASE_6_8_JEWELLERY_VISUAL_UPGRADE_REPORT.md`).
+2. Await owner review and authorization before committing, pushing, or deploying.
 

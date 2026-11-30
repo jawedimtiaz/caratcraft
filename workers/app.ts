@@ -5,7 +5,7 @@ const requestHandler = createRequestHandler(
   import.meta.env.MODE,
 );
 
-const DEFAULT_BASE_PATH = "/jawedjewellers";
+const DEFAULT_BASE_PATH = "/jawedjeweller";
 
 function normalizeBasePath(raw: string | undefined): string {
   const trimmed = (raw ?? DEFAULT_BASE_PATH).trim();
@@ -83,7 +83,7 @@ export default {
         });
       }
 
-      // Rewrite subpath static assets (/jawedjewellers/assets/* and /jawedjewellers/favicon.ico)
+      // Rewrite subpath static assets (/jawedjeweller/assets/* and /jawedjeweller/favicon.ico)
       // to root paths in the Cloudflare ASSETS bundle so built files resolve cleanly.
       if (
         env.ASSETS &&

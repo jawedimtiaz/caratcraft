@@ -1,29 +1,43 @@
 import type { Route } from "./+types/home";
 import { Link } from "react-router";
 import { Container } from "~/components/layout/container";
+import { Breadcrumbs } from "~/components/layout/Breadcrumbs";
+import { Navbar } from "~/components/layout/Navbar";
 import { GlobalHeader } from "~/components/navigation/global-header";
-import { HeroCarousel } from "~/components/home/hero-carousel";
+import { HomeHero } from "~/components/home/HomeHero";
+import heroSolitaireImage from "~/assets/images/products/prod-s01.webp";
 import { BrandEthosStrip } from "~/components/home/brand-ethos-strip";
 import { CategoryRail } from "~/components/home/category-rail";
 import { CollectionGrid } from "~/components/home/collection-grid";
-import { FeaturedProducts } from "~/components/home/featured-products";
+import {
+  FeaturedProducts,
+  getTopRatedCatalogueProducts,
+} from "~/components/home/FeaturedProducts";
+import { FAQSection } from "~/components/home/FAQSection";
 import { ServicesShowcase } from "~/components/home/services-showcase";
 import { TestimonialSlider } from "~/components/home/testimonial-slider";
 import { JournalPreview } from "~/components/home/journal-preview";
-import { FooterFoundation } from "~/components/layout/footer-foundation";
+import { NewsletterSignupModal } from "~/components/home/NewsletterSignupModal";
+import { Footer } from "~/components/layout/Footer";
+import {
+  buildPageMeta,
+  DEFAULT_SEO_DESCRIPTION,
+  usePageSeo,
+} from "~/utils/seo";
 
-export function meta() {
-  return [
-    { title: "Jawed Jewellers — Luxury Handcrafted Fine Jewellery" },
-    {
-      name: "description",
-      content:
-        "Explore signature 18KT & 22KT gold diamond bands, regal bridal sets, and handcrafted heirloom jewellery by Jawed Jewellers.",
-    },
-  ];
+const HOME_SEO_TITLE = "Jawed Jewellers — Luxury Handcrafted Fine Jewellery";
+
+export function meta({ loaderData }: Route.MetaArgs) {
+  return buildPageMeta({
+    title: HOME_SEO_TITLE,
+    description: DEFAULT_SEO_DESCRIPTION,
+    canonicalUrl: loaderData?.canonicalUrl,
+    ogType: "website",
+  });
 }
 
-export function loader() {
+export function loader({ request }: Route.LoaderArgs) {
+  const reqUrl = new URL(request.url);
   return {
     appName: "CaratCraft",
     brand: "Jawed Jewellers",
@@ -33,10 +47,20 @@ export function loader() {
     environment: "demonstration",
     architectureStatus: "VERIFIED_ACTIVE",
     timestamp: new Date().toISOString(),
+    canonicalUrl: `${reqUrl.origin}${reqUrl.pathname}`,
+    topRatedProducts: getTopRatedCatalogueProducts(4),
   };
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
+  usePageSeo({
+    title: `${loaderData.brand} — Luxury Handcrafted Fine Jewellery`,
+    description: DEFAULT_SEO_DESCRIPTION,
+    siteName: loaderData.brand,
+    canonicalUrl: loaderData.canonicalUrl,
+    ogType: "website",
+  });
+
   return (
     <div className="min-h-screen bg-white text-neutral-900 antialiased flex flex-col selection:bg-amber-200 selection:text-neutral-900">
       {/* =========================================================================
@@ -44,12 +68,15 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           ========================================================================= */}
       <GlobalHeader badgeText="Demonstration Platform" />
 
-      {/* Main Homepage Flow in Exact 10-Section Architectural Sequence */}
+      {/* Main Homepage Flow */}
       <main className="flex-1">
+        <Navbar />
+        <Breadcrumbs />
+
         {/* =========================================================================
-            SECTION 2 — LUXURY EDITORIAL HERO CAROUSEL
+            SECTION 2 — STUDIO PRODUCT SHOWCASE HERO
             ========================================================================= */}
-        <HeroCarousel />
+        <HomeHero featuredImage={heroSolitaireImage} />
 
         {/* =========================================================================
             SECTION 3 — BRAND ETHOS STRIP (4 Neutral Brand Pillars)
@@ -67,9 +94,14 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <CollectionGrid />
 
         {/* =========================================================================
-            SECTION 6 — FEATURED JEWELLERY SHOWCASE (Dual-Tabbed Products)
+            SECTION 6 — FEATURED JEWELLERY SHOWCASE (Top-Rated & Dual-Tabbed Products)
             ========================================================================= */}
-        <FeaturedProducts />
+        <FeaturedProducts topRatedProducts={loaderData.topRatedProducts} />
+
+        {/* =========================================================================
+            SECTION 6B — FREQUENTLY ASKED QUESTIONS ACCORDION
+            ========================================================================= */}
+        <FAQSection />
 
         {/* =========================================================================
             SECTION 7 — OMNICHANNEL SHOWROOM SERVICES
@@ -147,9 +179,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       </main>
 
       {/* =========================================================================
-          SECTION 10 — LUXURY STOREFRONT FOOTER (Enhanced FooterFoundation)
+          SECTION 10 — LUXURY STOREFRONT FOOTER
           ========================================================================= */}
-      <FooterFoundation />
+      <Footer />
+
+      {/* Style Updates Modal (10s inactivity or scrolling past Featured Products) */}
+      <NewsletterSignupModal />
     </div>
   );
 }

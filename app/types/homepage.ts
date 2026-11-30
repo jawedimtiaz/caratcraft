@@ -14,7 +14,10 @@ export interface HeroSlide {
   secondaryCtaText?: string;
   secondaryCtaHref?: string;
   theme: "emerald" | "gold" | "slate";
+  imageSrc: string;
   imageAlt: string;
+  featuredLabel: string;
+  featuredSpec: string;
   accentNote: string;
 }
 
@@ -33,6 +36,7 @@ export interface PopularCategory {
   href: string;
   badge?: string;
   iconType: "ring" | "earring" | "necklace" | "bracelet" | "bangle" | "solitaire" | "mens" | "bridal";
+  imageSrc: string;
 }
 
 export interface CuratedCollection {
@@ -44,6 +48,8 @@ export interface CuratedCollection {
   purityBadge: string;
   href: string;
   ctaText: string;
+  imageSrc: string;
+  imageAlt: string;
   palette: {
     bg: string;
     border: string;

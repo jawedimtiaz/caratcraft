@@ -57,7 +57,7 @@ export const StickyMobilePurchaseBar: React.FC<StickyMobilePurchaseBarProps> = (
           }`}
         >
           <svg
-            className={`w-5 h-5 ${isWishlisted ? "fill-current text-[#DC2626]" : "fill-none stroke-currentColor"}`}
+            className={`w-5 h-5 ${isWishlisted ? "fill-current text-[#DC2626]" : "fill-none stroke-current"}`}
             viewBox="0 0 24 24"
             strokeWidth="2"
             aria-hidden="true"

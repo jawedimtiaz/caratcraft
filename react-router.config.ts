@@ -1,7 +1,7 @@
 import type { Config } from "@react-router/dev/config";
 
 function normalizeBasename(rawBase: string | undefined): string {
-  const trimmed = (rawBase ?? "/jawedjewellers").trim();
+  const trimmed = (rawBase ?? "/jawedjeweller").trim();
   if (!trimmed || trimmed === "/") return "/";
   const withLeading = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
   // React Router dev requires `basename` to begin with Vite `base` (which includes a trailing slash).

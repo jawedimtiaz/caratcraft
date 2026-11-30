@@ -228,7 +228,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             onClick={onClose}
             className="flex items-center justify-between p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[#064e3b] font-medium min-h-[44px] hover:bg-emerald-100 transition-colors"
           >
-            <span>💍 Noor Diamond Band POC</span>
+            <span>Noor Diamond Band POC</span>
             <span className="font-mono font-bold">₹73,619</span>
           </Link>
           <Link

@@ -16,6 +16,8 @@ export interface FeaturedCard {
   ctaText: string;
   href: string;
   badge?: string;
+  imageSrc?: string;
+  imageAlt?: string;
 }
 
 export interface CategoryNavData {
@@ -66,6 +68,8 @@ export const STOREFRONT_NAVIGATION: CategoryNavData[] = [
       description: "Explore our signature interactive diamond band demonstration with dynamic pricing and metal purity selection.",
       ctaText: "Explore Noor Variant POC",
       href: "/poc/product",
+      imageSrc: "/jawedjeweller/assets/products/prod-r01.webp",
+      imageAlt: "The Noor Collection 18KT yellow gold diamond eternity band",
     },
   },
   {
@@ -109,6 +113,8 @@ export const STOREFRONT_NAVIGATION: CategoryNavData[] = [
       description: "Experience dynamic live pricing recalculation across 14KT/18KT yellow and rose gold variants.",
       ctaText: "Explore Variant Pricing",
       href: "/poc/product",
+      imageSrc: "/jawedjeweller/assets/products/prod-r01.webp",
+      imageAlt: "Noor Diamond Eternity Band",
     },
   },
   {
@@ -150,6 +156,8 @@ export const STOREFRONT_NAVIGATION: CategoryNavData[] = [
       description: "Delicate petals of 18KT gold capturing natural light with timeless elegance.",
       ctaText: "Explore Earring Collection",
       href: "/catalogue?category=earrings",
+      imageSrc: "/jawedjeweller/assets/products/prod-e03.webp",
+      imageAlt: "Iris Emerald Drop Earrings",
     },
   },
   {
@@ -190,6 +198,8 @@ export const STOREFRONT_NAVIGATION: CategoryNavData[] = [
       description: "Showcase neckpiece featuring intricate gold wirework and luminous stones.",
       ctaText: "View Necklace Collection",
       href: "/catalogue?category=necklaces",
+      imageSrc: "/jawedjeweller/assets/products/prod-n01.webp",
+      imageAlt: "Rani Sahiba Polki Choker",
     },
   },
   {
@@ -230,6 +240,8 @@ export const STOREFRONT_NAVIGATION: CategoryNavData[] = [
       description: "A continuous ribbon of hand-set stones engineered with a double-safety luxury clasp.",
       ctaText: "Discover Bracelets",
       href: "/catalogue?category=bracelets",
+      imageSrc: "/jawedjeweller/assets/products/prod-b01.webp",
+      imageAlt: "Noor Diamond Tennis Bracelet",
     },
   },
   {
@@ -270,6 +282,8 @@ export const STOREFRONT_NAVIGATION: CategoryNavData[] = [
       description: "Sculpted filigree bangles celebrating historic Indian jewellery architectural traditions.",
       ctaText: "Explore Bangles",
       href: "/catalogue?category=bangles",
+      imageSrc: "/jawedjeweller/assets/products/prod-bg01.webp",
+      imageAlt: "Virasat Antique Gold Bangles",
     },
   },
   {
@@ -310,6 +324,8 @@ export const STOREFRONT_NAVIGATION: CategoryNavData[] = [
       description: "A commanding balance of solid precious metal weight and subtle diamond accenting.",
       ctaText: "Explore Men's Edit",
       href: "/catalogue?category=mens",
+      imageSrc: "/jawedjeweller/assets/products/cat-mens.webp",
+      imageAlt: "Men's Platinum and Gold Band",
     },
   },
   {

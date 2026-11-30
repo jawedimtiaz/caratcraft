@@ -5,6 +5,27 @@ All notable changes to the CaratCraft demonstration project will be documented i
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to strict evidence-based verification before marking tasks complete.
 
+## [Phase 6.8] - 2026-11-29
+
+### Implemented (Awaiting Owner Review) — Phase 6.8: Jewellery Product Visual Upgrade & Studio Hero Carousel
+- **Visual Asset Pipeline (`scripts/build-realistic-jewellery-assets.mjs`, `vite.config.ts`, `src/assets/images/`, `app/assets/images/products/`)**:
+  - Replaced all illustrated SVG (`createJewellerySvg`, `createAngleSvg`) and emoji jewellery artwork across all 45 canonical catalogue SKUs (`app/data/catalogue.ts`), 4-angle PDP galleries (`app/data/product-detail.ts`), Homepage (`app/data/homepage.ts`), Mega-Menu (`app/components/navigation/navigation-data.ts`), `/poc/product`, and `/design-system` with `248` optimised `.webp` studio assets (`7.2 MB`) served under `/jawedjewellers/assets/products/` via `productAssetsPlugin` in `vite.config.ts`.
+  - Documented exact asset tiers honestly in `docs/PHASE_6_8_JEWELLERY_VISUAL_UPGRADE_REPORT.md`: `5` catalogue SKUs (plus 1 flagship slug, 3 hero banners, 4 collection cards, 7 category icons) using direct AI studio photos (`src/assets/images/`), `10` SKUs using calibrated photo-derived metal/gemstone variants, and `30` SKUs (plus 1 flagship slug and `cat-mens.webp`) using 3D-shaded studio procedural `.webp` renders.
+- **Studio Hero & Homepage Integration (`app/components/home/HomeHero.tsx`, `app/routes/home.tsx`)**:
+  - Created `HomeHero` showcase component wired into `app/routes/home.tsx` in place of `HeroCarousel`, statically importing optimised `.webp` product assets from `app/assets/images/products/` (`prod-s01.webp`, `prod-r01.webp`, `prod-n01.webp`, `prod-bg01.webp`) with a `'Shop Collections'` CTA, Cormorant Garamond headings (`font-serif`), Inter body copy (`font-sans`), interactive piece switching, tabular INR pricing, mobile-first stacking, and fallback containers.
+- **Visual QA & UI Icon Fix**:
+  - Captured and inspected `14` desktop (`1440×900`) and mobile (`390×844`) screenshots in `docs/screenshots/phase68/`, confirming `100%` loaded images (`naturalWidth > 0`), `0` broken assets, and `0px` horizontal overflow.
+  - Resolved invisible SVG stroke icons (`stroke-currentColor` -> `stroke-current`) across 6 components: `product-card.tsx`, `catalogue-empty-state.tsx`, `product-gallery.tsx`, `product-configurator.tsx`, `sticky-mobile-purchase-bar.tsx`, and `ring-size-guide-modal.tsx`.
+- **Quality & E2E Verification**:
+  - Full Playwright E2E coverage on isolated `workerd` runtime (`CI=1`): Batch 1 (`174 passed, 16 skipped, 0 failed`) + Batch 2 (`242 passed, 2 skipped, 0 failed`) + post-fix `catalogue` & `product-detail` recheck.
+  - `npm run typecheck`: PASS (`0` errors); `npm run lint`: PASS (`0` errors/warnings); `npm run build`: PASS (`182` client / `172` SSR modules, `verify-public-assets.mjs` passed, `0` telemetry globals in production JS).
+
+## [Phase 6.7F] - 2026-11-29
+
+### Completed — Phase 6.7F: Controlled E2E Remediation
+- Updated outdated micro-bar assertion in `tests/navigation.spec.ts` to match approved Phase 6.5.9 copy.
+- Hardened initial-focus placement and keyboard Tab/Shift+Tab trapping in `app/components/ui/drawer.tsx` without arbitrary timeouts, restoring mobile drawer test stability (`100%` pass rate in `design-system.spec.ts`).
+
 ## [Phase 6.7E] - 2026-11-29
 
 ### Completed — Phase 6.7E: E2E Discrepancy Investigation & Documentation Reconciliation

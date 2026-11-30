@@ -16,8 +16,8 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
     // 1. Global Header
     await expect(page.getByRole("banner")).toBeVisible();
 
-    // 2. Hero Carousel
-    await expect(page.getByTestId("hero-carousel")).toBeVisible();
+    // 2. Studio Showcase Hero
+    await expect(page.getByTestId("home-hero")).toBeVisible();
 
     // 3. Brand Ethos Strip
     await expect(page.getByTestId("brand-ethos-strip")).toBeVisible();
@@ -46,7 +46,7 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
     // Verify DOM order
     const sectionOrder = await page.evaluate(() => {
       const ids = [
-        "hero-carousel",
+        "home-hero",
         "brand-ethos-strip",
         "category-rail",
         "collection-grid",
@@ -71,40 +71,33 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
     expect(sectionOrder).toBe(true);
   });
 
-  test("3. Hero carousel controls, slide indicator dots, and keyboard navigation function", async ({ page }) => {
+  test("3. HomeHero studio highlights, Shop Collections CTA, and piece switcher function", async ({ page }) => {
     await page.goto("/");
-    const carousel = page.getByTestId("hero-carousel");
-    await expect(carousel).toBeVisible();
+    const hero = page.getByTestId("home-hero");
+    await expect(hero).toBeVisible();
 
-    // Initial slide: Noor Collection
-    await expect(carousel.getByRole("heading", { name: "The Noor Collection" })).toBeVisible();
+    await expect(hero.getByRole("heading", { name: /Handcrafted Gold & Solitaire Masterpieces/i })).toBeVisible();
+    await expect(hero.getByRole("link", { name: "Shop Collections" })).toHaveAttribute("href", /\/catalogue$/);
 
-    // Click Next slide button
-    const nextBtn = page.getByTestId("btn-hero-next");
-    await nextBtn.click();
-    await expect(carousel.getByRole("heading", { name: "Rani Sahiba Bridal" })).toBeVisible();
+    // Default active highlight: Aarya Classic Solitaire
+    await expect(hero.getByText("Aarya Classic 1.0ct Solitaire Ring")).toBeVisible();
 
-    // Click Slide 3 dot
-    const slide3Dot = page.getByTestId("btn-slide-dot-3");
-    await slide3Dot.click();
-    await expect(carousel.getByRole("heading", { name: "Virasat 22KT Gold" })).toBeVisible();
+    // Switch to Bands highlight
+    await page.getByTestId("home-hero-thumb-band").click();
+    await expect(hero.getByText("Noor Celestial Diamond Band")).toBeVisible();
 
-    // Click Prev slide button
-    const prevBtn = page.getByTestId("btn-hero-prev");
-    await prevBtn.click();
-    await expect(carousel.getByRole("heading", { name: "Rani Sahiba Bridal" })).toBeVisible();
+    // Switch to Bangles highlight
+    await page.getByTestId("home-hero-thumb-kada").click();
+    await expect(hero.getByText("Virasat Antique Temple Gold Kada")).toBeVisible();
   });
 
-  test("4. Hero carousel respects reduced-motion preferences", async ({ page }) => {
-    // Emulate reduced motion
+  test("4. HomeHero remains stable and interactive under reduced-motion preferences", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
 
-    // Heading should remain stable on initial slide
-    await expect(page.getByRole("heading", { name: "The Noor Collection" })).toBeVisible();
-    await page.waitForTimeout(2000);
-    // Slide should not have auto-advanced
-    await expect(page.getByRole("heading", { name: "The Noor Collection" })).toBeVisible();
+    const hero = page.getByTestId("home-hero");
+    await expect(hero.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(hero.getByText("Aarya Classic 1.0ct Solitaire Ring")).toBeVisible();
   });
 
   test("5. Brand Ethos Strip renders all four neutral pillars without unsupported claims", async ({ page }) => {
@@ -164,23 +157,32 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
     await expect(noorCta).toHaveAttribute("href", withBase("/poc/product"));
   });
 
-  test("8. Featured Products showcase tabs switch between Latest and Bestsellers", async ({ page }) => {
+  test("8. Featured Products showcase tabs switch between Latest, Top Rated, and Bestsellers", async ({ page }) => {
     await page.goto("/");
     const featured = page.getByTestId("featured-products");
     await expect(featured).toBeVisible();
 
     // Default tab: Latest
     const latestTab = page.getByTestId("tab-latest-creations");
+    const topRatedTab = page.getByTestId("tab-top-rated");
     const bestsellersTab = page.getByTestId("tab-timeless-bestsellers");
     await expect(latestTab).toHaveAttribute("aria-selected", "true");
 
     // Product 1 (Noor) is visible
     await expect(page.getByTestId("product-card-prod-noor-band")).toBeVisible();
 
+    // Switch to Top Rated
+    await topRatedTab.click();
+    await expect(topRatedTab).toHaveAttribute("aria-selected", "true");
+    await expect(latestTab).toHaveAttribute("aria-selected", "false");
+    const topRatedCards = featured.locator('[data-testid^="product-card-top-"]');
+    await expect(topRatedCards).toHaveCount(4);
+    await expect(featured.locator('[data-testid^="product-rating-top-"]').first()).toContainText("5.0");
+
     // Switch to Bestsellers
     await bestsellersTab.click();
     await expect(bestsellersTab).toHaveAttribute("aria-selected", "true");
-    await expect(latestTab).toHaveAttribute("aria-selected", "false");
+    await expect(topRatedTab).toHaveAttribute("aria-selected", "false");
 
     // Bestseller product (Aarya Solitaire) is visible
     await expect(page.getByTestId("product-card-prod-aarya-solitaire")).toBeVisible();
@@ -202,6 +204,9 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
   });
 
   test("10. Showroom service cards trigger simulated demonstration modal without claiming live integration", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem("caratcraft_newsletter_modal_seen", "1");
+    });
     await page.goto("/");
     const services = page.getByTestId("services-showcase");
     await expect(services).toBeVisible();
@@ -220,6 +225,9 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
   });
 
   test("11. Customer Stories visibly display 'Fictional demonstration content' notice", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem("caratcraft_newsletter_modal_seen", "1");
+    });
     await page.goto("/");
     const testimonials = page.getByTestId("testimonial-slider");
     await expect(testimonials).toBeVisible();
@@ -240,6 +248,9 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
   });
 
   test("12. Editorial Journal previews educational articles with guide modal", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem("caratcraft_newsletter_modal_seen", "1");
+    });
     await page.goto("/");
     const journal = page.getByTestId("journal-preview");
     await expect(journal).toBeVisible();
@@ -259,6 +270,9 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
   });
 
   test("13. Luxury Footer renders 4 columns and supports mobile accordion collapse", async ({ page, isMobile }) => {
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem("caratcraft_newsletter_modal_seen", "1");
+    });
     await page.goto("/");
     const footer = page.getByTestId("luxury-footer");
     await expect(footer).toBeVisible();
@@ -305,4 +319,270 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
       expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1); // 1px rounding tolerance
     });
   }
+
+  test("15. HomeHero studio showcase displays bundled WebP product imagery and switches pieces cleanly", async ({ page }) => {
+    await page.goto("/");
+    const homeHero = page.getByTestId("home-hero");
+    await expect(homeHero).toBeVisible();
+
+    const mainImage = page.getByTestId("home-hero-main-image");
+    await expect(mainImage).toBeVisible();
+    await expect(mainImage).toHaveAttribute("loading", "lazy");
+    await expect(mainImage).toHaveAttribute("decoding", "async");
+    const initialAlt = await mainImage.getAttribute("alt");
+    expect(initialAlt && initialAlt.trim().length).toBeGreaterThan(25);
+    await expect(homeHero.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(homeHero.getByRole("link", { name: "Shop Collections" })).toBeVisible();
+
+    await expect
+      .poll(async () =>
+        mainImage.evaluate(
+          (img: HTMLImageElement) => img.complete && img.naturalWidth > 0
+        )
+      )
+      .toBe(true);
+
+    // Switch preview to Bridal Polki Choker
+    await page.getByTestId("home-hero-thumb-bridal").click();
+    await expect(homeHero.getByText("Rani Sahiba Heritage Polki Choker")).toBeVisible();
+    const switchedMainImage = page.getByTestId("home-hero-main-image");
+    await expect(switchedMainImage).toHaveAttribute("loading", "lazy");
+    const switchedAlt = await switchedMainImage.getAttribute("alt");
+    expect(switchedAlt).toContain("Rani Sahiba");
+    await expect
+      .poll(async () =>
+        switchedMainImage.evaluate(
+          (img: HTMLImageElement) => img.complete && img.naturalWidth > 0
+        )
+      )
+      .toBe(true);
+  });
+
+  test("16. Layout Navbar renders above HomeHero with Home, Collection, and Contact links", async ({ page }) => {
+    await page.goto("/");
+    const navbar = page.getByTestId("layout-navbar");
+    const homeHero = page.getByTestId("home-hero");
+
+    await expect(navbar).toBeVisible();
+    await expect(navbar.getByRole("link", { name: "Home", exact: true })).toHaveAttribute("href", withBase("/"));
+    await expect(navbar.getByRole("link", { name: "Collection", exact: true })).toHaveAttribute("href", withBase("/catalogue"));
+    await expect(navbar.getByRole("link", { name: "Contact", exact: true })).toHaveAttribute("href", withBase("/business-hub"));
+
+    const navbarAboveHero = await page.evaluate(() => {
+      const navEl = document.querySelector('[data-testid="layout-navbar"]');
+      const heroEl = document.querySelector('[data-testid="home-hero"]');
+      if (!navEl || !heroEl) return false;
+      return navEl.getBoundingClientRect().bottom <= heroEl.getBoundingClientRect().top + 1;
+    });
+    expect(navbarAboveHero).toBe(true);
+    await expect(homeHero).toBeVisible();
+  });
+
+  test("17. Layout Footer displays copyright, social links, and interactive newsletter sign-up", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem("caratcraft_newsletter_modal_seen", "1");
+    });
+    await page.goto("/");
+    const footer = page.getByTestId("luxury-footer");
+
+    await expect(footer.getByTestId("footer-copyright")).toContainText(/2026 Jawed Jewellers/i);
+    await expect(footer.getByTestId("footer-social-links")).toBeVisible();
+    await expect(footer.getByTestId("footer-social-instagram")).toBeVisible();
+    await expect(footer.getByTestId("footer-social-pinterest")).toBeVisible();
+    await expect(footer.getByTestId("footer-social-youtube")).toBeVisible();
+    await expect(footer.getByTestId("footer-social-x")).toBeVisible();
+
+    // Social click displays honest demo profile notice
+    await footer.getByTestId("footer-social-instagram").click();
+    await expect(footer.getByTestId("footer-social-notice")).toContainText("Instagram");
+
+    // Newsletter invalid input shows validation error
+    const emailInput = footer.getByTestId("footer-newsletter-input");
+    const submitBtn = footer.getByTestId("footer-newsletter-submit");
+    await emailInput.fill("invalid-email");
+    await submitBtn.click();
+    await expect(footer.getByTestId("footer-newsletter-error")).toBeVisible();
+
+    // Newsletter valid input shows confirmation notice
+    await emailInput.fill("atelier.guest@example.com");
+    await submitBtn.click();
+    await expect(footer.getByTestId("footer-newsletter-success")).toContainText("atelier.guest@example.com");
+  });
+
+  test("18. Breadcrumb navigation renders below Navbar and above HomeHero with semantic trail", async ({ page }) => {
+    await page.goto("/");
+    const breadcrumb = page.getByTestId("layout-breadcrumb");
+    await expect(breadcrumb).toBeVisible();
+    await expect(breadcrumb).toHaveAttribute("aria-label", "Breadcrumb");
+    await expect(breadcrumb).toHaveAttribute("data-route-path", "/");
+    await expect(breadcrumb.getByRole("link", { name: "Home", exact: true })).toHaveAttribute("href", withBase("/"));
+    await expect(breadcrumb.getByText("Fine Jewellery Atelier")).toHaveAttribute("aria-current", "page");
+
+    const jsonLdText = await page.getByTestId("breadcrumbs-jsonld").textContent();
+    expect(jsonLdText).toBeTruthy();
+    const parsedSchema = JSON.parse(jsonLdText!);
+    expect(parsedSchema["@type"]).toBe("BreadcrumbList");
+    expect(parsedSchema.itemListElement).toHaveLength(2);
+    expect(parsedSchema.itemListElement[0].name).toBe("Home");
+
+    const orderCorrect = await page.evaluate(() => {
+      const navEl = document.querySelector('[data-testid="layout-navbar"]');
+      const crumbEl = document.querySelector('[data-testid="layout-breadcrumb"]');
+      const heroEl = document.querySelector('[data-testid="home-hero"]');
+      if (!navEl || !crumbEl || !heroEl) return false;
+      const navRect = navEl.getBoundingClientRect();
+      const crumbRect = crumbEl.getBoundingClientRect();
+      const heroRect = heroEl.getBoundingClientRect();
+      return navRect.bottom <= crumbRect.top + 1 && crumbRect.bottom <= heroRect.top + 1;
+    });
+    expect(orderCorrect).toBe(true);
+  });
+
+  test("19. Navbar search bar filters products live by name and category and submits to catalogue", async ({ page }) => {
+    await page.goto("/");
+    const searchInput = page.getByTestId("navbar-search-input");
+    const categorySelect = page.getByTestId("navbar-category-select");
+
+    // Filter by product name
+    await searchInput.fill("Noor");
+    const resultsPanel = page.getByTestId("navbar-search-results");
+    await expect(resultsPanel).toBeVisible();
+    await expect(resultsPanel).toContainText("Noor Celestial Diamond Band");
+
+    // Clear and filter by category dropdown
+    await page.getByTestId("navbar-search-clear").click();
+    await expect(resultsPanel).not.toBeVisible();
+    await categorySelect.selectOption("earrings");
+    await expect(resultsPanel).toBeVisible();
+    await expect(resultsPanel).toContainText("Earrings");
+
+    // Submit search with query + category -> navigates to filtered catalogue route
+    await searchInput.fill("Diamond");
+    await page.getByTestId("navbar-search-submit").click();
+    await expect(page).toHaveURL(/\/catalogue\/earrings\?q=Diamond/);
+  });
+
+  test("20. FAQSection renders below FeaturedProducts with interactive accessible accordion", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem("caratcraft_newsletter_modal_seen", "1");
+    });
+    await page.goto("/");
+    const featured = page.getByTestId("featured-products");
+    const faqSection = page.getByTestId("faq-section");
+
+    await expect(featured).toBeVisible();
+    await expect(faqSection).toBeVisible();
+
+    const isBelowFeatured = await page.evaluate(() => {
+      const featEl = document.querySelector('[data-testid="featured-products"]');
+      const faqEl = document.querySelector('[data-testid="faq-section"]');
+      if (!featEl || !faqEl) return false;
+      return featEl.getBoundingClientRect().bottom <= faqEl.getBoundingClientRect().top + 1;
+    });
+    expect(isBelowFeatured).toBe(true);
+
+    // First FAQ item is expanded by default, second is collapsed
+    const firstTrigger = page.getByTestId("faq-trigger-hallmark-certification");
+    const firstPanel = page.getByTestId("faq-panel-hallmark-certification");
+    const secondTrigger = page.getByTestId("faq-trigger-pricing-transparency");
+    const secondPanel = page.getByTestId("faq-panel-pricing-transparency");
+
+    await expect(firstTrigger).toHaveAttribute("aria-expanded", "true");
+    await expect(firstPanel).toBeVisible();
+    await expect(secondTrigger).toHaveAttribute("aria-expanded", "false");
+    await expect(secondPanel).toBeHidden();
+
+    // Expand second item and collapse first item
+    await secondTrigger.click();
+    await expect(secondTrigger).toHaveAttribute("aria-expanded", "true");
+    await expect(secondPanel).toBeVisible();
+
+    await firstTrigger.click();
+    await expect(firstTrigger).toHaveAttribute("aria-expanded", "false");
+    await expect(firstPanel).toBeHidden();
+
+    // Expand All / Collapse All toggle works cleanly
+    const toggleAll = page.getByTestId("faq-toggle-all");
+    await toggleAll.click();
+    await expect(firstPanel).toBeVisible();
+    await expect(secondPanel).toBeVisible();
+    await expect(page.getByTestId("faq-panel-showroom-appointments")).toBeVisible();
+  });
+
+  test("21. NewsletterSignupModal triggers on scroll past FeaturedProducts and after 10s inactivity", async ({ page }) => {
+    // 1) Scroll past FeaturedProducts trigger
+    await page.goto("/", { waitUntil: "networkidle" });
+    const modalContent = page.getByTestId("newsletter-signup-modal");
+    await expect(modalContent).not.toBeVisible();
+
+    await page.evaluate(() => {
+      const featEl = document.querySelector('[data-testid="featured-products"]');
+      if (featEl) {
+        const y = window.scrollY + featEl.getBoundingClientRect().bottom + 240;
+        window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
+      }
+    });
+
+    await expect(modalContent).toBeVisible();
+    await expect(modalContent).toHaveAttribute("data-trigger-reason", "scroll");
+
+    // Validation error on invalid email
+    await page.getByTestId("newsletter-modal-input").fill("bad-email");
+    await page.getByTestId("newsletter-modal-submit").click();
+    await expect(page.getByTestId("newsletter-modal-error")).toBeVisible();
+
+    // Valid subscription
+    await page.getByTestId("newsletter-modal-input").fill("style.reader@example.com");
+    await page.getByTestId("newsletter-modal-submit").click();
+    await expect(page.getByTestId("newsletter-modal-success")).toContainText("style.reader@example.com");
+    await page.getByTestId("newsletter-modal-done").click();
+    await expect(modalContent).not.toBeVisible();
+
+    // 2) 10 seconds of inactivity trigger in a fresh top-of-page session state
+    await page.evaluate(() => {
+      window.sessionStorage.clear();
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    });
+    await page.clock.install();
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(modalContent).not.toBeVisible();
+
+    await page.clock.runFor(9000);
+    await expect(modalContent).not.toBeVisible();
+
+    await page.clock.runFor(1500);
+    await expect(modalContent).toBeVisible();
+    await expect(modalContent).toHaveAttribute("data-trigger-reason", "inactivity");
+  });
+
+  test("22. Dynamic SEO utility sets title, meta description, OpenGraph, and canonical tags on homepage", async ({ page }) => {
+    await page.goto("/");
+
+    const seoState = await page.evaluate(() => {
+      const getMeta = (selector: string) =>
+        document.head.querySelector(selector)?.getAttribute("content") ?? null;
+      return {
+        title: document.title,
+        description: getMeta('meta[name="description"]'),
+        ogTitle: getMeta('meta[property="og:title"]'),
+        ogDescription: getMeta('meta[property="og:description"]'),
+        ogSiteName: getMeta('meta[property="og:site_name"]'),
+        twitterCard: getMeta('meta[name="twitter:card"]'),
+        canonical:
+          document.head
+            .querySelector('link[rel="canonical"]')
+            ?.getAttribute("href") ?? null,
+      };
+    });
+
+    expect(seoState.title).toBe("Jawed Jewellers — Luxury Handcrafted Fine Jewellery");
+    expect(seoState.description).toContain("18KT & 22KT gold diamond bands");
+    expect(seoState.description!.length).toBeGreaterThanOrEqual(100);
+    expect(seoState.description!.length).toBeLessThanOrEqual(160);
+    expect(seoState.ogTitle).toBe(seoState.title);
+    expect(seoState.ogDescription).toBe(seoState.description);
+    expect(seoState.ogSiteName).toBe("Jawed Jewellers");
+    expect(seoState.twitterCard).toBe("summary_large_image");
+    expect(seoState.canonical).toMatch(/\/jawedjeweller\/?$/);
+  });
 });

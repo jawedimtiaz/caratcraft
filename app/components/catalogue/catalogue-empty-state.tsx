@@ -14,7 +14,7 @@ export const CatalogueEmptyState: React.FC<CatalogueEmptyStateProps> = ({
     >
       <div className="w-16 h-16 rounded-full bg-[#FAF8F5] border border-[#E2E8F0] flex items-center justify-center mb-4 text-[#B45309]">
         <svg
-          className="w-8 h-8 stroke-currentColor fill-none"
+          className="w-8 h-8 stroke-current fill-none"
           viewBox="0 0 24 24"
           strokeWidth="1.5"
           aria-hidden="true"
