@@ -167,3 +167,56 @@ When authorized to deploy the demo in Phase 10:
 
 
 
+
+
+---
+
+## 5.7 Release Configuration Reconciliation — 30 November 2026
+
+This section supersedes conflicting older statements in Sections 5.5 and 5.6.
+
+### Verified source configuration on GitHub `main`
+- Worker name: `caratcraft`
+- Worker entry: `./workers/app.ts`
+- Base path variable: `CARATCRAFT_BASE_PATH=/jawedjewellers`
+- Static assets binding: `ASSETS`
+- Vite base and React Router basename are derived from the same base-path environment variable, defaulting to `/jawedjewellers/`.
+- Worker path guard accepts the exact base path and descendants only. Static asset paths under the base are rewritten to the Assets binding.
+- The two exact route patterns remain commented in `wrangler.jsonc`; they have not been activated.
+
+### Current release workflow
+- `main` is the GitHub default and release branch.
+- `feat/gais-design-iterations` is the feature branch for reviewed GAIS exports.
+- `.github/workflows/ci.yml` runs quality and Playwright gates only. It contains no deployment action.
+- Never use GAIS force-push to replace GitHub history. Import GAIS export changes into the feature branch, inspect the diff, test, and merge via PR.
+
+### Release gate status
+| Gate | Status |
+|---|---|
+| Source-level subpath configuration | Present; source-reviewed |
+| Separate Worker name and entry | Present in Wrangler config |
+| Static Assets binding and rewrite | Present; source-reviewed |
+| Current main-head CI run | Must be freshly verified before release |
+| Local Wrangler preview and route/asset smoke tests | Not executed in this continuation |
+| Cloudflare route conflict review | Prior account inspection found no CaratCraft route; recheck immediately before activation |
+| Worker deployment | Not performed |
+| Exact route activation | Not performed; owner approval required |
+| Public URL verification | Not performed; do not claim live |
+
+### Mandatory pre-deploy commands
+Run from a clean checkout of the exact release commit:
+```bash
+npm ci
+npm run typecheck
+npm run lint
+npm run build
+CI=1 npm test
+npx wrangler dev --port 8787 --ip 127.0.0.1
+```
+The Playwright configuration starts a build and Wrangler preview itself; avoid accidentally reusing a stale server. Verify at minimum the base URL, catalogue, health endpoint, hashed asset requests, and an out-of-scope path returning 404.
+
+Only after all gates pass and explicit owner approval: deploy the isolated `caratcraft` Worker and activate only:
+- `lab.jawed.co.in/jawedjewellers`
+- `lab.jawed.co.in/jawedjewellers/*`
+
+Do not modify the existing Lab root Worker or `lab.jawed.co.in/kaushal*` route. Never configure `lab.jawed.co.in/jawedjewellers*`.
