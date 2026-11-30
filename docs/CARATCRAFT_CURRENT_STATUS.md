@@ -153,3 +153,23 @@ CaratCraft is an independent jewellery e-commerce demonstration platform built b
 1. Stop and deliver Phase 6.7E QA Discrepancy Review.
 2. Await owner review and authorization before modifying application code, test code, or executing commits.
 
+
+
+---
+
+## Release Handover Addendum — 30 November 2026
+
+This addendum supersedes earlier branch and deployment statements above where they conflict.
+
+- **Authoritative release branch:** `main`.
+- **GAIS iteration branch:** `feat/gais-design-iterations`; it has been fast-forwarded to the current `main` baseline and is now the safe branch for importing future GAIS exports.
+- **GitHub default branch:** `main`.
+- **CI workflow:** `.github/workflows/ci.yml` is merged into `main`. It runs typecheck, lint, production build and Playwright tests; it does not deploy.
+- **Current source deployment configuration:** `wrangler.jsonc` defines Worker `caratcraft`, entry `./workers/app.ts`, `CARATCRAFT_BASE_PATH=/jawedjewellers`, and `ASSETS` binding. Exact route declarations remain commented.
+- **Worker request boundary:** `workers/app.ts` handles only the configured base path and its descendants; unrelated paths return 404. Asset requests are rewritten to the root paths in the Worker Assets binding.
+- **Live status:** NOT DEPLOYED. No CaratCraft Worker has been created/deployed and no CaratCraft Cloudflare route has been activated. Existing Lab root and Kaushal route remain out of scope.
+- **Fresh verification in this continuation:** GitHub source files and branch metadata were inspected. No local build, test suite, Wrangler deployment, or public URL smoke test was executed in this session.
+- **Outstanding release gates:** run fresh CI on the current main head; execute local Wrangler/workerd preview with subpath path and asset checks; inspect Cloudflare route/zone rules; obtain explicit deployment approval; then deploy the isolated Worker and activate only the two exact routes.
+- **GAIS safety:** Never force-push the old `phase-6.5.6-audit` branch. Export GAIS work and import it to `feat/gais-design-iterations`, review the diff, run checks, and merge through a PR.
+
+Earlier historical test totals remain historical evidence and must not be described as a fresh test run on the current release head.
