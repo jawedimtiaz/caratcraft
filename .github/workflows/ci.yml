@@ -3,10 +3,10 @@ name: CaratCraft CI
 on:
   pull_request:
     branches:
-      - phase-6.5.6-audit
+      - main
   push:
     branches:
-      - phase-6.5.6-audit
+      - main
   workflow_dispatch:
 
 permissions:
