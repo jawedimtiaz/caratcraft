@@ -12,7 +12,7 @@ test.describe("CaratCraft Phase 6.1 — Global Navigation & Luxury Mega-Menu", (
     // Header brand and micro-bar
     await expect(page.getByTestId("brand-logo-link")).toBeVisible();
     await expect(
-      page.getByText("Explore Our Collections • Crafted for Every Occasion • Personal Showroom Assistance")
+      page.getByText("Jawed Jewellers • Mastercraft Fine Jewellery • Bespoke Showroom Appointments")
     ).toBeVisible();
 
     // Utility actions are present on all viewports

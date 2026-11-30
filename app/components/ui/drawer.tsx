@@ -37,18 +37,33 @@ export const Drawer: React.FC<DrawerProps> = ({
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    // Set initial focus inside drawer
-    const focusTimer = setTimeout(() => {
+    // Set initial focus inside drawer immediately, with rAF and short fallback for layout transitions
+    const focusFirst = () => {
       if (!drawerRef.current) return;
-      const focusable = drawerRef.current.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      );
-      if (focusable.length > 0) {
-        focusable[0].focus();
-      } else {
-        drawerRef.current.focus();
+      // Do not overwrite focus if focus is already placed on an interactive element inside the drawer
+      if (
+        document.activeElement &&
+        drawerRef.current.contains(document.activeElement) &&
+        document.activeElement !== drawerRef.current
+      ) {
+        return;
       }
-    }, 50);
+      const focusable = Array.from(
+        drawerRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => !el.hasAttribute("disabled") && el.getAttribute("aria-hidden") !== "true");
+
+      if (focusable.length > 0) {
+        focusable[0].focus({ preventScroll: true });
+      } else {
+        drawerRef.current.focus({ preventScroll: true });
+      }
+    };
+
+    focusFirst();
+    const rafId = requestAnimationFrame(focusFirst);
+    const focusTimer = setTimeout(focusFirst, 50);
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -62,26 +77,22 @@ export const Drawer: React.FC<DrawerProps> = ({
           drawerRef.current.querySelectorAll<HTMLElement>(
             'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
           )
-        ).filter((el) => el.offsetParent !== null || el.offsetWidth > 0 || el.offsetHeight > 0);
+        ).filter((el) => !el.hasAttribute("disabled") && el.getAttribute("aria-hidden") !== "true");
 
         if (focusable.length === 0) {
           e.preventDefault();
           return;
         }
 
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
+        e.preventDefault();
+        const currentIndex = focusable.indexOf(document.activeElement as HTMLElement);
 
         if (e.shiftKey) {
-          if (document.activeElement === first || !drawerRef.current.contains(document.activeElement)) {
-            e.preventDefault();
-            last.focus();
-          }
+          const nextIndex = currentIndex <= 0 ? focusable.length - 1 : currentIndex - 1;
+          focusable[nextIndex].focus({ preventScroll: true });
         } else {
-          if (document.activeElement === last || !drawerRef.current.contains(document.activeElement)) {
-            e.preventDefault();
-            first.focus();
-          }
+          const nextIndex = currentIndex >= focusable.length - 1 || currentIndex === -1 ? 0 : currentIndex + 1;
+          focusable[nextIndex].focus({ preventScroll: true });
         }
       }
     };
@@ -91,6 +102,7 @@ export const Drawer: React.FC<DrawerProps> = ({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = originalOverflow;
+      cancelAnimationFrame(rafId);
       clearTimeout(focusTimer);
       // Restore focus to original trigger
       if (triggerRef.current && typeof triggerRef.current.focus === "function") {

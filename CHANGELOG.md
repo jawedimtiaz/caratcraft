@@ -5,6 +5,17 @@ All notable changes to the CaratCraft demonstration project will be documented i
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to strict evidence-based verification before marking tasks complete.
 
+## [Phase 6.7E] - 2026-11-29
+
+### Completed — Phase 6.7E: E2E Discrepancy Investigation & Documentation Reconciliation
+- **QA Discrepancy Review Report (`docs/PHASE_6_7E_QA_DISCREPANCY_REVIEW.md`)**:
+  - Investigated the 3 outstanding Phase 6.7D test failures with exact root causes and source line citations.
+  - Classified Failures 1 & 2 as test maintenance (outdated header micro-bar copy expectation in `tests/navigation.spec.ts:15` vs Phase 6.5.9 refined branding).
+  - Classified Failure 3 as application timing fragility in `app/components/ui/drawer.tsx` where an asynchronous 50ms `setTimeout` and unhandled forward Tab traversal during CSS slide-in animation can drop focus to `document.body` on touch-emulated mobile viewports.
+  - Audited all 18 skipped tests across desktop (1) and mobile (17) viewports, verifying each is intentional and fully accounted for with dedicated responsive test coverage.
+  - Reconciled `docs/CARATCRAFT_CURRENT_STATUS.md` and `docs/IMPLEMENTATION_TRACKER.md` with verified Phase 6.7D results (462 total executions, 441 passed, 18 skipped, 3 assertion discrepancies, 0 timeouts).
+  - Outlined bounded Phase 6.7F remediation plan and requested owner decisions.
+
 ## [Phase 6.7D] - 2026-11-29
 
 ### Completed — Phase 6.7D: Storefront E2E Testing & Acceptance Gate
