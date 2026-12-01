@@ -193,6 +193,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 import { GA4Tracker } from "~/components/analytics/GA4Tracker";
+import { SEOManager } from "~/components/layout/SEOManager";
+import { PageTransition } from "~/components/layout/PageTransition";
+import { ToastProvider } from "~/context/toast-context";
 
 export default function App() {
   return (
@@ -200,13 +203,19 @@ export default function App() {
       <CartProvider>
         <CartUIProvider>
           <CompareProvider>
-            <GA4Tracker />
-            <Outlet />
-            <MiniCartDrawer />
-            <ProductCompareDrawer />
-            <BackToTopButton />
-            <ChatWithUsWidget />
-            <NewsletterSignupModal />
+            <ToastProvider>
+              <SEOManager>
+                <GA4Tracker />
+                <PageTransition>
+                  <Outlet />
+                </PageTransition>
+                <MiniCartDrawer />
+                <ProductCompareDrawer />
+                <BackToTopButton />
+                <ChatWithUsWidget />
+                <NewsletterSignupModal />
+              </SEOManager>
+            </ToastProvider>
           </CompareProvider>
         </CartUIProvider>
       </CartProvider>

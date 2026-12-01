@@ -106,6 +106,27 @@ export function buildPageMeta(input: SeoMetadataInput): MetaDescriptor[] {
   return descriptors;
 }
 
+/**
+ * Convenience helper function that accepts a title and description
+ * and returns a standard object of meta descriptors including OpenGraph and Twitter tags.
+ */
+export function getMetaTags(title: string, description: string): Record<string, string>[] {
+  const pageMeta = buildPageMeta({ title, description });
+  return pageMeta.map((descriptor) => {
+    const entry: Record<string, string> = {};
+    if ("title" in descriptor && typeof descriptor.title === "string") {
+      entry.title = descriptor.title;
+    } else if ("name" in descriptor && typeof descriptor.name === "string" && typeof descriptor.content === "string") {
+      entry.name = descriptor.name;
+      entry.content = descriptor.content;
+    } else if ("property" in descriptor && typeof descriptor.property === "string" && typeof descriptor.content === "string") {
+      entry.property = descriptor.property;
+      entry.content = descriptor.content;
+    }
+    return entry;
+  });
+}
+
 function upsertMetaTag(
   attrName: "name" | "property",
   attrValue: string,
