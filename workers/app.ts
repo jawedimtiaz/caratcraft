@@ -41,7 +41,7 @@ function applySecurityHeaders(
   if (options.isDocument) {
     const csp = options.isProduction
       ? `${CARATCRAFT_CSP}; frame-ancestors 'self'`
-      : CARATCRAFT_CSP;
+      : CARATCRAFT_CSP.replace("connect-src 'self'", "connect-src 'self' ws: wss:");
     headers.set("Content-Security-Policy", csp);
   }
 

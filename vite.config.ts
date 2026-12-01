@@ -13,25 +13,39 @@ function normalizeBase(rawBase: string | undefined): string {
 }
 
 function devRootRedirectPlugin(base: string): Plugin {
+  const baseNoSlash = base.endsWith("/") ? base.slice(0, -1) : base;
+  const redirectMiddleware = (
+    req: { url?: string },
+    res: {
+      statusCode: number;
+      setHeader: (name: string, value: string) => void;
+      end: () => void;
+    },
+    next: () => void,
+  ) => {
+    const reqPath = (req.url ?? "/").split("?")[0];
+    if (
+      reqPath === "/" ||
+      reqPath === "/index.html" ||
+      reqPath === baseNoSlash
+    ) {
+      res.statusCode = 302;
+      res.setHeader("Location", base);
+      res.end();
+      return;
+    }
+    next();
+  };
+
   return {
     name: "caratcraft-dev-root-redirect",
     configureServer(server) {
       if (base === "/") return;
-      const baseNoSlash = base.endsWith("/") ? base.slice(0, -1) : base;
-      server.middlewares.use((req, res, next) => {
-        const reqPath = (req.url ?? "/").split("?")[0];
-        if (
-          reqPath === "/" ||
-          reqPath === "/index.html" ||
-          reqPath === baseNoSlash
-        ) {
-          res.statusCode = 302;
-          res.setHeader("Location", base);
-          res.end();
-          return;
-        }
-        next();
-      });
+      server.middlewares.use(redirectMiddleware);
+    },
+    configurePreviewServer(server) {
+      if (base === "/") return;
+      server.middlewares.use(redirectMiddleware);
     },
   };
 }
