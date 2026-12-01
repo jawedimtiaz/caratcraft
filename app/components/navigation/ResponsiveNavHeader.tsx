@@ -2,7 +2,7 @@ import * as React from "react";
 import { Link, useLocation } from "react-router";
 
 export interface PrimaryNavItem {
-  id: "home" | "shop" | "about" | "contact";
+  id: "home" | "shop" | "orders" | "track-order" | "about" | "contact";
   label: string;
   to: string;
 }
@@ -10,6 +10,8 @@ export interface PrimaryNavItem {
 export const PRIMARY_NAV_ITEMS: PrimaryNavItem[] = [
   { id: "home", label: "Home", to: "/" },
   { id: "shop", label: "Shop", to: "/catalogue" },
+  { id: "orders", label: "My Orders", to: "/#my-orders" },
+  { id: "track-order", label: "Track Order", to: "/track-order" },
   { id: "about", label: "About", to: "/#about" },
   { id: "contact", label: "Contact", to: "/business-hub" },
 ];
@@ -29,13 +31,25 @@ function isNavItemActive(
   const withoutBase = pathname.replace(/^\/jawedjeweller(?=\/|$)/, "");
   const normalizedPath = withoutBase.replace(/\/+$/, "") || "/";
   if (item.id === "home") {
-    return normalizedPath === "/" && hash !== "#about";
+    return normalizedPath === "/" && hash !== "#about" && hash !== "#my-orders";
   }
   if (item.id === "shop") {
     return (
       normalizedPath === "/catalogue" ||
       normalizedPath.startsWith("/catalogue/") ||
       normalizedPath.startsWith("/product/")
+    );
+  }
+  if (item.id === "orders") {
+    return (
+      normalizedPath === "/orders" ||
+      (normalizedPath === "/" && hash === "#my-orders")
+    );
+  }
+  if (item.id === "track-order") {
+    return (
+      normalizedPath === "/track-order" ||
+      normalizedPath.startsWith("/track-order/")
     );
   }
   if (item.id === "about") {
@@ -55,6 +69,19 @@ export const ResponsiveNavHeader: React.FC<ResponsiveNavHeaderProps> = ({
 }) => {
   const location = useLocation();
 
+  const handleLinkClick = (to: string) => {
+    onNavigate?.();
+    if (typeof document !== "undefined" && to.startsWith("/#")) {
+      const targetId = to.slice(2);
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        window.setTimeout(() => {
+          targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 30);
+      }
+    }
+  };
+
   if (variant === "mobile") {
     return (
       <nav
@@ -72,7 +99,7 @@ export const ResponsiveNavHeader: React.FC<ResponsiveNavHeaderProps> = ({
               <li key={item.id}>
                 <Link
                   to={item.to}
-                  onClick={onNavigate}
+                  onClick={() => handleLinkClick(item.to)}
                   aria-current={active ? "page" : undefined}
                   data-testid={`mobile-nav-link-${item.id}`}
                   className={`flex items-center justify-center min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] ${
@@ -104,7 +131,7 @@ export const ResponsiveNavHeader: React.FC<ResponsiveNavHeaderProps> = ({
             <li key={item.id}>
               <Link
                 to={item.to}
-                onClick={onNavigate}
+                onClick={() => handleLinkClick(item.to)}
                 aria-current={active ? "page" : undefined}
                 data-testid={`header-nav-link-${item.id}`}
                 className={`relative inline-flex items-center min-h-[44px] px-1 text-xs lg:text-sm font-medium tracking-wide transition-colors duration-150 whitespace-nowrap shrink-0 underline-offset-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] rounded-xs ${

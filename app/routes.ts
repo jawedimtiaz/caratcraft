@@ -10,4 +10,6 @@ export default [
   route("product/:slug", "routes/product.tsx"),
   route("wishlist", "routes/wishlist.tsx"),
   route("bag", "routes/bag.tsx"),
+  route("orders", "routes/orders.tsx"),
+  route("track-order/:orderNumber?", "routes/track-order.tsx"),
 ] satisfies RouteConfig;

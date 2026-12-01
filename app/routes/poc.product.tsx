@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { Route } from "./+types/poc.product";
 import { Link } from "react-router";
+import { Breadcrumbs } from "~/components/layout/Breadcrumbs";
+import { ProductShareButton } from "~/components/pdp/ProductShareButton";
 
 export function meta() {
   return [
@@ -151,6 +153,8 @@ export default function ProductPOC({ loaderData }: Route.ComponentProps) {
         </div>
       </header>
 
+      <Breadcrumbs variant="light" testId="poc-product-breadcrumbs" />
+
       {/* Main product showcase */}
       <main className="mx-auto max-w-5xl px-6 py-10">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
@@ -180,9 +184,24 @@ export default function ProductPOC({ loaderData }: Route.ComponentProps) {
 
           {/* Product Details & Variant Configuration Column */}
           <div className="flex flex-col">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-700">
-              {product.collection} &bull; {product.category}
-            </span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-700">
+                {product.collection} &bull; {product.category}
+              </span>
+              <ProductShareButton
+                productTitle={product.title}
+                productSubtitle={`${activeVariant.name} • ${product.tagline}`}
+                productUrl="/poc/product"
+                productImageUrl={
+                  activeVariant.color === "Rose"
+                    ? "/jawedjeweller/assets/products/prod-r16.webp"
+                    : "/jawedjeweller/assets/products/prod-r01.webp"
+                }
+                priceFormatted={`₹${activeVariant.totalPrice.toLocaleString("en-IN")}`}
+                sku={product.sku}
+                testIdPrefix="pdp-share"
+              />
+            </div>
             <h1
               data-testid="product-title"
               className="mt-2 text-3xl font-serif font-bold text-neutral-900"

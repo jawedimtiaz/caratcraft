@@ -4,7 +4,8 @@
  */
 
 import * as React from "react";
-import { Link } from "react-router";
+import { Breadcrumbs, formatSegmentLabel } from "~/components/layout/Breadcrumbs";
+import { ProductShareButton } from "~/components/pdp/ProductShareButton";
 import type { ProductDetail } from "~/types/product-detail";
 
 interface ProductHeaderInfoProps {
@@ -12,41 +13,23 @@ interface ProductHeaderInfoProps {
 }
 
 export const ProductHeaderInfo: React.FC<ProductHeaderInfoProps> = ({ product }) => {
-  const categoryTitle =
-    product.category.charAt(0).toUpperCase() + product.category.slice(1);
+  const categoryTitle = formatSegmentLabel(product.category);
 
   return (
     <div className="flex flex-col gap-2.5 w-full">
-      {/* Semantic Breadcrumb Navigation */}
-      <nav
-        aria-label="Breadcrumb"
-        data-testid="pdp-breadcrumbs"
-        className="flex items-center gap-1.5 text-xs text-[#64748B] overflow-x-auto whitespace-nowrap scrollbar-none py-1"
-      >
-        <Link to="/" className="hover:text-[#B45309] transition-colors">
-          Home
-        </Link>
-        <span aria-hidden="true">/</span>
-        <Link to="/catalogue" className="hover:text-[#B45309] transition-colors">
-          Jewellery
-        </Link>
-        <span aria-hidden="true">/</span>
-        <Link
-          to={`/catalogue/${product.category}`}
-          className="hover:text-[#B45309] transition-colors"
-        >
-          {categoryTitle}
-        </Link>
-        <span aria-hidden="true">/</span>
-        <span
-          aria-current="page"
-          className="text-[#0F172A] font-medium truncate max-w-[200px] sm:max-w-none"
-        >
-          {product.title}
-        </span>
-      </nav>
+      {/* Unified Semantic Breadcrumb Navigation */}
+      <Breadcrumbs
+        testId="pdp-breadcrumbs"
+        variant="inline"
+        items={[
+          { label: "Home", to: "/" },
+          { label: "Jewellery", to: "/catalogue" },
+          { label: categoryTitle, to: `/catalogue/${product.category}` },
+          { label: product.title },
+        ]}
+      />
 
-      {/* Merchandising & Collection Badges */}
+      {/* Merchandising & Collection Badges + Share Button */}
       <div className="flex items-center gap-2 flex-wrap pt-1">
         {product.badge && (
           <span
@@ -64,12 +47,23 @@ export const ProductHeaderInfo: React.FC<ProductHeaderInfoProps> = ({ product })
             {product.collection} Collection
           </span>
         )}
-        <span
-          data-testid="pdp-sku-badge"
-          className="text-xs font-mono text-[#64748B] ml-auto"
-        >
-          SKU: {product.sku}
-        </span>
+        <div className="ml-auto flex items-center gap-2.5">
+          <span
+            data-testid="pdp-sku-badge"
+            className="text-xs font-mono text-[#64748B]"
+          >
+            SKU: {product.sku}
+          </span>
+          <ProductShareButton
+            productTitle={product.title}
+            productSubtitle={product.subtitle}
+            productSlug={product.slug}
+            productImageUrl={product.images.primary}
+            priceFormatted={`₹${product.price.toLocaleString("en-IN")}`}
+            sku={product.sku}
+            testIdPrefix="pdp-share"
+          />
+        </div>
       </div>
 
       {/* Primary H1 Product Title */}

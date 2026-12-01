@@ -18,6 +18,8 @@ import { FAQSection } from "~/components/home/FAQSection";
 import { ServicesShowcase } from "~/components/home/services-showcase";
 import { TestimonialSlider } from "~/components/home/testimonial-slider";
 import { JournalPreview } from "~/components/home/journal-preview";
+import { MyOrdersSection } from "~/components/home/MyOrdersSection";
+import { TrackOrderSection } from "~/components/home/TrackOrderSection";
 import { NewsletterSignupModal } from "~/components/home/NewsletterSignupModal";
 import { Footer } from "~/components/layout/Footer";
 import {
@@ -123,6 +125,16 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             SECTION 9 — EDITORIAL JOURNAL & JEWELLERY GUIDES
             ========================================================================= */}
         <JournalPreview />
+
+        {/* =========================================================================
+            SECTION 9A — MY ORDERS PURCHASE ARCHIVE TABLE
+            ========================================================================= */}
+        <MyOrdersSection />
+
+        {/* =========================================================================
+            SECTION 9B — TRACK ORDER STATUS LOOKUP
+            ========================================================================= */}
+        <TrackOrderSection />
 
         {/* =========================================================================
             POC ARCHITECTURE VERIFICATION STRIP (Preserves smoke test regression)

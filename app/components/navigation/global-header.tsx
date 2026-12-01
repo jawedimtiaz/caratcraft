@@ -9,6 +9,7 @@ import { MegaMenu } from "./mega-menu";
 import { SearchOverlay } from "./search-overlay";
 import { MobileNavDrawer } from "./mobile-nav-drawer";
 import { ResponsiveNavHeader } from "./ResponsiveNavHeader";
+import { HeaderSearchBar } from "./HeaderSearchBar";
 
 export interface GlobalHeaderProps {
   badgeText?: string;
@@ -196,6 +197,31 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
               <span>Business Hub &rarr;</span>
             </Link>
           </div>
+        </div>
+
+        {/* 2B. Inline Header Product Search Bar (Search by Name or Type) */}
+        <div className="pb-3 pt-0.5 border-t border-neutral-100/80 flex items-center justify-between gap-2 sm:gap-4">
+          <Link
+            to="/#my-orders"
+            onClick={() => {
+              if (typeof document !== "undefined") {
+                const targetEl = document.getElementById("my-orders");
+                if (targetEl) {
+                  window.setTimeout(() => {
+                    targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }, 30);
+                }
+              }
+            }}
+            data-testid="header-mobile-my-orders-link"
+            className="md:hidden inline-flex items-center justify-center min-h-[40px] px-3 py-1.5 rounded-lg border border-neutral-300 bg-[#FAF8F5] hover:border-[#064e3b] text-xs font-semibold text-[#064e3b] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309]"
+          >
+            My Orders
+          </Link>
+          <span className="hidden lg:inline text-[11px] font-medium text-neutral-500 tracking-wide whitespace-nowrap">
+            Quick Catalogue Finder &bull; Search by Piece Name, Metal, or Jewelry Type
+          </span>
+          <HeaderSearchBar className="w-full lg:max-w-md xl:max-w-lg ml-auto" />
         </div>
 
         {/* 3. Desktop Category Navigation Bar */}
