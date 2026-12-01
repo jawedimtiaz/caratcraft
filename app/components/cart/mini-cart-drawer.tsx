@@ -11,6 +11,7 @@ import { useCartUI } from "~/context/cart-ui-context";
 import { formatCurrencyINR } from "~/utils/product-pricing";
 import { CartEmptyState } from "./cart-empty-state";
 import { CartLineItem } from "./cart-line-item";
+import { LoyaltyBadge } from "~/components/home/LoyaltyBadge";
 
 export const MiniCartDrawer: React.FC = () => {
   const { items, summary, isHydrated, updateQuantity, removeFromCart } = useCart();
@@ -34,6 +35,12 @@ export const MiniCartDrawer: React.FC = () => {
       footer={
           isHydrated && items.length > 0 ? (
             <div className="flex flex-col gap-3 w-full">
+              {/* Loyalty Reward Prompt Badge */}
+              <div className="bg-amber-50/70 border border-amber-200/80 rounded-xl p-2.5 flex items-center justify-between text-xs">
+                <span className="font-medium text-amber-900">Jawed Privilege Club</span>
+                <LoyaltyBadge points={4850} tierName="Gold Tier" variant="compact" />
+              </div>
+
               {/* Summary Metrics */}
               <div className="flex flex-col gap-1.5 text-xs text-[#475569] border-b border-[#F1F5F9] pb-2.5">
                 <div className="flex justify-between items-center">
