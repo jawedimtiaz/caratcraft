@@ -268,10 +268,8 @@ export const TestimonialSlider: React.FC = () => {
           <div
             data-testid="testimonial-slider-controls"
             data-revealed={isRevealed ? "true" : "false"}
-            className={`mt-8 flex items-center justify-between max-w-md mx-auto transition-[opacity,transform] duration-700 delay-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:translate-y-0 ${
-              isRevealed
-                ? "opacity-100 translate-y-0"
-                : "opacity-0 translate-y-6"
+            className={`mt-8 flex items-center justify-between max-w-md mx-auto transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:opacity-100 ${
+              isRevealed ? "opacity-100" : "opacity-95"
             }`}
           >
             <div

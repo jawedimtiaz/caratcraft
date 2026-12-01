@@ -643,7 +643,7 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
 
                     {/* Single subtle badge */}
                     {item.badge && (
-                      <span className="pointer-events-none absolute top-2 left-2 inline-flex items-center rounded-sm bg-[#064e3b] px-2 py-0.5 text-[10px] font-semibold text-white tracking-wide shadow-xs">
+                      <span className="pointer-events-none absolute top-2 left-2 z-20 inline-flex items-center rounded-sm bg-[#064e3b] px-2 py-0.5 text-[10px] font-semibold text-white tracking-wide shadow-xs">
                         {item.badge}
                       </span>
                     )}
@@ -659,7 +659,7 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
                           : `Save ${item.name} to Wishlist`
                       }
                       aria-pressed={saved}
-                      className={`absolute top-2 right-2 flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full shadow-xs transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] cursor-pointer ${
+                      className={`absolute top-2 right-2 z-20 flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full shadow-xs transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] cursor-pointer ${
                         saved
                           ? "bg-rose-50/95 text-[#DC2626] border border-[#DC2626]/30 ring-2 ring-[#DC2626]/15"
                           : "bg-white/95 hover:bg-white text-neutral-600 hover:text-[#DC2626] border border-neutral-200/80"

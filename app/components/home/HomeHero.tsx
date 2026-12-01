@@ -297,7 +297,8 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
                   alt={activePiece.imageAlt}
                   width={800}
                   height={800}
-                  loading="lazy"
+                  loading="eager"
+                  fetchPriority="high"
                   decoding="async"
                   referrerPolicy="no-referrer"
                   onError={() => handleImageError(activePiece.id)}

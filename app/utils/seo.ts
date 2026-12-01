@@ -172,7 +172,6 @@ export function applyDocumentSeo(input: SeoMetadataInput): void {
   }
 
   if (typeof input.priceAmount === "number") {
-    upsertMetaTag("product:price:amount" as "property", "product:price:amount", String(input.priceAmount));
     upsertMetaTag("property", "product:price:amount", String(input.priceAmount));
     upsertMetaTag("property", "product:price:currency", input.priceCurrency ?? "INR");
   }
