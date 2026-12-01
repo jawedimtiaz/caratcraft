@@ -192,12 +192,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
+import { GA4Tracker } from "~/components/analytics/GA4Tracker";
+
 export default function App() {
   return (
     <WishlistProvider>
       <CartProvider>
         <CartUIProvider>
           <CompareProvider>
+            <GA4Tracker />
             <Outlet />
             <MiniCartDrawer />
             <ProductCompareDrawer />
