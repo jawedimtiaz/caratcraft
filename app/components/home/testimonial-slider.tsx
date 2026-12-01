@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { Container } from "~/components/layout/container";
 import { CUSTOMER_TESTIMONIALS } from "~/data/homepage";
 import type { CustomerTestimonial } from "~/types/homepage";
+import { useScrollReveal } from "~/utils/use-scroll-reveal";
 
 interface StarRatingProps {
   rating: number;
@@ -49,12 +50,23 @@ const StarRating: React.FC<StarRatingProps> = ({
   );
 };
 
+const TESTIMONIAL_STAGGER_CLASSES = [
+  "delay-75",
+  "delay-150",
+  "delay-200",
+] as const;
+
 export const TestimonialSlider: React.FC = () => {
   const [currentIndex, setCurrentIndex] = React.useState<number>(0);
   const [isPaused, setIsPaused] = React.useState<boolean>(false);
   const [prefersReducedMotion, setPrefersReducedMotion] =
     React.useState<boolean>(false);
   const total = CUSTOMER_TESTIMONIALS.length;
+
+  const { ref: sectionRef, isRevealed } = useScrollReveal<HTMLElement>({
+    threshold: 0.12,
+    rootMargin: "0px 0px -32px 0px",
+  });
 
   React.useEffect(() => {
     if (typeof window === "undefined") return;
@@ -103,7 +115,10 @@ export const TestimonialSlider: React.FC = () => {
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby="customer-testimonials-heading"
+      data-scroll-reveal="fade-slide-up"
+      data-revealed={isRevealed ? "true" : "false"}
       className="relative py-16 sm:py-20 bg-[#061A14] text-white border-b border-amber-200/15 font-sans overflow-hidden"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
@@ -120,8 +135,16 @@ export const TestimonialSlider: React.FC = () => {
 
       <Container size="lg">
         <div className="relative">
-          {/* Editorial Section Header */}
-          <div className="max-w-2xl mx-auto text-center mb-10 sm:mb-12">
+          {/* Editorial Section Header with Scroll Reveal */}
+          <div
+            data-testid="testimonial-slider-header"
+            data-revealed={isRevealed ? "true" : "false"}
+            className={`max-w-2xl mx-auto text-center mb-10 sm:mb-12 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[opacity,transform] motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:translate-y-0 ${
+              isRevealed
+                ? "opacity-100 translate-y-0"
+                : "opacity-0 translate-y-6"
+            }`}
+          >
             <p className="font-sans text-xs font-medium tracking-[0.14em] text-amber-200/90">
               Client Reflections · Fictional demonstration content
             </p>
@@ -160,15 +183,23 @@ export const TestimonialSlider: React.FC = () => {
             {CUSTOMER_TESTIMONIALS.map(
               (testimonial: CustomerTestimonial, idx: number) => {
                 const isActive = idx === currentIndex;
+                const staggerClass =
+                  TESTIMONIAL_STAGGER_CLASSES[idx] ?? "delay-150";
+
                 return (
                   <article
                     key={testimonial.id}
                     data-testid={`testimonial-card-${testimonial.id}`}
                     data-active={isActive ? "true" : "false"}
+                    data-revealed={isRevealed ? "true" : "false"}
                     onClick={() => setCurrentIndex(idx)}
                     className={`${
                       isActive ? "flex" : "hidden md:flex"
-                    } flex-col justify-between rounded-xl p-6 sm:p-7 border transition-all duration-200 motion-reduce:transition-none cursor-pointer ${
+                    } flex-col justify-between rounded-xl p-6 sm:p-7 border transition-[opacity,transform,background-color,border-color,box-shadow] duration-700 ${staggerClass} ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[opacity,transform] motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:translate-y-0 cursor-pointer ${
+                      isRevealed
+                        ? "opacity-100 translate-y-0"
+                        : "opacity-0 translate-y-8"
+                    } ${
                       isActive
                         ? "bg-white/[0.08] border-amber-300/60 shadow-xl"
                         : "bg-white/[0.03] border-white/12 hover:border-white/30 hover:bg-white/[0.06]"
@@ -234,7 +265,15 @@ export const TestimonialSlider: React.FC = () => {
           </div>
 
           {/* Accessible Navigation Controls (Slide Dots + Prev/Next) */}
-          <div className="mt-8 flex items-center justify-between max-w-md mx-auto">
+          <div
+            data-testid="testimonial-slider-controls"
+            data-revealed={isRevealed ? "true" : "false"}
+            className={`mt-8 flex items-center justify-between max-w-md mx-auto transition-[opacity,transform] duration-700 delay-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:translate-y-0 ${
+              isRevealed
+                ? "opacity-100 translate-y-0"
+                : "opacity-0 translate-y-6"
+            }`}
+          >
             <div
               className="flex items-center gap-1"
               role="tablist"
@@ -315,3 +354,4 @@ export const TestimonialSlider: React.FC = () => {
     </section>
   );
 };
+

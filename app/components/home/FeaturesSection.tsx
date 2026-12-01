@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Link } from "react-router";
 import { Container } from "~/components/layout/container";
+import { useScrollReveal } from "~/utils/use-scroll-reveal";
 
 interface JewelleryFeatureItem {
   id: string;
@@ -96,17 +97,35 @@ const JEWELLERY_FEATURES: JewelleryFeatureItem[] = [
   },
 ];
 
+const STAGGER_DELAY_CLASSES = ["delay-75", "delay-150", "delay-200"] as const;
+
 export const FeaturesSection: React.FC = () => {
+  const { ref: sectionRef, isRevealed } = useScrollReveal<HTMLElement>({
+    threshold: 0.12,
+    rootMargin: "0px 0px -32px 0px",
+  });
+
   return (
     <section
+      ref={sectionRef}
       id="about"
       aria-labelledby="features-section-heading"
-      className="scroll-mt-20 bg-[#FCFBF9] text-[#0F172A] border-b border-neutral-200/80 py-12 sm:py-16 font-sans"
+      data-scroll-reveal="fade-slide-up"
+      data-revealed={isRevealed ? "true" : "false"}
+      className="scroll-mt-20 bg-[#FCFBF9] text-[#0F172A] border-b border-neutral-200/80 py-12 sm:py-16 font-sans overflow-hidden"
       data-testid="features-section"
     >
       <Container size="lg">
-        {/* Editorial Section Header */}
-        <div className="max-w-2xl mx-auto text-center">
+        {/* Editorial Section Header with Scroll Reveal */}
+        <div
+          data-testid="features-section-header"
+          data-revealed={isRevealed ? "true" : "false"}
+          className={`max-w-2xl mx-auto text-center transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[opacity,transform] motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:translate-y-0 ${
+            isRevealed
+              ? "opacity-100 translate-y-0"
+              : "opacity-0 translate-y-6"
+          }`}
+        >
           <p className="font-sans text-xs font-semibold tracking-[0.16em] text-[#B45309]">
             Features
           </p>
@@ -123,71 +142,81 @@ export const FeaturesSection: React.FC = () => {
           </p>
         </div>
 
-        {/* Three-Pillar Feature Grid */}
+        {/* Three-Pillar Feature Grid with Staggered Slide-Up Reveal */}
         <div className="mt-9 sm:mt-11 grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-          {JEWELLERY_FEATURES.map((feature) => (
-            <article
-              key={feature.id}
-              data-testid={`feature-card-${feature.id}`}
-              className="group flex flex-col justify-between rounded-xl bg-white border border-neutral-200/90 p-6 sm:p-8 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B45309]/45 hover:shadow-md motion-reduce:transition-none motion-reduce:transform-none"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex items-center justify-center w-11 h-11 rounded-lg bg-[#064E3B]/[0.06] border border-[#064E3B]/15 text-[#064E3B] shrink-0">
-                    {feature.icon}
+          {JEWELLERY_FEATURES.map((feature, index) => {
+            const staggerClass =
+              STAGGER_DELAY_CLASSES[index] ?? "delay-150";
+
+            return (
+              <article
+                key={feature.id}
+                data-testid={`feature-card-${feature.id}`}
+                data-revealed={isRevealed ? "true" : "false"}
+                className={`group flex flex-col justify-between rounded-xl bg-white border border-neutral-200/90 p-6 sm:p-8 transition-[opacity,transform,box-shadow,border-color] duration-700 ${staggerClass} ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[opacity,transform] hover:-translate-y-0.5 hover:border-[#B45309]/45 hover:shadow-md motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:translate-y-0 ${
+                  isRevealed
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-8"
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-center justify-center w-11 h-11 rounded-lg bg-[#064E3B]/[0.06] border border-[#064E3B]/15 text-[#064E3B] shrink-0">
+                      {feature.icon}
+                    </div>
+                    <span className="font-sans text-xs font-medium text-neutral-500 tabular-nums">
+                      {feature.indexLabel}
+                    </span>
                   </div>
-                  <span className="font-sans text-xs font-medium text-neutral-500 tabular-nums">
-                    {feature.indexLabel}
-                  </span>
+
+                  <h3 className="mt-5 font-serif text-xl sm:text-[22px] font-medium text-[#0F172A] leading-snug">
+                    {feature.title}
+                  </h3>
+
+                  <p className="mt-2.5 text-sm text-neutral-600 leading-[1.65]">
+                    {feature.description}
+                  </p>
                 </div>
 
-                <h3 className="mt-5 font-serif text-xl sm:text-[22px] font-medium text-[#0F172A] leading-snug">
-                  {feature.title}
-                </h3>
+                <div className="mt-6 pt-4 border-t border-neutral-100">
+                  <p className="text-xs text-neutral-500 leading-relaxed">
+                    {feature.highlights.map((item, idx) => (
+                      <React.Fragment key={item}>
+                        {idx > 0 && (
+                          <span aria-hidden="true" className="mx-1.5 text-neutral-300">
+                            ·
+                          </span>
+                        )}
+                        <span>{item}</span>
+                      </React.Fragment>
+                    ))}
+                  </p>
 
-                <p className="mt-2.5 text-sm text-neutral-600 leading-[1.65]">
-                  {feature.description}
-                </p>
-              </div>
-
-              <div className="mt-6 pt-4 border-t border-neutral-100">
-                <p className="text-xs text-neutral-500 leading-relaxed">
-                  {feature.highlights.map((item, idx) => (
-                    <React.Fragment key={item}>
-                      {idx > 0 && (
-                        <span aria-hidden="true" className="mx-1.5 text-neutral-300">
-                          ·
-                        </span>
-                      )}
-                      <span>{item}</span>
-                    </React.Fragment>
-                  ))}
-                </p>
-
-                <Link
-                  to={feature.href}
-                  data-testid={`feature-link-${feature.id}`}
-                  className="mt-3 inline-flex items-center gap-1.5 min-h-[40px] text-xs font-semibold tracking-wider uppercase text-[#064E3B] hover:text-[#B45309] transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:rounded-xs"
-                >
-                  <span>{feature.ctaLabel}</span>
-                  <svg
-                    className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:transform-none"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                    aria-hidden="true"
+                  <Link
+                    to={feature.href}
+                    data-testid={`feature-link-${feature.id}`}
+                    className="mt-3 inline-flex items-center gap-1.5 min-h-[40px] text-xs font-semibold tracking-wider uppercase text-[#064E3B] hover:text-[#B45309] transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:rounded-xs"
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M17 8l4 4m0 0l-4 4m4-4H3"
-                    />
-                  </svg>
-                </Link>
-              </div>
-            </article>
-          ))}
+                    <span>{feature.ctaLabel}</span>
+                    <svg
+                      className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:transform-none"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M17 8l4 4m0 0l-4 4m4-4H3"
+                      />
+                    </svg>
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </Container>
     </section>
@@ -195,3 +224,4 @@ export const FeaturesSection: React.FC = () => {
 };
 
 export default FeaturesSection;
+

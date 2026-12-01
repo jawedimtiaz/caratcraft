@@ -2,17 +2,27 @@ import { useState } from "react";
 import type { Route } from "./+types/poc.product";
 import { Link } from "react-router";
 import { Breadcrumbs } from "~/components/layout/Breadcrumbs";
+import {
+  MetaTags,
+  buildMetaFromLoaderData,
+  createLoaderMetaTags,
+  type LoaderMetaTagsPayload,
+} from "~/components/layout/MetaTags";
 import { ProductShareButton } from "~/components/pdp/ProductShareButton";
 
-export function meta() {
-  return [
-    { title: "Noor Diamond Band — Jawed Jewellers POC" },
-    {
-      name: "description",
-      content:
-        "Noor Diamond Band in 18KT Yellow Gold with Round Brilliant VVS-VS Diamonds.",
-    },
-  ];
+export function meta({
+  loaderData,
+  data,
+}: {
+  loaderData?: { metaTags?: LoaderMetaTagsPayload };
+  data?: { metaTags?: LoaderMetaTagsPayload };
+} = {}) {
+  return buildMetaFromLoaderData(loaderData ?? data, {
+    title: "Noor Diamond Band — Jawed Jewellers POC",
+    description:
+      "Noor Diamond Band in 18KT Yellow Gold with Round Brilliant VVS-VS Diamonds.",
+    ogType: "product",
+  });
 }
 
 interface ProductVariant {
@@ -114,22 +124,42 @@ const VARIANTS: Record<string, ProductVariant> = {
   }),
 };
 
-export function loader() {
+export function loader({ request }: Route.LoaderArgs) {
+  const reqUrl = new URL(request.url);
+  const defaultVariant = VARIANTS["18k-yellow"];
+  const product = {
+    sku: "JJ-RNG-042",
+    title: "Noor Diamond Band",
+    tagline: "Handcrafted eternity band set with brilliant cut diamonds",
+    category: "Rings",
+    collection: "Noor Heritage",
+    defaultVariantId: "18k-yellow",
+  };
+
+  const metaTags = createLoaderMetaTags({
+    title: `${product.title} — Jawed Jewellers POC`,
+    description: `${product.tagline} in ${defaultVariant.name} with Round Brilliant VVS-VS Diamonds.`,
+    canonicalUrl: `${reqUrl.origin}${reqUrl.pathname}`,
+    ogType: "product",
+    ogImage: "/jawedjeweller/assets/products/prod-r01.webp",
+    ogImageAlt: `${product.title} in ${defaultVariant.name}`,
+    priceAmount: defaultVariant.totalPrice,
+    priceCurrency: "INR",
+    sku: product.sku,
+    category: product.category,
+    collection: product.collection,
+    inStock: true,
+  });
+
   return {
-    product: {
-      sku: "JJ-RNG-042",
-      title: "Noor Diamond Band",
-      tagline: "Handcrafted eternity band set with brilliant cut diamonds",
-      category: "Rings",
-      collection: "Noor Heritage",
-      defaultVariantId: "18k-yellow",
-    },
+    product,
     variants: VARIANTS,
+    metaTags,
   };
 }
 
 export default function ProductPOC({ loaderData }: Route.ComponentProps) {
-  const { product, variants } = loaderData;
+  const { product, variants, metaTags } = loaderData;
   const [selectedVariantId, setSelectedVariantId] = useState<string>(
     product.defaultVariantId
   );
@@ -138,9 +168,26 @@ export default function ProductPOC({ loaderData }: Route.ComponentProps) {
   >(null);
 
   const activeVariant = variants[selectedVariantId] || variants["18k-yellow"];
+  const activeImageUrl =
+    activeVariant.color === "Rose"
+      ? "/jawedjeweller/assets/products/prod-r16.webp"
+      : "/jawedjeweller/assets/products/prod-r01.webp";
 
   return (
     <div className="min-h-screen bg-neutral-50 text-neutral-900 antialiased">
+      <MetaTags
+        title={`${product.title} (${activeVariant.name}) — Jawed Jewellers POC`}
+        description={`${product.tagline} in ${activeVariant.name} (${activeVariant.diamondWeightCt} ct Round Brilliant VVS-VS Diamonds) priced at ₹${activeVariant.totalPrice.toLocaleString("en-IN")}.`}
+        loaderMeta={metaTags}
+        ogType="product"
+        ogImage={activeImageUrl}
+        ogImageAlt={`${product.title} in ${activeVariant.name}`}
+        priceAmount={activeVariant.totalPrice}
+        priceCurrency="INR"
+        sku={product.sku}
+        category={product.category}
+        inStock
+      />
       {/* Header */}
       <header className="border-b border-neutral-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">

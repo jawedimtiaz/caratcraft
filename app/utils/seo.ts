@@ -2,6 +2,8 @@ import * as React from "react";
 import type { MetaDescriptor } from "react-router";
 
 export const DEFAULT_SITE_NAME = "Jawed Jewellers";
+export const DEFAULT_SEO_TITLE =
+  "Jawed Jewellers — Luxury Handcrafted Fine Jewellery";
 export const DEFAULT_SEO_DESCRIPTION =
   "Explore signature 18KT & 22KT gold diamond bands, regal bridal sets, and handcrafted heirloom jewellery by Jawed Jewellers.";
 export const DEFAULT_OG_IMAGE = "/jawedjeweller/assets/products/prod-s01.webp";

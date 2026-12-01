@@ -506,7 +506,23 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
     await toggleAll.click();
     await expect(firstPanel).toBeVisible();
     await expect(secondPanel).toBeVisible();
+    await expect(page.getByTestId("faq-panel-jewelry-care-cleaning")).toBeVisible();
+    await expect(page.getByTestId("faq-panel-insured-delivery")).toBeVisible();
+    await expect(page.getByTestId("faq-panel-returns-exchange")).toBeVisible();
     await expect(page.getByTestId("faq-panel-showroom-appointments")).toBeVisible();
+
+    // Filter by Jewelry Care, Shipping, and Returns category tabs
+    await page.getByTestId("faq-category-tab-jewelry-care").click();
+    await expect(page.getByTestId("faq-item-jewelry-care-cleaning")).toBeVisible();
+    await expect(page.getByTestId("faq-item-polki-kundan-preservation")).toBeVisible();
+
+    await page.getByTestId("faq-category-tab-shipping").click();
+    await expect(page.getByTestId("faq-item-insured-delivery")).toBeVisible();
+    await expect(page.getByTestId("faq-item-shipping-tracking-packaging")).toBeVisible();
+
+    await page.getByTestId("faq-category-tab-returns").click();
+    await expect(page.getByTestId("faq-item-returns-exchange")).toBeVisible();
+    await expect(page.getByTestId("faq-item-lifetime-buyback-upgrade")).toBeVisible();
   });
 
   test("21. NewsletterSignupModal triggers automatically after a user spends 30 seconds on the page", async ({ page }) => {

@@ -21,7 +21,13 @@ import { ProductPrice } from "~/components/pdp/product-price";
 import { ProductSpecifications } from "~/components/pdp/product-specifications";
 import { RelatedProducts } from "~/components/pdp/related-products";
 import { StickyMobilePurchaseBar } from "~/components/pdp/sticky-mobile-purchase-bar";
-import { SeoHead } from "~/components/layout/SeoHead";
+import { FAQSection } from "~/components/home/FAQSection";
+import {
+  MetaTags,
+  buildMetaFromLoaderData,
+  createLoaderMetaTags,
+  type LoaderMetaTagsPayload,
+} from "~/components/layout/MetaTags";
 import { getProductDetailBySlug } from "~/data/product-detail";
 import type {
   ActiveVariantSelection,
@@ -35,7 +41,20 @@ import {
 import { buildPageMeta } from "~/utils/seo";
 import type { Route } from "./+types/product";
 
-export function meta({ params }: { params?: { slug?: string } }) {
+export function meta({
+  loaderData,
+  data,
+  params,
+}: {
+  loaderData?: { metaTags?: LoaderMetaTagsPayload };
+  data?: { metaTags?: LoaderMetaTagsPayload };
+  params?: { slug?: string };
+}) {
+  const resolvedLoaderData = loaderData ?? data;
+  if (resolvedLoaderData?.metaTags) {
+    return buildMetaFromLoaderData(resolvedLoaderData);
+  }
+
   const product = params?.slug ? getProductDetailBySlug(params.slug) : undefined;
   if (!product) {
     return buildPageMeta({
@@ -57,26 +76,93 @@ export function meta({ params }: { params?: { slug?: string } }) {
   });
 }
 
-export function loader({ params }: Route.LoaderArgs) {
+export function loader({ params, request }: Route.LoaderArgs) {
+  const reqUrl = new URL(request.url);
+  const canonicalUrl = `${reqUrl.origin}${reqUrl.pathname}`;
   const slug = params.slug;
+
   if (!slug) {
-    return { product: null, slug: "" };
+    const notFoundMeta = createLoaderMetaTags({
+      title: "Product Not Found — Jawed Jewellers",
+      description:
+        "The requested luxury jewellery piece could not be located in our catalogue. Explore handcrafted gold and diamond designs by Jawed Jewellers.",
+      canonicalUrl,
+      ogType: "website",
+      noIndex: true,
+    });
+    return { product: null, slug: "", metaTags: notFoundMeta };
   }
 
   const product = getProductDetailBySlug(slug);
+  if (!product) {
+    const notFoundMeta = createLoaderMetaTags({
+      title: `Jewellery Design Not Found (${slug}) — Jawed Jewellers`,
+      description:
+        "The requested luxury jewellery piece could not be located in our catalogue. Explore handcrafted gold and diamond designs by Jawed Jewellers.",
+      canonicalUrl,
+      ogType: "website",
+      noIndex: true,
+    });
+    return { product: null, slug, metaTags: notFoundMeta };
+  }
+
+  const initialSelection = parseVariantParams(reqUrl.searchParams, product);
+  const matchedVariant =
+    product.variants.find(
+      (v) =>
+        v.metal === initialSelection.metal &&
+        v.purity === initialSelection.purity &&
+        (!initialSelection.diamondQuality ||
+          !v.diamondQuality ||
+          v.diamondQuality === initialSelection.diamondQuality),
+    ) || product.variants[0];
+  const initialBreakup = calculatePriceBreakup(
+    matchedVariant,
+    initialSelection.ringSize,
+  );
+
+  const metaTags = createLoaderMetaTags({
+    title: `${product.title} — Jawed Jewellers Luxury Collection`,
+    description: `${product.subtitle}. Handcrafted in ${initialSelection.purity} ${initialSelection.metal} with BIS hallmark certification by Jawed Jewellers.`,
+    canonicalUrl,
+    ogType: "product",
+    ogImage: product.images.primary,
+    ogImageAlt: product.images.altText || product.title,
+    priceAmount: initialBreakup.totalPrice,
+    priceCurrency: "INR",
+    sku: matchedVariant.sku || product.sku,
+    category: product.category,
+    collection: product.collection,
+    inStock: matchedVariant.inStock,
+    keywords: [
+      product.title,
+      `${initialSelection.purity} ${initialSelection.metal}`,
+      product.category,
+      product.collection ?? "Jawed Jewellers",
+      "BIS Hallmarked Jewellery",
+    ],
+  });
+
   return {
-    product: product || null,
+    product,
     slug,
+    metaTags,
   };
 }
 
 export default function ProductDetailPage({ loaderData }: Route.ComponentProps) {
-  const { product, slug } = loaderData;
+  const { product, slug, metaTags } = loaderData;
 
   // Handle Invalid Product Slug (Graceful 404 Not-Found State)
   if (!product) {
     return (
       <div className="min-h-screen flex flex-col bg-[#FCFBF9] text-[#0F172A] antialiased">
+        <MetaTags
+          title={metaTags.title}
+          description={metaTags.description}
+          loaderMeta={metaTags}
+          noIndex
+        />
         <GlobalHeader />
         <main
           id="main-content"
@@ -116,13 +202,19 @@ export default function ProductDetailPage({ loaderData }: Route.ComponentProps) 
     );
   }
 
-  return <ActiveProductDetailView product={product} />;
+  return <ActiveProductDetailView product={product} loaderMeta={metaTags} />;
 }
 
 /**
  * Inner view for valid product detail rendering
  */
-function ActiveProductDetailView({ product }: { product: ProductDetail }) {
+function ActiveProductDetailView({
+  product,
+  loaderMeta,
+}: {
+  product: ProductDetail;
+  loaderMeta: LoaderMetaTagsPayload;
+}) {
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Read initial selection from URL query parameters (or product defaults)
@@ -234,14 +326,18 @@ function ActiveProductDetailView({ product }: { product: ProductDetail }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FCFBF9] text-[#0F172A] antialiased">
-      <SeoHead
+      <MetaTags
         title={`${product.title} — Jawed Jewellers Luxury Collection`}
         description={`${product.subtitle}. Handcrafted in ${selection.purity} ${selection.metal} with BIS hallmark certification by Jawed Jewellers.`}
+        loaderMeta={loaderMeta}
         ogType="product"
         ogImage={product.images.primary}
         ogImageAlt={product.images.altText || product.title}
         priceAmount={priceBreakup.totalPrice}
         priceCurrency="INR"
+        sku={activeVariant.sku || product.sku}
+        category={product.category}
+        inStock={activeVariant.inStock}
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "Product",
@@ -348,7 +444,7 @@ function ActiveProductDetailView({ product }: { product: ProductDetail }) {
         </div>
 
         {/* RELATED PRODUCTS RECOMMENDATIONS */}
-        <div className="mt-12 pb-16">
+        <div className="mt-12 pb-8">
           <RelatedProducts
             currentProductId={product.id}
             category={product.category}
@@ -356,6 +452,13 @@ function ActiveProductDetailView({ product }: { product: ProductDetail }) {
           />
         </div>
       </main>
+
+      {/* FREQUENTLY ASKED QUESTIONS: JEWELRY CARE, SHIPPING & RETURNS */}
+      <FAQSection
+        compact
+        defaultOpenId="jewelry-care-cleaning"
+        heading="Jewelry Care, Shipping & Returns FAQ"
+      />
 
       {/* MOBILE STICKY PURCHASE ACTION BAR (< 768px) */}
       <StickyMobilePurchaseBar

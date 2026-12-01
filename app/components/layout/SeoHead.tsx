@@ -100,4 +100,13 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
   );
 };
 
+export {
+  MetaTags,
+  createLoaderMetaTags,
+  buildMetaFromLoaderData,
+  type MetaTagsProps,
+  type LoaderMetaTagsPayload,
+} from "./MetaTags";
+
 export default SeoHead;
+
