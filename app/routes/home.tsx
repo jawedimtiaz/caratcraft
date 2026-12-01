@@ -5,6 +5,7 @@ import { Breadcrumbs } from "~/components/layout/Breadcrumbs";
 import { Navbar } from "~/components/layout/Navbar";
 import { GlobalHeader } from "~/components/navigation/global-header";
 import { HomeHero } from "~/components/home/HomeHero";
+import { FeaturesSection } from "~/components/home/FeaturesSection";
 import heroSolitaireImage from "~/assets/images/products/prod-s01.webp";
 import { BrandEthosStrip } from "~/components/home/brand-ethos-strip";
 import { CategoryRail } from "~/components/home/category-rail";
@@ -77,6 +78,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             SECTION 2 — STUDIO PRODUCT SHOWCASE HERO
             ========================================================================= */}
         <HomeHero featuredImage={heroSolitaireImage} />
+
+        {/* =========================================================================
+            SECTION 2B — FEATURES (Quality, Craftsmanship & Sustainability)
+            ========================================================================= */}
+        <FeaturesSection />
 
         {/* =========================================================================
             SECTION 3 — BRAND ETHOS STRIP (4 Neutral Brand Pillars)

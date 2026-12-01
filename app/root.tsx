@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import {
   isRouteErrorResponse,
   Link,
@@ -6,6 +7,9 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
+  useMatches,
+  useNavigationType,
 } from "react-router";
 
 import type { Route } from "./+types/root";
@@ -31,16 +35,150 @@ export const links: Route.LinksFunction = () => [
   },
 ];
 
+type MetaDescriptor = Record<string, unknown>;
+
+interface RouteModuleWithMeta {
+  meta?:
+    | MetaDescriptor[]
+    | ((args: {
+        loaderData: unknown;
+        data: unknown;
+        params: Record<string, string | undefined>;
+        location: ReturnType<typeof useLocation>;
+        matches: unknown[];
+      }) => MetaDescriptor[]);
+}
+
+function upsertHeadMeta(
+  attr: "name" | "property",
+  key: string,
+  content: string,
+): void {
+  const selector = `meta[${attr}="${CSS.escape(key)}"]`;
+  let el = document.head.querySelector<HTMLMetaElement>(selector);
+  if (!el) {
+    el = document.createElement("meta");
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute("content", content);
+}
+
+function ClientDocumentSync() {
+  const location = useLocation();
+  const matches = useMatches();
+  const navigationType = useNavigationType();
+  const isFirstRenderRef = useRef(true);
+
+  useEffect(() => {
+    if (isFirstRenderRef.current) {
+      isFirstRenderRef.current = false;
+      return;
+    }
+
+    if (navigationType !== "POP" && !location.hash) {
+      window.scrollTo({ top: 0, left: 0 });
+    }
+
+    try {
+      const routeModules = (
+        window as unknown as {
+          __reactRouterRouteModules?: Record<string, RouteModuleWithMeta>;
+        }
+      ).__reactRouterRouteModules;
+      if (!routeModules) return;
+
+      let activeMeta: MetaDescriptor[] = [];
+      const builtMatches: Array<Record<string, unknown>> = [];
+
+      for (const match of matches) {
+        const mod = routeModules[match.id];
+        const entry: Record<string, unknown> = {
+          id: match.id,
+          loaderData: match.loaderData,
+          data: match.loaderData,
+          params: match.params,
+          pathname: match.pathname,
+          handle: match.handle,
+          meta: [],
+        };
+        builtMatches.push(entry);
+
+        if (mod?.meta) {
+          const result =
+            typeof mod.meta === "function"
+              ? mod.meta({
+                  loaderData: match.loaderData,
+                  data: match.loaderData,
+                  params: match.params,
+                  location,
+                  matches: builtMatches,
+                })
+              : mod.meta;
+          if (Array.isArray(result)) {
+            entry.meta = result;
+            activeMeta = result;
+          }
+        }
+      }
+
+      for (const item of activeMeta) {
+        if (!item || typeof item !== "object") continue;
+        if (typeof item.title === "string") {
+          document.title = item.title;
+        } else if (
+          typeof item.name === "string" &&
+          typeof item.content === "string"
+        ) {
+          upsertHeadMeta("name", item.name, item.content);
+        } else if (
+          typeof item.property === "string" &&
+          typeof item.content === "string"
+        ) {
+          upsertHeadMeta("property", item.property, item.content);
+        } else if (
+          item.tagName === "link" &&
+          item.rel === "canonical" &&
+          typeof item.href === "string"
+        ) {
+          let linkEl = document.head.querySelector<HTMLLinkElement>(
+            'link[rel="canonical"]',
+          );
+          if (!linkEl) {
+            linkEl = document.createElement("link");
+            linkEl.setAttribute("rel", "canonical");
+            document.head.appendChild(linkEl);
+          }
+          linkEl.setAttribute("href", item.href);
+        }
+      }
+    } catch {
+      // Keep current document metadata intact if a route has no custom meta
+    }
+  }, [location, matches, navigationType]);
+
+  return null;
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
+  if (typeof document !== "undefined") {
+    return (
+      <>
+        <ClientDocumentSync />
+        {children}
+      </>
+    );
+  }
+
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
       </head>
-      <body suppressHydrationWarning>
+      <body>
         <div id="caratcraft-app" className="contents">
           {children}
         </div>

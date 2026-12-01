@@ -5,6 +5,16 @@ All notable changes to the CaratCraft demonstration project will be documented i
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to strict evidence-based verification before marking tasks complete.
 
+## [Unreleased] - 2026-11-30
+
+### Updated — Landing Page Hero, Features Section & Client Hydration Isolation
+- **Features Section (`app/components/home/FeaturesSection.tsx`, `app/routes/home.tsx`)**:
+  - Added a dedicated `Features` section directly below `HomeHero` highlighting jewellery quality, master artisan craftsmanship, and thoughtful sustainability with bespoke inline SVG icons, concise descriptions, unboxed material highlights, and working collection links.
+- **Landing Page Hero (`app/components/home/HomeHero.tsx`)**:
+  - Refined the flagship editorial hero with balanced Cormorant Garamond display typography (`Handcrafted Gold & Solitaire Masterpieces`), a prominent `Shop Collections` call-to-action linking directly to `/catalogue`, unboxed atelier metadata, and keyboard/button-accessible studio showcase navigation across all four featured jewellery pieces.
+- **Client Entry & Root Layout (`app/root.tsx`, `app/entry.client.tsx`)**:
+  - Preserved full server-side HTML rendering for the document shell while mounting the client router cleanly inside `#caratcraft-app` with SPA metadata and scroll synchronization, eliminating React `<script>` rendering and hydration mismatch errors.
+
 ## [Phase 6.8] - 2026-11-29
 
 ### Implemented (Awaiting Owner Review) — Phase 6.8: Jewellery Product Visual Upgrade & Studio Hero Carousel
