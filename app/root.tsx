@@ -41,7 +41,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body suppressHydrationWarning>
-        {children}
+        <div id="caratcraft-app" className="contents">
+          {children}
+        </div>
         <ScrollRestoration />
         <Scripts />
       </body>
