@@ -8,7 +8,7 @@ interface FooterColumn {
   links: {
     label: string;
     href: string;
-    badge?: string;
+    note?: string;
   }[];
 }
 
@@ -28,7 +28,7 @@ const FOOTER_COLUMNS: FooterColumn[] = [
       { label: "Gold Purity Standards (14KT/18KT/22KT)", href: "/catalogue?purity=18%20KT" },
       { label: "Diamond 4Cs Buying Guide", href: "/catalogue?gemstone=Diamond" },
       { label: "Bridal Jewellery Styling Guide", href: "/catalogue?occasion=Bridal%20%26%20Wedding" },
-      { label: "Interactive Pricing Engine POC", href: "/poc/product", badge: "Active POC" },
+      { label: "Interactive Pricing Engine POC", href: "/poc/product", note: "Active POC" },
     ],
   },
   {
@@ -55,10 +55,10 @@ const FOOTER_COLUMNS: FooterColumn[] = [
     id: "governance",
     title: "About & Governance",
     links: [
+      { label: "About Our Craft & Quality", href: "/#about" },
       { label: "Design System Showcase", href: "/design-system" },
       { label: "Business Hub Management", href: "/business-hub" },
       { label: "Health Endpoint (JSON)", href: "/health" },
-      { label: "Demonstration Project Notice", href: "/" },
     ],
   },
 ];
@@ -98,12 +98,64 @@ const SOCIAL_CHANNELS: SocialChannel[] = [
   },
 ];
 
+const STRICT_EMAIL_PATTERN =
+  /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/;
+
+function validateNewsletterEmail(rawValue: string): string | null {
+  const trimmed = rawValue.trim();
+
+  if (!trimmed) {
+    return "Please enter your email address to subscribe.";
+  }
+
+  if (trimmed.length > 254) {
+    return "Email address is too long (maximum 254 characters).";
+  }
+
+  if (/\s/.test(trimmed)) {
+    return "Email addresses cannot contain spaces.";
+  }
+
+  const atParts = trimmed.split("@");
+  if (atParts.length !== 2) {
+    return "Please include a single '@' symbol (e.g., name@example.com).";
+  }
+
+  const [localPart, domainPart] = atParts;
+  if (
+    !localPart ||
+    localPart.startsWith(".") ||
+    localPart.endsWith(".") ||
+    localPart.includes("..")
+  ) {
+    return "Please enter a valid email address before '@' (e.g., name@example.com).";
+  }
+
+  if (
+    !domainPart ||
+    !domainPart.includes(".") ||
+    domainPart.startsWith(".") ||
+    domainPart.endsWith(".") ||
+    domainPart.includes("..")
+  ) {
+    return "Please include a valid email domain (e.g., name@example.com).";
+  }
+
+  if (!STRICT_EMAIL_PATTERN.test(trimmed)) {
+    return "Please enter a valid email address (e.g., name@example.com).";
+  }
+
+  return null;
+}
+
 export const Footer: React.FC = () => {
   const [openSections, setOpenSections] = React.useState<Record<string, boolean>>({});
   const [email, setEmail] = React.useState("");
+  const [hasInteracted, setHasInteracted] = React.useState(false);
   const [newsletterError, setNewsletterError] = React.useState<string | null>(null);
   const [subscribedEmail, setSubscribedEmail] = React.useState<string | null>(null);
   const [socialNotice, setSocialNotice] = React.useState<string | null>(null);
+  const emailInputRef = React.useRef<HTMLInputElement | null>(null);
 
   const toggleSection = (id: string) => {
     setOpenSections((prev) => ({
@@ -112,20 +164,42 @@ export const Footer: React.FC = () => {
     }));
   };
 
+  const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const nextValue = e.target.value;
+    setEmail(nextValue);
+
+    if (subscribedEmail) {
+      setSubscribedEmail(null);
+    }
+
+    if (hasInteracted || newsletterError) {
+      setNewsletterError(validateNewsletterEmail(nextValue));
+    }
+  };
+
+  const handleEmailBlur = () => {
+    if (!email.trim()) return;
+    setHasInteracted(true);
+    setNewsletterError(validateNewsletterEmail(email));
+  };
+
   const handleNewsletterSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const trimmed = email.trim();
-    const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+    setHasInteracted(true);
 
-    if (!isValidEmail) {
+    const validationError = validateNewsletterEmail(email);
+    if (validationError) {
       setSubscribedEmail(null);
-      setNewsletterError("Please enter a valid email address.");
+      setNewsletterError(validationError);
+      emailInputRef.current?.focus();
       return;
     }
 
+    const trimmed = email.trim();
     setNewsletterError(null);
     setSubscribedEmail(trimmed);
     setEmail("");
+    setHasInteracted(false);
   };
 
   const handleSocialClick = (
@@ -141,36 +215,39 @@ export const Footer: React.FC = () => {
   return (
     <footer
       aria-label="Storefront Footer"
-      className="border-t border-neutral-200 bg-neutral-900 text-neutral-300 mt-auto font-sans"
+      className="border-t border-amber-200/15 bg-[#061812] text-neutral-300 mt-auto font-sans"
       data-testid="luxury-footer"
     >
-      {/* Upper Brand & Newsletter Sign-Up Section */}
-      <div className="border-b border-neutral-800 bg-neutral-950/70 py-8 sm:py-10">
+      {/* Upper Brand Identity & Newsletter Sign-Up Band */}
+      <div className="border-b border-white/10 bg-[#04110D] py-10 sm:py-12">
         <Container size="lg">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start lg:items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start lg:items-center">
             <div className="lg:col-span-5 text-center lg:text-left">
-              <span className="font-serif text-xl sm:text-2xl font-bold tracking-wider text-white">
+              <Link
+                to="/"
+                className="inline-block font-serif text-2xl sm:text-[26px] font-bold tracking-wider text-white hover:text-amber-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 rounded-xs"
+              >
                 JAWED JEWELLERS
-              </span>
-              <p className="text-xs text-neutral-400 mt-1">
-                Independent Luxury Jewellery Demonstration Platform · Jawed Web Studio
+              </Link>
+              <p className="text-xs sm:text-[13px] text-neutral-300/90 mt-2 leading-relaxed max-w-sm mx-auto lg:mx-0">
+                Independent Luxury Jewellery Demonstration Platform · Crafted by Jawed Web Studio.
               </p>
-              <p className="text-[11px] text-amber-300/90 mt-1.5">
-                Fictional Demo Environment · Mumbai · New Delhi · Bengaluru
+              <p className="text-xs text-amber-200/85 mt-2">
+                Mumbai · New Delhi · Bengaluru
               </p>
             </div>
 
             <div className="lg:col-span-7">
               <div className="max-w-xl mx-auto lg:ml-auto lg:mr-0">
-                <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-2.5 text-center sm:text-left">
+                <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-3 text-center sm:text-left">
                   <label
                     htmlFor="footer-newsletter-email"
-                    className="font-serif text-base sm:text-lg font-medium text-amber-200"
+                    className="font-serif text-lg sm:text-xl font-medium text-amber-200"
                   >
                     Private Atelier Newsletter
                   </label>
-                  <span className="text-[11px] text-neutral-400">
-                    Seasonal collection previews (demonstration form)
+                  <span className="text-xs text-neutral-400">
+                    Seasonal previews &amp; lookbooks
                   </span>
                 </div>
 
@@ -181,15 +258,16 @@ export const Footer: React.FC = () => {
                   className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
                 >
                   <input
+                    ref={emailInputRef}
                     id="footer-newsletter-email"
                     name="email"
                     type="email"
+                    inputMode="email"
                     autoComplete="email"
+                    required
                     value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      if (newsletterError) setNewsletterError(null);
-                    }}
+                    onChange={handleEmailChange}
+                    onBlur={handleEmailBlur}
                     placeholder="Enter your email address"
                     aria-invalid={Boolean(newsletterError)}
                     aria-describedby={
@@ -200,12 +278,16 @@ export const Footer: React.FC = () => {
                           : undefined
                     }
                     data-testid="footer-newsletter-input"
-                    className="flex-1 min-h-[44px] px-3.5 rounded-md bg-neutral-900 border border-neutral-700 text-sm text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400"
+                    className={`flex-1 min-h-[46px] px-4 rounded-sm bg-white/[0.06] border text-sm text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 transition-colors ${
+                      newsletterError
+                        ? "border-rose-400/85 focus:ring-rose-300 focus:border-rose-300"
+                        : "border-white/20 focus:ring-amber-300 focus:border-amber-300"
+                    }`}
                   />
                   <button
                     type="submit"
                     data-testid="footer-newsletter-submit"
-                    className="min-h-[44px] px-5 py-2.5 rounded-md bg-[#B45309] hover:bg-[#92400E] text-white text-xs font-semibold uppercase tracking-widest whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 cursor-pointer"
+                    className="min-h-[46px] px-6 py-2.5 rounded-sm bg-[#B45309] hover:bg-[#92400E] text-white text-xs font-semibold uppercase tracking-[0.12em] whitespace-nowrap shrink-0 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#04110D] cursor-pointer"
                   >
                     Subscribe
                   </button>
@@ -215,10 +297,22 @@ export const Footer: React.FC = () => {
                   <p
                     id="footer-newsletter-error"
                     role="alert"
+                    aria-live="assertive"
                     data-testid="footer-newsletter-error"
-                    className="mt-2 text-xs text-rose-300"
+                    className="mt-2.5 flex items-start gap-1.5 text-xs text-rose-300"
                   >
-                    {newsletterError}
+                    <svg
+                      className="w-4 h-4 shrink-0 mt-0.5 text-rose-300"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="9" />
+                      <path strokeLinecap="round" d="M12 8v4m0 4h.01" />
+                    </svg>
+                    <span>{newsletterError}</span>
                   </p>
                 )}
 
@@ -226,10 +320,23 @@ export const Footer: React.FC = () => {
                   <p
                     id="footer-newsletter-success"
                     role="status"
+                    aria-live="polite"
                     data-testid="footer-newsletter-success"
-                    className="mt-2 text-xs text-emerald-300"
+                    className="mt-2.5 flex items-start gap-1.5 text-xs text-emerald-300"
                   >
-                    Thank you — {subscribedEmail} has been recorded in this demonstration preview (no external emails are sent).
+                    <svg
+                      className="w-4 h-4 shrink-0 mt-0.5 text-emerald-300"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span>
+                      Thank you — {subscribedEmail} has been recorded in this demonstration preview (no external emails are sent).
+                    </span>
                   </p>
                 )}
               </div>
@@ -238,9 +345,9 @@ export const Footer: React.FC = () => {
         </Container>
       </div>
 
-      {/* Main 4-Column Navigation / Mobile Accordions */}
-      <Container size="lg" className="py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 lg:gap-10">
+      {/* Main 4-Column Site Navigation / Mobile Accordions */}
+      <Container size="lg" className="py-10 sm:py-12">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-8 lg:gap-10">
           {FOOTER_COLUMNS.map((col) => {
             const isOpen = !!openSections[col.id];
             const contentId = `footer-col-${col.id}`;
@@ -248,10 +355,10 @@ export const Footer: React.FC = () => {
             return (
               <div
                 key={col.id}
-                className="border-b border-neutral-800 md:border-b-0 pb-4 md:pb-0"
+                className="border-b border-white/10 md:border-b-0 pb-3 md:pb-0"
                 data-testid={`footer-column-${col.id}`}
               >
-                <h3 className="hidden md:block font-serif text-sm font-semibold tracking-wider uppercase text-amber-200 mb-4">
+                <h3 className="hidden md:block font-serif text-[15px] font-medium tracking-wide text-amber-200 mb-4">
                   {col.title}
                 </h3>
 
@@ -260,13 +367,13 @@ export const Footer: React.FC = () => {
                   onClick={() => toggleSection(col.id)}
                   aria-expanded={isOpen}
                   aria-controls={contentId}
-                  className="md:hidden flex items-center justify-between w-full py-3 min-h-[44px] text-left font-serif text-sm font-semibold tracking-wider uppercase text-amber-200 focus:outline-none focus:ring-1 focus:ring-amber-400 cursor-pointer"
+                  className="md:hidden flex items-center justify-between w-full py-2.5 min-h-[44px] text-left font-serif text-base font-medium tracking-wide text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 rounded-xs cursor-pointer"
                   data-testid={`btn-footer-accordion-${col.id}`}
                 >
                   <span>{col.title}</span>
                   <svg
-                    className={`w-4 h-4 text-neutral-400 transition-transform duration-200 ${
-                      isOpen ? "rotate-180" : ""
+                    className={`w-4 h-4 text-neutral-400 transition-transform duration-200 motion-reduce:transition-none ${
+                      isOpen ? "rotate-180 text-amber-200" : ""
                     }`}
                     fill="none"
                     viewBox="0 0 24 24"
@@ -286,17 +393,17 @@ export const Footer: React.FC = () => {
                   id={contentId}
                   className={`${isOpen ? "block" : "hidden"} md:block pt-2 md:pt-0`}
                 >
-                  <ul className="space-y-2.5 text-xs text-neutral-400">
+                  <ul className="space-y-2 text-[13px] text-neutral-300/85">
                     {col.links.map((link, idx) => (
                       <li key={idx}>
                         <Link
                           to={link.href}
-                          className="hover:text-amber-300 transition-colors inline-flex items-center gap-1.5 min-h-[32px] py-1"
+                          className="hover:text-amber-200 transition-colors duration-150 inline-flex flex-wrap items-center gap-x-1.5 min-h-[34px] py-1 focus-visible:outline-none focus-visible:underline"
                         >
                           <span>{link.label}</span>
-                          {link.badge && (
-                            <span className="inline-block px-1.5 py-0.5 rounded-xs bg-[#064e3b] text-white text-[9px] font-semibold">
-                              {link.badge}
+                          {link.note && (
+                            <span className="text-[11px] text-amber-300/80">
+                              · {link.note}
                             </span>
                           )}
                         </Link>
@@ -311,14 +418,14 @@ export const Footer: React.FC = () => {
       </Container>
 
       {/* Bottom Copyright & Social Media Links */}
-      <div className="border-t border-neutral-800 bg-neutral-950 py-8">
+      <div className="border-t border-white/10 bg-[#040E0B] pt-7 pb-24 md:py-7">
         <Container size="lg">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-neutral-400 text-center md:text-left">
             <div data-testid="footer-copyright">
-              <p className="text-neutral-300">
+              <p className="text-neutral-200">
                 &copy; 2026 Jawed Jewellers. All rights reserved. Engineered by Jawed Web Studio.
               </p>
-              <p className="mt-1 text-[11px] text-neutral-500">
+              <p className="mt-1 text-[11px] text-neutral-400/80">
                 Demonstration platform. All pricing, inventory, and showroom entities are fictional demonstration data.
               </p>
             </div>
@@ -327,7 +434,7 @@ export const Footer: React.FC = () => {
               <nav
                 aria-label="Social Media Links"
                 data-testid="footer-social-links"
-                className="flex items-center gap-2"
+                className="flex items-center gap-2.5"
               >
                 {SOCIAL_CHANNELS.map((channel) => (
                   <a
@@ -336,7 +443,7 @@ export const Footer: React.FC = () => {
                     aria-label={`${channel.name} (${channel.handle})`}
                     data-testid={`footer-social-${channel.id}`}
                     onClick={(e) => handleSocialClick(e, channel)}
-                    className="w-11 h-11 rounded-full border border-neutral-800 bg-neutral-900 hover:border-amber-400/60 hover:text-amber-300 text-neutral-300 inline-flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                    className="w-11 h-11 rounded-full border border-white/15 bg-white/[0.04] hover:border-amber-300/60 hover:bg-white/[0.1] hover:text-amber-200 text-neutral-200 inline-flex items-center justify-center transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
                   >
                     <svg
                       className="w-4 h-4 fill-current"

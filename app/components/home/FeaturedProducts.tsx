@@ -1,13 +1,17 @@
 import * as React from "react";
 import { Link } from "react-router";
 import { Container } from "~/components/layout/container";
+import { useCart } from "~/context/cart-context";
+import { useCartUI } from "~/context/cart-ui-context";
 import { useWishlist } from "~/context/wishlist-context";
 import { SYNTHETIC_CATALOGUE_PRODUCTS } from "~/data/catalogue";
+import { getProductDetailBySlug } from "~/data/product-detail";
 import {
   FEATURED_PRODUCTS_LATEST,
   FEATURED_PRODUCTS_BESTSELLERS,
 } from "~/data/homepage";
 import type { CatalogueProduct } from "~/types/catalogue";
+import type { SelectedConfiguration } from "~/types/commerce";
 import type { FeaturedProduct } from "~/types/homepage";
 
 export type FeaturedTabKey = "latest" | "top-rated" | "bestsellers";
@@ -106,13 +110,29 @@ function mapCatalogueToCardModel(product: CatalogueProduct): ResolvedCardModel {
   };
 }
 
+function resolveDefaultConfiguration(product: CatalogueProduct): SelectedConfiguration {
+  const detail = getProductDetailBySlug(product.slug);
+  const firstVariant = detail?.variants.find((v) => v.inStock) ?? detail?.variants[0];
+  const isRing = detail ? detail.isRing : product.category === "rings" || product.category === "solitaires";
+
+  return {
+    metal: firstVariant?.metal ?? detail?.defaultMetal ?? product.metal,
+    purity: firstVariant?.purity ?? detail?.defaultPurity ?? product.purity,
+    diamondQuality: firstVariant?.diamondQuality ?? detail?.defaultDiamondQuality,
+    ringSize: isRing ? (detail?.defaultRingSize ?? detail?.ringSizeOptions?.[0]?.size ?? 12) : undefined,
+  };
+}
+
 export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
   topRatedProducts,
   defaultTab = "latest",
 }) => {
   const [activeTab, setActiveTab] = React.useState<FeaturedTabKey>(defaultTab);
   const [failedImages, setFailedImages] = React.useState<Record<string, boolean>>({});
+  const [recentlyAdded, setRecentlyAdded] = React.useState<Record<string, boolean>>({});
   const { isWishlisted, toggleWishlist } = useWishlist();
+  const { addToCart } = useCart();
+  const { openMiniCart } = useCartUI();
 
   const resolvedTopRated = React.useMemo(() => {
     if (topRatedProducts && topRatedProducts.length > 0) {
@@ -135,6 +155,25 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
     setFailedImages((prev) => ({ ...prev, [id]: true }));
   }, []);
 
+  const handleAddToCart = React.useCallback(
+    (item: ResolvedCardModel) => {
+      const catProduct = item.catalogueProduct ?? SYNTHETIC_CATALOGUE_PRODUCTS[0];
+      if (!catProduct) return;
+
+      const config = resolveDefaultConfiguration(catProduct);
+      const res = addToCart(catProduct, config, 1);
+
+      if (res.success) {
+        setRecentlyAdded((prev) => ({ ...prev, [item.cardId]: true }));
+        openMiniCart();
+        window.setTimeout(() => {
+          setRecentlyAdded((prev) => ({ ...prev, [item.cardId]: false }));
+        }, 1800);
+      }
+    },
+    [addToCart, openMiniCart],
+  );
+
   const activeTabButtonId =
     activeTab === "latest"
       ? "tab-latest"
@@ -144,21 +183,24 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
 
   return (
     <section
-      aria-label="Featured Jewellery Showcase"
+      aria-labelledby="featured-products-heading"
       className="py-16 bg-[#fafaf9] border-b border-neutral-200 font-sans"
       data-testid="featured-products"
     >
       <Container size="lg">
         {/* Section Header */}
-        <div className="text-center mb-8">
+        <div className="text-center mb-10">
           <span className="text-[11px] uppercase tracking-widest font-semibold text-[#b45309]">
             Curated Showcase
           </span>
-          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#064e3b] mt-1">
-            Featured Jewellery Designs
+          <h2
+            id="featured-products-heading"
+            className="font-serif text-3xl sm:text-4xl font-bold text-[#064e3b] mt-1"
+          >
+            Featured Products
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-600 mt-1.5 max-w-xl mx-auto">
-            Explore top-rated creations and signature pieces with transparent pricing breakdowns and studio craftsmanship detail.
+          <p className="text-xs sm:text-sm text-neutral-600 mt-2 max-w-xl mx-auto">
+            Explore top-rated creations and signature pieces with transparent pricing breakdowns, instant bag addition, and studio craftsmanship detail.
           </p>
 
           {/* Segmented Tab Switcher */}
@@ -230,6 +272,7 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
           {cards.map((item) => {
             const saved = isWishlisted(item.wishlistId);
             const isBroken = Boolean(failedImages[item.cardId]);
+            const isAdded = Boolean(recentlyAdded[item.cardId]);
 
             const handleToggleWishlist = () => {
               if (item.catalogueProduct) {
@@ -240,34 +283,40 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
             return (
               <article
                 key={item.cardId}
-                className="group flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-5 shadow-xs hover:border-amber-300 hover:shadow-md transition-all duration-200 relative"
+                className="group flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-5 shadow-xs hover:border-[#B45309]/55 hover:shadow-md transition-all duration-200 relative"
                 data-testid={`product-card-${item.cardId}`}
               >
                 <div>
                   {/* 1:1 Studio Product Media Frame */}
                   <div className="relative w-full aspect-square rounded-lg bg-[#FAF8F5] border border-neutral-100 flex items-center justify-center overflow-hidden mb-4">
-                    {isBroken ? (
-                      <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-[#FAF8F5] to-[#F1ECE2]">
-                        <span className="font-serif text-base text-[#0F172A]">{item.name}</span>
-                        <span className="mt-1 text-[11px] text-neutral-500">{item.metalPurity}</span>
-                      </div>
-                    ) : (
-                      <img
-                        src={item.imageSrc}
-                        alt={item.imageAlt}
-                        width={800}
-                        height={800}
-                        loading="lazy"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        onError={() => handleImageError(item.cardId)}
-                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300 motion-reduce:transition-none"
-                      />
-                    )}
+                    <Link
+                      to={item.href}
+                      aria-label={`Inspect ${item.name}`}
+                      className="block w-full h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309]"
+                    >
+                      {isBroken ? (
+                        <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-[#FAF8F5] to-[#F1ECE2]">
+                          <span className="font-serif text-base text-[#0F172A]">{item.name}</span>
+                          <span className="mt-1 text-[11px] text-neutral-500">{item.metalPurity}</span>
+                        </div>
+                      ) : (
+                        <img
+                          src={item.imageSrc}
+                          alt={item.imageAlt}
+                          width={800}
+                          height={800}
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          onError={() => handleImageError(item.cardId)}
+                          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300 motion-reduce:transition-none"
+                        />
+                      )}
+                    </Link>
 
                     {/* Single subtle badge */}
                     {item.badge && (
-                      <span className="absolute top-2 left-2 inline-flex items-center rounded-sm bg-[#064e3b] px-2 py-0.5 text-[10px] font-semibold text-white tracking-wide shadow-xs">
+                      <span className="pointer-events-none absolute top-2 left-2 inline-flex items-center rounded-sm bg-[#064e3b] px-2 py-0.5 text-[10px] font-semibold text-white tracking-wide shadow-xs">
                         {item.badge}
                       </span>
                     )}
@@ -321,7 +370,12 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
 
                   {/* Product Title */}
                   <h3 className="font-serif text-base font-bold text-[#0f172a] group-hover:text-[#064e3b] transition-colors leading-snug">
-                    {item.name}
+                    <Link
+                      to={item.href}
+                      className="focus-visible:outline-none focus-visible:underline"
+                    >
+                      {item.name}
+                    </Link>
                   </h3>
 
                   {/* Subtitle */}
@@ -336,9 +390,12 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
                   </p>
                 </div>
 
-                {/* Price & Primary CTA */}
+                {/* Price & Add to Cart CTA */}
                 <div className="mt-4 pt-3 border-t border-neutral-100">
-                  <div className="flex items-baseline gap-2 flex-wrap">
+                  <div
+                    className="flex items-baseline gap-2 flex-wrap"
+                    data-testid={`product-price-${item.cardId}`}
+                  >
                     <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-[#064e3b]">
                       ₹{item.demonstrationPrice.toLocaleString("en-IN")}
                     </span>
@@ -354,12 +411,27 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
                     )}
                   </div>
 
-                  <div className="mt-3">
+                  <div className="mt-3 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleAddToCart(item)}
+                      data-testid={`btn-add-to-cart-${item.cardId}`}
+                      className={`flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-sm text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] focus-visible:ring-offset-2 cursor-pointer ${
+                        isAdded
+                          ? "bg-[#B45309] text-white"
+                          : "bg-[#064e3b] hover:bg-[#043327] text-white"
+                      }`}
+                    >
+                      <span>{isAdded ? "Added to Cart" : "Add to Cart"}</span>
+                    </button>
+
                     <Link
                       to={item.href}
-                      className="inline-flex items-center justify-center w-full min-h-[44px] rounded-sm bg-[#064e3b] hover:bg-[#043327] text-white text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] focus-visible:ring-offset-2"
+                      data-testid={`link-product-details-${item.cardId}`}
+                      aria-label={`View details for ${item.name}`}
+                      className="inline-flex items-center justify-center min-h-[44px] px-3 rounded-sm border border-neutral-300 bg-white hover:border-[#b45309] hover:text-[#064e3b] text-neutral-800 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] focus-visible:ring-offset-2"
                     >
-                      {item.isPocProduct ? "Explore Variant POC →" : "View Details →"}
+                      {item.isPocProduct ? "POC" : "Details"}
                     </Link>
                   </div>
                 </div>
@@ -371,7 +443,7 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
         {/* Scope & Catalogue Link */}
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 text-center text-[11px] text-neutral-600">
           <span>
-            The Noor Diamond Eternity Band opens our interactive Product Variant POC; all other featured pieces link directly to their Product Detail Pages.
+            Click &ldquo;Add to Cart&rdquo; on any featured creation to add it directly to your shopping bag, or open its detail page to customize purity and sizing.
           </span>
           <Link
             to="/catalogue?sort=rating"

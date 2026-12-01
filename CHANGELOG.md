@@ -7,7 +7,13 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased] - 2026-11-30
 
-### Updated — Responsive Navigation Header, Landing Page Hero, Features Section & Client Hydration Isolation
+### Updated — Featured Products Add-to-Cart Grid, Customer Testimonials, Unified Responsive Footer, Navigation Header, Landing Page Hero & Features Section
+- **Featured Products Showcase (`app/components/home/FeaturedProducts.tsx`)**:
+  - Updated the **Featured Products** responsive 4-card grid across all three tabs (*Latest Creations*, *Top Rated*, and *Timeless Bestsellers*) so every jewellery card displays its product name, tabular INR price breakdown, details link, and a live **Add to Cart** button wired directly to `CartProvider` and the slide-over `MiniCartDrawer`.
+- **Customer Testimonials (`app/components/home/testimonial-slider.tsx`)**:
+  - Upgraded the testimonials showcase into a responsive **Customer Testimonials** section featuring accessible 5-star SVG ratings with tabular numeric scores, an aggregate rating summary, a 3-column desktop editorial card grid, and interactive mobile carousel controls matching the emerald-and-gold storefront theme.
+- **Responsive Storefront Footer (`app/components/layout/Footer.tsx`, `app/components/layout/footer-foundation.tsx`)**:
+  - Refined the responsive footer with deep emerald-obsidian palette, interactive newsletter signup form with detailed client-side email format validation (on-blur, live error recovery, strict domain/TLD checks, and accessible `role="alert"` focus feedback), accessible social media links (Instagram, Pinterest, YouTube, X), collapsible mobile navigation accordions, and copyright notice—and unified `FooterFoundation` to render it consistently across all storefront pages.
 - **Responsive Navigation Header (`app/components/navigation/ResponsiveNavHeader.tsx`, `app/components/navigation/global-header.tsx`, `app/components/navigation/mobile-nav-drawer.tsx`)**:
   - Added a dedicated `ResponsiveNavHeader` component featuring **Home** (`/`), **Shop** (`/catalogue`), **About** (`/#about`), and **Contact** (`/business-hub`) links integrated into the desktop header bar and mobile navigation drawer with active-route indicators, 44px touch targets, and smooth `#about` section scrolling.
 - **Features Section (`app/components/home/FeaturesSection.tsx`, `app/routes/home.tsx`)**:
