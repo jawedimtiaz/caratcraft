@@ -1,12 +1,12 @@
 import type { Route } from "./+types/track-order";
 import { GlobalHeader } from "~/components/navigation/global-header";
 import { Breadcrumbs } from "~/components/layout/Breadcrumbs";
+import { SeoHead } from "~/components/layout/SeoHead";
 import { TrackOrderSection } from "~/components/home/TrackOrderSection";
 import { Footer } from "~/components/layout/Footer";
 import {
   buildPageMeta,
   DEFAULT_SEO_DESCRIPTION,
-  usePageSeo,
 } from "~/utils/seo";
 
 const TRACK_ORDER_SEO_TITLE =
@@ -33,19 +33,18 @@ export function loader({ request, params }: Route.LoaderArgs) {
 }
 
 export default function TrackOrderRoute({ loaderData }: Route.ComponentProps) {
-  usePageSeo({
-    title: TRACK_ORDER_SEO_TITLE,
-    description: DEFAULT_SEO_DESCRIPTION,
-    siteName: loaderData.brand,
-    canonicalUrl: loaderData.canonicalUrl,
-    ogType: "website",
-  });
-
   return (
     <div
       data-testid="dedicated-track-order-page"
       className="min-h-screen bg-[#FAF8F5] text-neutral-900 antialiased flex flex-col"
     >
+      <SeoHead
+        title={TRACK_ORDER_SEO_TITLE}
+        description={DEFAULT_SEO_DESCRIPTION}
+        siteName={loaderData.brand}
+        canonicalUrl={loaderData.canonicalUrl}
+        ogType="website"
+      />
       <GlobalHeader badgeText="Demonstration Platform" />
       <main className="flex-1">
         <Breadcrumbs variant="light" />

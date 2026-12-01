@@ -21,6 +21,7 @@ import { ProductPrice } from "~/components/pdp/product-price";
 import { ProductSpecifications } from "~/components/pdp/product-specifications";
 import { RelatedProducts } from "~/components/pdp/related-products";
 import { StickyMobilePurchaseBar } from "~/components/pdp/sticky-mobile-purchase-bar";
+import { SeoHead } from "~/components/layout/SeoHead";
 import { getProductDetailBySlug } from "~/data/product-detail";
 import type {
   ActiveVariantSelection,
@@ -31,24 +32,29 @@ import {
   buildVariantSearchParams,
   parseVariantParams,
 } from "~/utils/product-url-state";
+import { buildPageMeta } from "~/utils/seo";
 import type { Route } from "./+types/product";
 
 export function meta({ params }: { params?: { slug?: string } }) {
   const product = params?.slug ? getProductDetailBySlug(params.slug) : undefined;
   if (!product) {
-    return [
-      { title: "Product Not Found — Jawed Jewellers" },
-      { name: "description", content: "The requested luxury jewellery piece could not be located in our catalogue." },
-    ];
+    return buildPageMeta({
+      title: "Product Not Found — Jawed Jewellers",
+      description:
+        "The requested luxury jewellery piece could not be located in our catalogue. Explore handcrafted gold and diamond designs by Jawed Jewellers.",
+      noIndex: true,
+    });
   }
 
-  return [
-    { title: `${product.title} — Jawed Jewellers Luxury Collection` },
-    {
-      name: "description",
-      content: `${product.subtitle}. Handcrafted fine jewellery by Jawed Jewellers.`,
-    },
-  ];
+  return buildPageMeta({
+    title: `${product.title} — Jawed Jewellers Luxury Collection`,
+    description: `${product.subtitle}. Handcrafted in ${product.defaultPurity} ${product.defaultMetal} with BIS hallmark certification by Jawed Jewellers.`,
+    ogType: "product",
+    ogImage: product.images.primary,
+    ogImageAlt: product.images.altText || product.title,
+    priceAmount: product.price,
+    priceCurrency: "INR",
+  });
 }
 
 export function loader({ params }: Route.LoaderArgs) {
@@ -228,6 +234,35 @@ function ActiveProductDetailView({ product }: { product: ProductDetail }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FCFBF9] text-[#0F172A] antialiased">
+      <SeoHead
+        title={`${product.title} — Jawed Jewellers Luxury Collection`}
+        description={`${product.subtitle}. Handcrafted in ${selection.purity} ${selection.metal} with BIS hallmark certification by Jawed Jewellers.`}
+        ogType="product"
+        ogImage={product.images.primary}
+        ogImageAlt={product.images.altText || product.title}
+        priceAmount={priceBreakup.totalPrice}
+        priceCurrency="INR"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: product.title,
+          description: product.subtitle,
+          sku: activeVariant.sku || product.sku,
+          image: product.images.primary,
+          brand: {
+            "@type": "Brand",
+            name: "Jawed Jewellers",
+          },
+          offers: {
+            "@type": "Offer",
+            priceCurrency: "INR",
+            price: priceBreakup.totalPrice,
+            availability: activeVariant.inStock
+              ? "https://schema.org/InStock"
+              : "https://schema.org/OutOfStock",
+          },
+        }}
+      />
       <GlobalHeader />
 
       <main id="main-content" className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">

@@ -4,6 +4,7 @@ import type { MetaDescriptor } from "react-router";
 export const DEFAULT_SITE_NAME = "Jawed Jewellers";
 export const DEFAULT_SEO_DESCRIPTION =
   "Explore signature 18KT & 22KT gold diamond bands, regal bridal sets, and handcrafted heirloom jewellery by Jawed Jewellers.";
+export const DEFAULT_OG_IMAGE = "/jawedjeweller/assets/products/prod-s01.webp";
 
 export interface SeoMetadataInput {
   title: string;
@@ -11,9 +12,15 @@ export interface SeoMetadataInput {
   siteName?: string;
   appendSiteName?: boolean;
   ogType?: "website" | "product" | "article";
+  ogImage?: string;
+  ogImageAlt?: string;
   canonicalUrl?: string;
   twitterCard?: "summary" | "summary_large_image";
+  keywords?: string[];
+  priceAmount?: number;
+  priceCurrency?: string;
   noIndex?: boolean;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
 export function formatSeoTitle(
@@ -52,6 +59,8 @@ export function buildPageMeta(input: SeoMetadataInput): MetaDescriptor[] {
   const resolvedDescription = formatMetaDescription(input.description);
   const ogType = input.ogType ?? "website";
   const twitterCard = input.twitterCard ?? "summary_large_image";
+  const ogImage = input.ogImage ?? DEFAULT_OG_IMAGE;
+  const ogImageAlt = input.ogImageAlt ?? resolvedTitle;
 
   const descriptors: MetaDescriptor[] = [
     { title: resolvedTitle },
@@ -60,10 +69,28 @@ export function buildPageMeta(input: SeoMetadataInput): MetaDescriptor[] {
     { property: "og:site_name", content: siteName },
     { property: "og:title", content: resolvedTitle },
     { property: "og:description", content: resolvedDescription },
+    { property: "og:image", content: ogImage },
+    { property: "og:image:alt", content: ogImageAlt },
     { name: "twitter:card", content: twitterCard },
     { name: "twitter:title", content: resolvedTitle },
     { name: "twitter:description", content: resolvedDescription },
+    { name: "twitter:image", content: ogImage },
   ];
+
+  if (input.keywords && input.keywords.length > 0) {
+    descriptors.push({ name: "keywords", content: input.keywords.join(", ") });
+  }
+
+  if (typeof input.priceAmount === "number") {
+    descriptors.push({
+      property: "product:price:amount",
+      content: String(input.priceAmount),
+    });
+    descriptors.push({
+      property: "product:price:currency",
+      content: input.priceCurrency ?? "INR",
+    });
+  }
 
   if (input.canonicalUrl) {
     descriptors.push({ property: "og:url", content: input.canonicalUrl });
@@ -105,7 +132,7 @@ function upsertCanonicalLink(href: string): void {
 }
 
 /**
- * Dynamically updates document title, meta description, and social card tags
+ * Dynamically updates document title, meta description, OpenGraph, and Twitter card tags
  * in the browser DOM for client-side route or state updates.
  */
 export function applyDocumentSeo(input: SeoMetadataInput): void {
@@ -118,6 +145,12 @@ export function applyDocumentSeo(input: SeoMetadataInput): void {
     input.appendSiteName ?? true,
   );
   const resolvedDescription = formatMetaDescription(input.description);
+  const rawImage = input.ogImage ?? DEFAULT_OG_IMAGE;
+  const resolvedImage =
+    typeof window !== "undefined" && rawImage.startsWith("/")
+      ? `${window.location.origin}${rawImage}`
+      : rawImage;
+  const resolvedImageAlt = input.ogImageAlt ?? resolvedTitle;
 
   document.title = resolvedTitle;
   upsertMetaTag("name", "description", resolvedDescription);
@@ -125,9 +158,22 @@ export function applyDocumentSeo(input: SeoMetadataInput): void {
   upsertMetaTag("property", "og:site_name", siteName);
   upsertMetaTag("property", "og:title", resolvedTitle);
   upsertMetaTag("property", "og:description", resolvedDescription);
+  upsertMetaTag("property", "og:image", resolvedImage);
+  upsertMetaTag("property", "og:image:alt", resolvedImageAlt);
   upsertMetaTag("name", "twitter:card", input.twitterCard ?? "summary_large_image");
   upsertMetaTag("name", "twitter:title", resolvedTitle);
   upsertMetaTag("name", "twitter:description", resolvedDescription);
+  upsertMetaTag("name", "twitter:image", resolvedImage);
+
+  if (input.keywords && input.keywords.length > 0) {
+    upsertMetaTag("name", "keywords", input.keywords.join(", "));
+  }
+
+  if (typeof input.priceAmount === "number") {
+    upsertMetaTag("product:price:amount" as "property", "product:price:amount", String(input.priceAmount));
+    upsertMetaTag("property", "product:price:amount", String(input.priceAmount));
+    upsertMetaTag("property", "product:price:currency", input.priceCurrency ?? "INR");
+  }
 
   const canonical =
     input.canonicalUrl ??
@@ -142,19 +188,26 @@ export function applyDocumentSeo(input: SeoMetadataInput): void {
 }
 
 /**
- * React hook for dynamically synchronizing page title and meta description
- * on mount or whenever dynamic SEO metadata props change.
+ * React hook for dynamically synchronizing page title, meta description,
+ * and OpenGraph tags on mount or whenever dynamic SEO metadata props change.
  */
-export function usePageSeo({
-  title,
-  description,
-  siteName,
-  appendSiteName,
-  ogType,
-  canonicalUrl,
-  twitterCard,
-  noIndex,
-}: SeoMetadataInput): void {
+export function usePageSeo(input: SeoMetadataInput): void {
+  const {
+    title,
+    description,
+    siteName,
+    appendSiteName,
+    ogType,
+    ogImage,
+    ogImageAlt,
+    canonicalUrl,
+    twitterCard,
+    priceAmount,
+    priceCurrency,
+    noIndex,
+  } = input;
+  const keywordsKey = input.keywords?.join(",") ?? "";
+
   React.useEffect(() => {
     applyDocumentSeo({
       title,
@@ -162,8 +215,13 @@ export function usePageSeo({
       siteName,
       appendSiteName,
       ogType,
+      ogImage,
+      ogImageAlt,
       canonicalUrl,
       twitterCard,
+      keywords: keywordsKey ? keywordsKey.split(",") : undefined,
+      priceAmount,
+      priceCurrency,
       noIndex,
     });
   }, [
@@ -172,8 +230,13 @@ export function usePageSeo({
     siteName,
     appendSiteName,
     ogType,
+    ogImage,
+    ogImageAlt,
     canonicalUrl,
     twitterCard,
+    keywordsKey,
+    priceAmount,
+    priceCurrency,
     noIndex,
   ]);
 }

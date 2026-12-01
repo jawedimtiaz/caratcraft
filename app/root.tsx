@@ -14,6 +14,7 @@ import {
 
 import type { Route } from "./+types/root";
 import { MiniCartDrawer } from "~/components/cart/mini-cart-drawer";
+import { NewsletterSignupModal } from "~/components/home/NewsletterSignupModal";
 import { BackToTopButton } from "~/components/layout/BackToTopButton";
 import { ChatWithUsWidget } from "~/components/layout/ChatWithUsWidget";
 import { CartProvider } from "~/context/cart-context";
@@ -206,6 +207,7 @@ export default function App() {
           <MiniCartDrawer />
           <BackToTopButton />
           <ChatWithUsWidget />
+          <NewsletterSignupModal />
         </CartUIProvider>
       </CartProvider>
     </WishlistProvider>

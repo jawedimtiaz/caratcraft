@@ -20,12 +20,11 @@ import { TestimonialSlider } from "~/components/home/testimonial-slider";
 import { JournalPreview } from "~/components/home/journal-preview";
 import { MyOrdersSection } from "~/components/home/MyOrdersSection";
 import { TrackOrderSection } from "~/components/home/TrackOrderSection";
-import { NewsletterSignupModal } from "~/components/home/NewsletterSignupModal";
 import { Footer } from "~/components/layout/Footer";
+import { SeoHead } from "~/components/layout/SeoHead";
 import {
   buildPageMeta,
   DEFAULT_SEO_DESCRIPTION,
-  usePageSeo,
 } from "~/utils/seo";
 
 const HOME_SEO_TITLE = "Jawed Jewellers — Luxury Handcrafted Fine Jewellery";
@@ -56,16 +55,30 @@ export function loader({ request }: Route.LoaderArgs) {
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  usePageSeo({
-    title: `${loaderData.brand} — Luxury Handcrafted Fine Jewellery`,
-    description: DEFAULT_SEO_DESCRIPTION,
-    siteName: loaderData.brand,
-    canonicalUrl: loaderData.canonicalUrl,
-    ogType: "website",
-  });
-
   return (
     <div className="min-h-screen bg-white text-neutral-900 antialiased flex flex-col selection:bg-amber-200 selection:text-neutral-900">
+      <SeoHead
+        title={`${loaderData.brand} — Luxury Handcrafted Fine Jewellery`}
+        description={DEFAULT_SEO_DESCRIPTION}
+        siteName={loaderData.brand}
+        canonicalUrl={loaderData.canonicalUrl}
+        ogType="website"
+        keywords={[
+          "Jawed Jewellers",
+          "18KT gold diamond jewellery",
+          "22KT bridal polki sets",
+          "BIS hallmarked solitaires",
+        ]}
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "JewelryStore",
+          name: loaderData.brand,
+          description: DEFAULT_SEO_DESCRIPTION,
+          url: loaderData.canonicalUrl,
+          currenciesAccepted: "INR",
+          priceRange: "₹₹₹",
+        }}
+      />
       {/* =========================================================================
           SECTION 1 — GLOBAL STOREFRONT HEADER (Existing Phase 6.1 Component)
           ========================================================================= */}
@@ -200,9 +213,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           SECTION 10 — LUXURY STOREFRONT FOOTER
           ========================================================================= */}
       <Footer />
-
-      {/* Style Updates Modal (10s inactivity or scrolling past Featured Products) */}
-      <NewsletterSignupModal />
     </div>
   );
 }

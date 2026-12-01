@@ -38,17 +38,19 @@ import { MobileFilterDrawer } from "~/components/catalogue/mobile-filter-drawer"
 import { MobileSortSheet } from "~/components/catalogue/mobile-sort-sheet";
 import { CatalogueEmptyState } from "~/components/catalogue/catalogue-empty-state";
 import { QuickConfigModal } from "~/components/catalogue/quick-config-modal";
+import { SeoHead } from "~/components/layout/SeoHead";
+import { buildPageMeta } from "~/utils/seo";
 
 export function meta({ params }: { params?: { category?: string } }) {
-  const cat = params?.category ? params.category.charAt(0).toUpperCase() + params.category.slice(1) : "Catalogue";
-  return [
-    { title: `Jawed Jewellers — ${cat} & Fine Handcrafted Jewellery` },
-    {
-      name: "description",
-      content:
-        "Explore our fine jewellery collection of solid gold, platinum, and brilliant diamond designs handcrafted by Jawed Jewellers.",
-    },
-  ];
+  const cat = params?.category
+    ? params.category.charAt(0).toUpperCase() + params.category.slice(1)
+    : "Catalogue";
+  return buildPageMeta({
+    title: `Jawed Jewellers — ${cat} & Fine Handcrafted Jewellery`,
+    description:
+      "Explore our fine jewellery collection of solid gold, platinum, and brilliant diamond designs handcrafted by Jawed Jewellers.",
+    ogType: "website",
+  });
 }
 
 const BATCH_SIZE = 20;
@@ -342,8 +344,17 @@ export default function CatalogueRoute() {
     filterState.collections.length +
     (filterState.readyToShipOnly ? 1 : 0);
 
+  const activeCategoryLabel = filterState.category
+    ? filterState.category.charAt(0).toUpperCase() + filterState.category.slice(1)
+    : "Catalogue";
+
   return (
     <div className="min-h-screen bg-[#FFFDF9] text-[#0F172A] flex flex-col font-sans selection:bg-[#B45309]/20 selection:text-[#B45309]">
+      <SeoHead
+        title={`Jawed Jewellers — ${activeCategoryLabel} & Fine Handcrafted Jewellery`}
+        description="Explore our fine jewellery collection of solid gold, platinum, and brilliant diamond designs handcrafted by Jawed Jewellers."
+        ogType="website"
+      />
       <GlobalHeader />
 
       <main id="main-content" className="flex-1 pb-24 md:pb-16" data-testid="catalogue-page">

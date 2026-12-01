@@ -509,22 +509,21 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
     await expect(page.getByTestId("faq-panel-showroom-appointments")).toBeVisible();
   });
 
-  test("21. NewsletterSignupModal triggers on scroll past FeaturedProducts and after 10s inactivity", async ({ page }) => {
-    // 1) Scroll past FeaturedProducts trigger
+  test("21. NewsletterSignupModal triggers automatically after a user spends 30 seconds on the page", async ({ page }) => {
+    await page.clock.install();
     await page.goto("/", { waitUntil: "networkidle" });
+
     const modalContent = page.getByTestId("newsletter-signup-modal");
     await expect(modalContent).not.toBeVisible();
 
-    await page.evaluate(() => {
-      const featEl = document.querySelector('[data-testid="featured-products"]');
-      if (featEl) {
-        const y = window.scrollY + featEl.getBoundingClientRect().bottom + 240;
-        window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
-      }
-    });
+    // Should remain closed at 29 seconds
+    await page.clock.runFor(29000);
+    await expect(modalContent).not.toBeVisible();
 
+    // Should appear once 30 seconds on the page have elapsed
+    await page.clock.runFor(1500);
     await expect(modalContent).toBeVisible();
-    await expect(modalContent).toHaveAttribute("data-trigger-reason", "scroll");
+    await expect(modalContent).toHaveAttribute("data-trigger-reason", "dwell-30s");
 
     // Validation error on invalid email
     await page.getByTestId("newsletter-modal-input").fill("bad-email");
@@ -532,27 +531,12 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
     await expect(page.getByTestId("newsletter-modal-error")).toBeVisible();
 
     // Valid subscription
+    await page.getByTestId("newsletter-modal-name-input").fill("Aarav Mehta");
     await page.getByTestId("newsletter-modal-input").fill("style.reader@example.com");
     await page.getByTestId("newsletter-modal-submit").click();
     await expect(page.getByTestId("newsletter-modal-success")).toContainText("style.reader@example.com");
     await page.getByTestId("newsletter-modal-done").click();
     await expect(modalContent).not.toBeVisible();
-
-    // 2) 10 seconds of inactivity trigger in a fresh top-of-page session state
-    await page.evaluate(() => {
-      window.sessionStorage.clear();
-      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-    });
-    await page.clock.install();
-    await page.goto("/", { waitUntil: "networkidle" });
-    await expect(modalContent).not.toBeVisible();
-
-    await page.clock.runFor(9000);
-    await expect(modalContent).not.toBeVisible();
-
-    await page.clock.runFor(1500);
-    await expect(modalContent).toBeVisible();
-    await expect(modalContent).toHaveAttribute("data-trigger-reason", "inactivity");
   });
 
   test("22. Dynamic SEO utility sets title, meta description, OpenGraph, and canonical tags on homepage", async ({ page }) => {
