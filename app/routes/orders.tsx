@@ -11,6 +11,7 @@ import {
   type OrderedJewelleryLineItem,
   type OrderStatusFilter,
 } from "~/components/home/MyOrdersSection";
+import { LoyaltyPointsCard } from "~/components/home/LoyaltyPointsCard";
 import { useCart } from "~/context/cart-context";
 import { useCartUI } from "~/context/cart-ui-context";
 import { getProductDetailBySlug } from "~/data/product-detail";
@@ -166,9 +167,15 @@ export default function OrderHistoryRoute({ loaderData }: { loaderData: { canoni
                 </Link>
               </div>
             </div>
+          </div>
 
-            {/* Filter Tabs & Search Bar */}
-            <div className="mt-7 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          {/* Loyalty Points Rewards Section */}
+          <div className="mb-8">
+            <LoyaltyPointsCard initialPoints={4850} tierName="Jawed Privilege Gold Tier" lifetimeSpent={485000} />
+          </div>
+
+          {/* Filter Tabs & Search Bar */}
+          <div className="mt-7 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div
                 className="flex flex-wrap items-center gap-1.5 bg-neutral-100 p-1 rounded-lg border border-neutral-200/80"
                 role="tablist"
@@ -224,7 +231,6 @@ export default function OrderHistoryRoute({ loaderData }: { loaderData: { canoni
                 </svg>
               </div>
             </div>
-          </div>
 
           {/* Sort Controls Bar */}
           <div className="flex items-center justify-between bg-white border border-neutral-200/90 rounded-t-xl px-4 sm:px-6 py-3 text-xs text-neutral-600">
