@@ -172,15 +172,6 @@ function ClientDocumentSync() {
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  if (typeof document !== "undefined") {
-    return (
-      <>
-        <ClientDocumentSync />
-        {children}
-      </>
-    );
-  }
-
   return (
     <html lang="en">
       <head>
@@ -191,6 +182,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <div id="caratcraft-app" className="contents">
+          <ClientDocumentSync />
           {children}
         </div>
         <ScrollRestoration />
