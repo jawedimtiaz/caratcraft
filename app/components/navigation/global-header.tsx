@@ -8,6 +8,7 @@ import { STOREFRONT_NAVIGATION, type CategoryNavData } from "./navigation-data";
 import { MegaMenu } from "./mega-menu";
 import { SearchOverlay } from "./search-overlay";
 import { MobileNavDrawer } from "./mobile-nav-drawer";
+import { ResponsiveNavHeader } from "./ResponsiveNavHeader";
 
 export interface GlobalHeaderProps {
   badgeText?: string;
@@ -73,9 +74,9 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
 
       {/* 2. Main Header Bar */}
       <Container size="lg">
-        <div className="flex items-center justify-between py-3.5 md:py-4">
+        <div className="flex items-center justify-between gap-1 sm:gap-3 lg:gap-8 py-3.5 md:py-4">
           {/* Mobile Menu Trigger */}
-          <div className="flex items-center md:hidden">
+          <div className="flex items-center md:hidden shrink-0">
             <button
               ref={mobileMenuBtnRef}
               type="button"
@@ -93,23 +94,26 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
           </div>
 
           {/* Brand Identity / Logo */}
-          <div className="flex flex-col text-center md:text-left">
-            <span className="text-[10px] font-bold tracking-widest text-[#b45309] uppercase">
+          <div className="flex flex-col text-center md:text-left min-w-0 md:shrink-0">
+            <span className="text-[9px] sm:text-[10px] font-bold tracking-widest text-[#b45309] uppercase truncate">
               {badgeText}
             </span>
             <Link
               to="/"
               data-testid="brand-logo-link"
-              className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-[#0f172a] hover:text-[#064e3b] transition-colors"
+              className="text-base sm:text-xl lg:text-2xl font-serif font-bold tracking-tight text-[#0f172a] hover:text-[#064e3b] transition-colors md:whitespace-nowrap leading-tight"
             >
-              <span className="text-xl sm:text-2xl font-serif font-bold tracking-tight inline">
+              <span className="text-base sm:text-xl lg:text-2xl font-serif font-bold tracking-tight inline">
                 JAWED JEWELLERS
               </span>
             </Link>
           </div>
 
+          {/* Primary Responsive Site Navigation (Home, Shop, About, Contact) */}
+          <ResponsiveNavHeader variant="desktop" />
+
           {/* Utility Actions */}
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
             {/* Search Trigger */}
             <button
               type="button"

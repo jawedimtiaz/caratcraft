@@ -7,7 +7,9 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased] - 2026-11-30
 
-### Updated — Landing Page Hero, Features Section & Client Hydration Isolation
+### Updated — Responsive Navigation Header, Landing Page Hero, Features Section & Client Hydration Isolation
+- **Responsive Navigation Header (`app/components/navigation/ResponsiveNavHeader.tsx`, `app/components/navigation/global-header.tsx`, `app/components/navigation/mobile-nav-drawer.tsx`)**:
+  - Added a dedicated `ResponsiveNavHeader` component featuring **Home** (`/`), **Shop** (`/catalogue`), **About** (`/#about`), and **Contact** (`/business-hub`) links integrated into the desktop header bar and mobile navigation drawer with active-route indicators, 44px touch targets, and smooth `#about` section scrolling.
 - **Features Section (`app/components/home/FeaturesSection.tsx`, `app/routes/home.tsx`)**:
   - Added a dedicated `Features` section directly below `HomeHero` highlighting jewellery quality, master artisan craftsmanship, and thoughtful sustainability with bespoke inline SVG icons, concise descriptions, unboxed material highlights, and working collection links.
 - **Landing Page Hero (`app/components/home/HomeHero.tsx`)**:

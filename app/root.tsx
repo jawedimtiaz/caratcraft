@@ -76,7 +76,13 @@ function ClientDocumentSync() {
       return;
     }
 
-    if (navigationType !== "POP" && !location.hash) {
+    if (location.hash) {
+      const targetId = location.hash.slice(1);
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    } else if (navigationType !== "POP") {
       window.scrollTo({ top: 0, left: 0 });
     }
 

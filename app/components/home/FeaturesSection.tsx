@@ -99,8 +99,9 @@ const JEWELLERY_FEATURES: JewelleryFeatureItem[] = [
 export const FeaturesSection: React.FC = () => {
   return (
     <section
+      id="about"
       aria-labelledby="features-section-heading"
-      className="bg-[#FCFBF9] text-[#0F172A] border-b border-neutral-200/80 py-12 sm:py-16 font-sans"
+      className="scroll-mt-20 bg-[#FCFBF9] text-[#0F172A] border-b border-neutral-200/80 py-12 sm:py-16 font-sans"
       data-testid="features-section"
     >
       <Container size="lg">

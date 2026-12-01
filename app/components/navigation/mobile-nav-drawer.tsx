@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Link } from "react-router";
 import { STOREFRONT_NAVIGATION, type CategoryNavData } from "./navigation-data";
+import { ResponsiveNavHeader } from "./ResponsiveNavHeader";
 
 export interface MobileNavDrawerProps {
   isOpen: boolean;
@@ -132,6 +133,9 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             </svg>
           </button>
         </div>
+
+        {/* Primary Navigation Links (Home, Shop, About, Contact) */}
+        <ResponsiveNavHeader variant="mobile" onNavigate={onClose} />
 
         {/* Scrollable Categories List */}
         <div className="flex-1 overflow-y-auto divide-y divide-neutral-100">
