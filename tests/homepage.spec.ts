@@ -327,7 +327,8 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
 
     const mainImage = page.getByTestId("home-hero-main-image");
     await expect(mainImage).toBeVisible();
-    await expect(mainImage).toHaveAttribute("loading", "lazy");
+    await expect(mainImage).toHaveAttribute("loading", "eager");
+    await expect(mainImage).toHaveAttribute("fetchpriority", "high");
     await expect(mainImage).toHaveAttribute("decoding", "async");
     const initialAlt = await mainImage.getAttribute("alt");
     expect(initialAlt && initialAlt.trim().length).toBeGreaterThan(25);
@@ -346,7 +347,8 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
     await page.getByTestId("home-hero-thumb-bridal").click();
     await expect(homeHero.getByText("Rani Sahiba Heritage Polki Choker")).toBeVisible();
     const switchedMainImage = page.getByTestId("home-hero-main-image");
-    await expect(switchedMainImage).toHaveAttribute("loading", "lazy");
+    await expect(switchedMainImage).toHaveAttribute("loading", "eager");
+    await expect(switchedMainImage).toHaveAttribute("fetchpriority", "high");
     const switchedAlt = await switchedMainImage.getAttribute("alt");
     expect(switchedAlt).toContain("Rani Sahiba");
     await expect
