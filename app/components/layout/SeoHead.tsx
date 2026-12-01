@@ -90,10 +90,11 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
         data-canonical-url={canonicalUrl ?? ""}
       />
       {serializedJsonLd && (
-        <script
-          type="application/ld+json"
+        <span
+          hidden
+          aria-hidden="true"
           data-testid={`${testId}-jsonld`}
-          dangerouslySetInnerHTML={{ __html: serializedJsonLd }}
+          data-jsonld={serializedJsonLd}
         />
       )}
     </>

@@ -340,10 +340,11 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
       className={`${compact ? "py-12" : "py-16"} bg-white border-b border-neutral-200 font-sans`}
       data-testid="faq-section"
     >
-      <script
-        type="application/ld+json"
+      <span
+        hidden
+        aria-hidden="true"
         data-testid="faq-schema-jsonld"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchemaJsonLd) }}
+        data-jsonld={JSON.stringify(faqSchemaJsonLd)}
       />
       <Container size="lg">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">

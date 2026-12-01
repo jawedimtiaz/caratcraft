@@ -265,10 +265,11 @@ export const MetaTags: React.FC<MetaTagsProps> = ({
         />
       )}
       {serializedJsonLd && (
-        <script
-          type="application/ld+json"
+        <span
+          hidden
+          aria-hidden="true"
           data-testid={`${testId}-jsonld`}
-          dangerouslySetInnerHTML={{ __html: serializedJsonLd }}
+          data-jsonld={serializedJsonLd}
         />
       )}
     </>

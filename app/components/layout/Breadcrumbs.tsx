@@ -365,10 +365,11 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
       } ${className}`.trim()}
     >
       {includeJsonLd && (
-        <script
-          type="application/ld+json"
+        <span
+          hidden
+          aria-hidden="true"
           data-testid="breadcrumbs-jsonld"
-          dangerouslySetInnerHTML={{ __html: structuredData }}
+          data-jsonld={structuredData}
         />
       )}
 
