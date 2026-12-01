@@ -7,7 +7,9 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased] - 2026-11-30
 
-### Updated — Product Detail Share Dialog, Dedicated Order Tracking Page, My Orders Purchase Archive Table, Navigation Header Product Search Bar, Floating Back to Top Button, Track Order Status Lookup, Unified Breadcrumb Navigation & Featured Products Enhancements
+### Updated — Floating Chat with Us Inquiry Widget, Product Detail Share Dialog, Dedicated Order Tracking Page, My Orders Purchase Archive Table, Navigation Header Product Search Bar, Floating Back to Top Button, Track Order Status Lookup, Unified Breadcrumb Navigation & Featured Products Enhancements
+- **Floating Chat with Us Inquiry Widget (`app/components/layout/ChatWithUsWidget.tsx`, `app/root.tsx`)**:
+  - Added a mock floating **Chat with Us** widget (`chat-with-us-widget`, trigger `chat-with-us-trigger`) in the bottom-left corner across all storefront pages that opens an interactive inquiry window (`chat-with-us-window`) with quick-inquiry topic buttons, optional contact field, message validation, and instant simulated concierge replies.
 - **Product Detail Share Button & Social Dialog (`app/components/pdp/ProductShareButton.tsx`, `app/components/pdp/product-header-info.tsx`, `app/routes/poc.product.tsx`, `app/components/home/FeaturedProducts.tsx`)**:
   - Added an interactive **Share** button (`pdp-share-button` and `quick-view-share-button`) across all product detail views (`/product/:slug`, `/poc/product`, and the Featured Products Quick View modal) that opens an accessible modal dialog (`pdp-share-dialog`) to share the product link directly via WhatsApp, Twitter/X, Pinterest, or Email, or copy the direct URL to the clipboard with live feedback.
 - **Dedicated Order Tracking Page (`app/routes/track-order.tsx`, `app/components/home/TrackOrderSection.tsx`, `app/components/home/MyOrdersSection.tsx`, `app/routes.ts`)**:

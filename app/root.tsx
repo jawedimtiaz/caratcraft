@@ -15,6 +15,7 @@ import {
 import type { Route } from "./+types/root";
 import { MiniCartDrawer } from "~/components/cart/mini-cart-drawer";
 import { BackToTopButton } from "~/components/layout/BackToTopButton";
+import { ChatWithUsWidget } from "~/components/layout/ChatWithUsWidget";
 import { CartProvider } from "~/context/cart-context";
 import { CartUIProvider } from "~/context/cart-ui-context";
 import { WishlistProvider } from "~/context/wishlist-context";
@@ -204,6 +205,7 @@ export default function App() {
           <Outlet />
           <MiniCartDrawer />
           <BackToTopButton />
+          <ChatWithUsWidget />
         </CartUIProvider>
       </CartProvider>
     </WishlistProvider>
