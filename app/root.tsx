@@ -14,11 +14,13 @@ import {
 
 import type { Route } from "./+types/root";
 import { MiniCartDrawer } from "~/components/cart/mini-cart-drawer";
+import { ProductCompareDrawer } from "~/components/compare/ProductCompareDrawer";
 import { NewsletterSignupModal } from "~/components/home/NewsletterSignupModal";
 import { BackToTopButton } from "~/components/layout/BackToTopButton";
 import { ChatWithUsWidget } from "~/components/layout/ChatWithUsWidget";
 import { CartProvider } from "~/context/cart-context";
 import { CartUIProvider } from "~/context/cart-ui-context";
+import { CompareProvider } from "~/context/compare-context";
 import { WishlistProvider } from "~/context/wishlist-context";
 import "./app.css";
 
@@ -203,11 +205,14 @@ export default function App() {
     <WishlistProvider>
       <CartProvider>
         <CartUIProvider>
-          <Outlet />
-          <MiniCartDrawer />
-          <BackToTopButton />
-          <ChatWithUsWidget />
-          <NewsletterSignupModal />
+          <CompareProvider>
+            <Outlet />
+            <MiniCartDrawer />
+            <ProductCompareDrawer />
+            <BackToTopButton />
+            <ChatWithUsWidget />
+            <NewsletterSignupModal />
+          </CompareProvider>
         </CartUIProvider>
       </CartProvider>
     </WishlistProvider>

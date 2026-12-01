@@ -5,6 +5,7 @@ import { ProductShareButton } from "~/components/pdp/ProductShareButton";
 import { Modal } from "~/components/ui/modal";
 import { useCart } from "~/context/cart-context";
 import { useCartUI } from "~/context/cart-ui-context";
+import { useCompare } from "~/context/compare-context";
 import { useWishlist } from "~/context/wishlist-context";
 import { SYNTHETIC_CATALOGUE_PRODUCTS } from "~/data/catalogue";
 import { getProductDetailBySlug } from "~/data/product-detail";
@@ -16,11 +17,20 @@ import type { CatalogueProduct } from "~/types/catalogue";
 import type { SelectedConfiguration } from "~/types/commerce";
 import type { FeaturedProduct } from "~/types/homepage";
 
+import {
+  FeaturedProductsSkeletonGrid,
+  FeaturedProductCardSkeleton,
+} from "./FeaturedProductSkeleton";
+
+export { FeaturedProductsSkeletonGrid, FeaturedProductCardSkeleton };
 export type FeaturedTabKey = "latest" | "top-rated" | "bestsellers";
 
 export interface FeaturedProductsProps {
   topRatedProducts?: CatalogueProduct[];
   defaultTab?: FeaturedTabKey;
+  isLoading?: boolean;
+  skeletonCount?: number;
+  transitionDelayMs?: number;
 }
 
 interface ResolvedCardModel {
@@ -163,18 +173,62 @@ const SLIDER_STEP = 5000;
 export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
   topRatedProducts,
   defaultTab = "latest",
+  isLoading = false,
+  skeletonCount = 4,
+  transitionDelayMs = 260,
 }) => {
   const [activeTab, setActiveTab] = React.useState<FeaturedTabKey>(defaultTab);
   const [selectedBrackets, setSelectedBrackets] = React.useState<PriceBracketKey[]>([]);
   const [maxPriceLimit, setMaxPriceLimit] = React.useState<number>(SLIDER_MAX_PRICE);
   const [failedImages, setFailedImages] = React.useState<Record<string, boolean>>({});
+  const [loadedImages, setLoadedImages] = React.useState<Record<string, boolean>>({});
+  const [isFetchingData, setIsFetchingData] = React.useState<boolean>(false);
   const [recentlyAdded, setRecentlyAdded] = React.useState<Record<string, boolean>>({});
   const [wishlistNotice, setWishlistNotice] = React.useState<string | null>(null);
   const [quickViewItem, setQuickViewItem] = React.useState<ResolvedCardModel | null>(null);
   const [quickViewImageIndex, setQuickViewImageIndex] = React.useState<number>(0);
+  const fetchTimerRef = React.useRef<number | null>(null);
   const { isWishlisted, toggleWishlist, wishlistCount } = useWishlist();
+  const { isComparing, toggleCompare, compareCount, openCompareModal } = useCompare();
   const { addToCart } = useCart();
   const { openMiniCart } = useCartUI();
+
+  React.useEffect(() => {
+    return () => {
+      if (fetchTimerRef.current !== null) {
+        window.clearTimeout(fetchTimerRef.current);
+      }
+    };
+  }, []);
+
+  const triggerDataFetchSkeleton = React.useCallback(
+    (durationMs = transitionDelayMs) => {
+      if (fetchTimerRef.current !== null) {
+        window.clearTimeout(fetchTimerRef.current);
+      }
+      if (durationMs <= 0) {
+        setIsFetchingData(false);
+        return;
+      }
+      setIsFetchingData(true);
+      fetchTimerRef.current = window.setTimeout(() => {
+        setIsFetchingData(false);
+        fetchTimerRef.current = null;
+      }, durationMs);
+    },
+    [transitionDelayMs],
+  );
+
+  const handleSelectTab = React.useCallback(
+    (nextTab: FeaturedTabKey) => {
+      if (nextTab === activeTab) return;
+      setActiveTab(nextTab);
+      triggerDataFetchSkeleton(transitionDelayMs);
+    },
+    [activeTab, transitionDelayMs, triggerDataFetchSkeleton],
+  );
+
+  const showSkeletonGrid = Boolean(isLoading) || isFetchingData;
 
   const resolvedTopRated = React.useMemo(() => {
     if (topRatedProducts && topRatedProducts.length > 0) {
@@ -229,6 +283,10 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
     setFailedImages((prev) => ({ ...prev, [id]: true }));
   }, []);
 
+  const handleImageLoad = React.useCallback((id: string) => {
+    setLoadedImages((prev) => ({ ...prev, [id]: true }));
+  }, []);
+
   const handleOpenQuickView = React.useCallback((item: ResolvedCardModel) => {
     setQuickViewItem(item);
     setQuickViewImageIndex(0);
@@ -272,6 +330,15 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
       );
     },
     [toggleWishlist],
+  );
+
+  const handleToggleCompare = React.useCallback(
+    (item: ResolvedCardModel) => {
+      const catProduct = item.catalogueProduct ?? SYNTHETIC_CATALOGUE_PRODUCTS[0];
+      if (!catProduct) return;
+      toggleCompare(catProduct);
+    },
+    [toggleCompare],
   );
 
   const quickViewDetail = React.useMemo(() => {
@@ -336,7 +403,7 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
               id="tab-latest"
               aria-controls="tabpanel-products"
               aria-selected={activeTab === "latest"}
-              onClick={() => setActiveTab("latest")}
+              onClick={() => handleSelectTab("latest")}
               className={`min-h-[44px] px-4 sm:px-5 py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] cursor-pointer ${
                 activeTab === "latest"
                   ? "bg-white text-[#064e3b] shadow-xs"
@@ -353,7 +420,7 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
               id="tab-top-rated"
               aria-controls="tabpanel-products"
               aria-selected={activeTab === "top-rated"}
-              onClick={() => setActiveTab("top-rated")}
+              onClick={() => handleSelectTab("top-rated")}
               className={`min-h-[44px] px-4 sm:px-5 py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] cursor-pointer ${
                 activeTab === "top-rated"
                   ? "bg-white text-[#064e3b] shadow-xs"
@@ -370,7 +437,7 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
               id="tab-bestsellers"
               aria-controls="tabpanel-products"
               aria-selected={activeTab === "bestsellers"}
-              onClick={() => setActiveTab("bestsellers")}
+              onClick={() => handleSelectTab("bestsellers")}
               className={`min-h-[44px] px-4 sm:px-5 py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] cursor-pointer ${
                 activeTab === "bestsellers"
                   ? "bg-white text-[#064e3b] shadow-xs"
@@ -458,8 +525,21 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
                   data-testid="featured-price-filter-count"
                   className="text-[11px] font-mono tabular-nums text-neutral-500 whitespace-nowrap"
                 >
-                  Showing {filteredCards.length} of {cards.length}
+                  {showSkeletonGrid
+                    ? "Fetching showcase..."
+                    : `Showing ${filteredCards.length} of ${cards.length}`}
                 </span>
+
+                <button
+                  type="button"
+                  onClick={() => triggerDataFetchSkeleton(650)}
+                  aria-label="Refresh featured products showcase"
+                  data-testid="btn-featured-refresh-skeleton"
+                  className="inline-flex items-center justify-center gap-1 min-h-[36px] px-2.5 py-1 rounded-md border border-neutral-200 bg-[#FAF8F5] hover:border-[#064e3b] text-[11px] font-medium text-neutral-700 hover:text-[#064e3b] transition-colors cursor-pointer"
+                >
+                  <span aria-hidden="true">↻</span>
+                  <span>Refresh</span>
+                </button>
 
                 {isPriceFilterActive && (
                   <button
@@ -476,8 +556,13 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
           </div>
         </div>
 
-        {/* Responsive Product Grid: 1-col xs, 2-col sm, 4-col lg */}
-        {filteredCards.length === 0 ? (
+        {/* Responsive Product Grid or Loading Skeletons: 1-col xs, 2-col sm, 4-col lg */}
+        {showSkeletonGrid ? (
+          <FeaturedProductsSkeletonGrid
+            count={skeletonCount}
+            activeTabButtonId={activeTabButtonId}
+          />
+        ) : filteredCards.length === 0 ? (
           <div
             data-testid="featured-price-empty-state"
             className="rounded-xl border border-dashed border-neutral-300 bg-white p-10 text-center"
@@ -502,11 +587,16 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
           role="tabpanel"
           id="tabpanel-products"
           aria-labelledby={activeTabButtonId}
+          aria-busy="false"
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
         >
           {filteredCards.map((item) => {
             const saved = isWishlisted(item.wishlistId);
+            const comparing = isComparing(
+              item.catalogueProduct?.id ?? item.wishlistId,
+            );
             const isBroken = Boolean(failedImages[item.cardId]);
+            const isImageLoaded = Boolean(loadedImages[item.cardId]);
             const isAdded = Boolean(recentlyAdded[item.cardId]);
 
             return (
@@ -518,6 +608,13 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
                 <div>
                   {/* 1:1 Studio Product Media Frame */}
                   <div className="relative w-full aspect-square rounded-lg bg-[#FAF8F5] border border-neutral-100 group-hover:border-[#b45309]/30 group-hover:shadow-inner transition-[border-color,box-shadow] duration-200 flex items-center justify-center overflow-hidden mb-4">
+                    {!isBroken && !isImageLoaded && (
+                      <div
+                        aria-hidden="true"
+                        data-testid={`product-image-skeleton-${item.cardId}`}
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#FAF8F5] via-neutral-200/60 to-[#F1ECE2] animate-pulse"
+                      />
+                    )}
                     <Link
                       to={item.href}
                       aria-label={`Inspect ${item.name}`}
@@ -537,8 +634,9 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
                           loading="lazy"
                           decoding="async"
                           referrerPolicy="no-referrer"
+                          onLoad={() => handleImageLoad(item.cardId)}
                           onError={() => handleImageError(item.cardId)}
-                          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                          className="relative z-10 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                         />
                       )}
                     </Link>
@@ -671,34 +769,69 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
                       </Link>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => handleOpenQuickView(item)}
-                      data-testid={`btn-quick-view-${item.cardId}`}
-                      aria-label={`Quick view ${item.name}`}
-                      className="w-full inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-sm border border-neutral-200 bg-[#FAF8F5] hover:bg-amber-50/70 hover:border-[#b45309]/60 text-[#0f172a] hover:text-[#064e3b] text-xs font-semibold tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] cursor-pointer"
-                    >
-                      <svg
-                        className="w-4 h-4 text-[#b45309]"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        strokeWidth={1.75}
-                        aria-hidden="true"
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenQuickView(item)}
+                        data-testid={`btn-quick-view-${item.cardId}`}
+                        aria-label={`Quick view ${item.name}`}
+                        className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 rounded-sm border border-neutral-200 bg-[#FAF8F5] hover:bg-amber-50/70 hover:border-[#b45309]/60 text-[#0f172a] hover:text-[#064e3b] text-xs font-semibold tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] cursor-pointer"
                       >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"
-                        />
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                        />
-                      </svg>
-                      <span>Quick View</span>
-                    </button>
+                        <svg
+                          className="w-4 h-4 text-[#b45309] shrink-0"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"
+                          />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                          />
+                        </svg>
+                        <span>Quick View</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleToggleCompare(item)}
+                        data-testid={`btn-compare-${item.cardId}`}
+                        aria-pressed={comparing}
+                        aria-label={
+                          comparing
+                            ? `Remove ${item.name} from comparison`
+                            : `Compare ${item.name} specifications`
+                        }
+                        className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 rounded-sm border text-xs font-semibold tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] cursor-pointer ${
+                          comparing
+                            ? "border-[#064e3b] bg-emerald-50 text-[#064e3b]"
+                            : "border-neutral-200 bg-[#FAF8F5] hover:bg-amber-50/70 hover:border-[#b45309]/60 text-[#0f172a] hover:text-[#064e3b]"
+                        }`}
+                      >
+                        <svg
+                          className="w-3.5 h-3.5 shrink-0"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                          strokeWidth={1.8}
+                          aria-hidden="true"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M9 4.5v15m6-15v15m-10.875 0h15.75c.621 0 1.125-.504 1.125-1.125V5.625c0-.621-.504-1.125-1.125-1.125H4.125C3.504 4.5 3 5.004 3 5.625v12.75c0 .621.504 1.125 1.125 1.125z"
+                          />
+                        </svg>
+                        <span>{comparing ? "Comparing ✓" : "Compare"}</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </article>
@@ -717,12 +850,22 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
           {wishlistNotice ?? ""}
         </div>
 
-        {/* Scope, Wishlist Summary & Catalogue Link */}
+        {/* Scope, Wishlist Summary, Compare Summary & Catalogue Link */}
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 text-center text-[11px] text-neutral-600">
           <span>
-            Use &ldquo;Quick View&rdquo; to inspect enlarged imagery and specifications, tap the heart icon to save favorites, or click &ldquo;Add to Cart&rdquo;.
+            Use &ldquo;Quick View&rdquo; to inspect enlarged imagery, &ldquo;Compare&rdquo; to view pieces side by side, or click &ldquo;Add to Cart&rdquo;.
           </span>
-          <div className="flex items-center gap-4 shrink-0">
+          <div className="flex flex-wrap items-center justify-center gap-4 shrink-0">
+            {compareCount > 0 && (
+              <button
+                type="button"
+                onClick={openCompareModal}
+                data-testid="featured-compare-summary-btn"
+                className="font-semibold text-[#b45309] hover:text-[#064e3b] underline underline-offset-4 whitespace-nowrap cursor-pointer"
+              >
+                Compare Selected ({compareCount})
+              </button>
+            )}
             {wishlistCount > 0 && (
               <Link
                 to="/wishlist"

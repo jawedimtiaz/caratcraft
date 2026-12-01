@@ -1,5 +1,5 @@
 import type { Route } from "./+types/home";
-import { Link } from "react-router";
+import { Link, useNavigation } from "react-router";
 import { Container } from "~/components/layout/container";
 import { Breadcrumbs } from "~/components/layout/Breadcrumbs";
 import { Navbar } from "~/components/layout/Navbar";
@@ -55,6 +55,9 @@ export function loader({ request }: Route.LoaderArgs) {
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
+  const navigation = useNavigation();
+  const isRouteLoading = navigation.state === "loading";
+
   return (
     <div className="min-h-screen bg-white text-neutral-900 antialiased flex flex-col selection:bg-amber-200 selection:text-neutral-900">
       <SeoHead
@@ -117,7 +120,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         {/* =========================================================================
             SECTION 6 — FEATURED JEWELLERY SHOWCASE (Top-Rated & Dual-Tabbed Products)
             ========================================================================= */}
-        <FeaturedProducts topRatedProducts={loaderData.topRatedProducts} />
+        <FeaturedProducts
+          topRatedProducts={loaderData.topRatedProducts}
+          isLoading={isRouteLoading}
+        />
 
         {/* =========================================================================
             SECTION 6B — FREQUENTLY ASKED QUESTIONS ACCORDION

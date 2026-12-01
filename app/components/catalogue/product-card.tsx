@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Link } from "react-router";
 import type { CatalogueProduct } from "~/types/catalogue";
+import { useCompare } from "~/context/compare-context";
 import { useWishlist } from "~/context/wishlist-context";
 
 interface ProductCardProps {
@@ -15,7 +16,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onQuickViewClick,
 }) => {
   const { isWishlisted, toggleWishlist } = useWishlist();
+  const { isComparing, toggleCompare } = useCompare();
   const saved = isWishlisted(product.id);
+  const comparing = isComparing(product.id);
 
   const handleWishlistToggle = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -23,6 +26,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     toggleWishlist(product);
     onWishlistClick?.(product);
   };
+
+  const handleCompareToggle = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleCompare(product);
+  };
+
   const formattedPrice = new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
@@ -152,24 +162,60 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>
 
         {/* Card Actions */}
-        <div className="mt-4 pt-3 border-t border-[#F1F5F9] flex items-center gap-2">
+        <div className="mt-4 pt-3 border-t border-[#F1F5F9] flex flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onQuickViewClick(product)}
+              data-testid={`add-to-bag-${product.id}`}
+              className="flex-1 min-h-[44px] py-2 px-3 text-xs font-semibold rounded bg-[#064E3B] text-white hover:bg-[#043327] transition-colors focus:outline-none focus:ring-2 focus:ring-[#064E3B]"
+            >
+              Add to Bag
+            </button>
+            <Link
+              to={`/product/${product.slug}`}
+              data-testid={`product-details-link-${product.id}`}
+              className="min-h-[44px] px-3 flex items-center justify-center text-xs font-semibold rounded border border-[#CBD5E1] text-[#334155] hover:border-[#B45309] hover:text-[#B45309] transition-colors focus:outline-none focus:ring-2 focus:ring-[#B45309]"
+            >
+              Details
+            </Link>
+          </div>
+
           <button
             type="button"
-            onClick={() => onQuickViewClick(product)}
-            data-testid={`add-to-bag-${product.id}`}
-            className="flex-1 min-h-[44px] py-2 px-3 text-xs font-semibold rounded bg-[#064E3B] text-white hover:bg-[#043327] transition-colors focus:outline-none focus:ring-2 focus:ring-[#064E3B]"
+            onClick={handleCompareToggle}
+            aria-pressed={comparing}
+            aria-label={
+              comparing
+                ? `Remove ${product.title} from comparison`
+                : `Compare ${product.title} specifications`
+            }
+            data-testid={`compare-button-${product.id}`}
+            className={`w-full min-h-[38px] px-3 py-1.5 rounded border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#B45309] ${
+              comparing
+                ? "border-[#064E3B] bg-emerald-50 text-[#064E3B]"
+                : "border-[#E2E8F0] bg-[#FAF8F5] text-[#334155] hover:border-[#B45309] hover:text-[#064E3B]"
+            }`}
           >
-            Add to Bag
+            <svg
+              className="w-3.5 h-3.5 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              strokeWidth={1.8}
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M9 4.5v15m6-15v15m-10.875 0h15.75c.621 0 1.125-.504 1.125-1.125V5.625c0-.621-.504-1.125-1.125-1.125H4.125C3.504 4.5 3 5.004 3 5.625v12.75c0 .621.504 1.125 1.125 1.125z"
+              />
+            </svg>
+            <span>{comparing ? "Comparing ✓" : "Compare"}</span>
           </button>
-          <Link
-            to={`/product/${product.slug}`}
-            data-testid={`product-details-link-${product.id}`}
-            className="min-h-[44px] px-3 flex items-center justify-center text-xs font-semibold rounded border border-[#CBD5E1] text-[#334155] hover:border-[#B45309] hover:text-[#B45309] transition-colors focus:outline-none focus:ring-2 focus:ring-[#B45309]"
-          >
-            Details
-          </Link>
         </div>
       </div>
     </article>
   );
 };
+
