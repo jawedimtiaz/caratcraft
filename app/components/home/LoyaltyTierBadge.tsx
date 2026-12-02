@@ -114,7 +114,7 @@ export const LoyaltyTierBadge: React.FC<LoyaltyTierBadgeProps> = ({
               ·
             </span>
             <span className="font-mono tabular-nums font-bold text-[#064E3B]">
-              {points.toLocaleString()} pts
+              {points.toLocaleString("en-IN")} pts
             </span>
           </>
         )}

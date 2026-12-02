@@ -20,14 +20,14 @@ export const LoyaltyBadge: React.FC<LoyaltyBadgeProps> = ({
         to="/loyalty"
         data-testid="loyalty-badge-compact"
         className={`group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-300/80 text-amber-900 text-xs font-semibold hover:bg-amber-100 transition-colors shadow-2xs ${className}`}
-        title={`${points.toLocaleString()} pts (${tierName}) — Click to open Jawed Privilege Club`}
+        title={`${points.toLocaleString("en-IN")} pts (${tierName}) — Click to open Jawed Privilege Club`}
       >
         <span
           className="w-2 h-2 rounded-full bg-[#B45309] animate-pulse shrink-0"
           aria-hidden="true"
         />
         <span className="font-mono tabular-nums font-bold text-[#064E3B]">
-          {points.toLocaleString()} pts
+          {points.toLocaleString("en-IN")} pts
         </span>
       </Link>
     );
@@ -44,7 +44,7 @@ export const LoyaltyBadge: React.FC<LoyaltyBadgeProps> = ({
         <span>{tierName}</span>
         <span className="text-white/40">|</span>
         <span className="font-mono font-bold text-amber-300 tabular-nums">
-          {points.toLocaleString()} pts
+          {points.toLocaleString("en-IN")} pts
         </span>
       </Link>
     );
@@ -73,7 +73,7 @@ export const LoyaltyBadge: React.FC<LoyaltyBadgeProps> = ({
             data-testid="loyalty-badge-points-val"
             className="font-mono text-lg font-bold text-white tracking-tight"
           >
-            {points.toLocaleString()} pts
+            {points.toLocaleString("en-IN")} pts
           </span>
           <span className="text-xs text-amber-200/90 group-hover:underline">
             Redeem rewards &rarr;

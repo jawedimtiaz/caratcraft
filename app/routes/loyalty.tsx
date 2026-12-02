@@ -43,7 +43,7 @@ function LoyaltyDashboardRoute({
 
   const handleRedeem = (reward: typeof rewardTiers[0]) => {
     if (pointsBalance < reward.cost) {
-      setErrorMessage(`Insufficient points. You need ${reward.cost.toLocaleString()} points to redeem "${reward.title}".`);
+      setErrorMessage(`Insufficient points. You need ${reward.cost.toLocaleString("en-IN")} points to redeem "${reward.title}".`);
       return;
     }
     setPointsBalance((prev) => prev - reward.cost);
@@ -144,7 +144,7 @@ function LoyaltyDashboardRoute({
                       data-testid="loyalty-dashboard-balance"
                       className="font-mono text-4xl sm:text-5xl font-bold text-amber-300 tracking-tight"
                     >
-                      {pointsBalance.toLocaleString()}{" "}
+                      {pointsBalance.toLocaleString("en-IN")}{" "}
                       <span className="text-sm font-normal text-neutral-300">pts</span>
                     </span>
                   </div>
@@ -267,7 +267,7 @@ function LoyaltyDashboardRoute({
 
                       <div className="text-right shrink-0">
                         <span className="font-mono font-bold text-sm text-[#B45309] block">
-                          +{item.pointsEarned.toLocaleString()} pts
+                          +{item.pointsEarned.toLocaleString("en-IN")} pts
                         </span>
                         <span className="text-[10px] text-emerald-700 font-medium">Credited</span>
                       </div>
@@ -300,7 +300,7 @@ function LoyaltyDashboardRoute({
                         <div>
                           <h3 className="font-semibold text-sm text-[#0F172A]">{reward.title}</h3>
                           <p className="font-mono text-xs text-[#B45309] font-medium mt-0.5">
-                            Cost: {reward.cost.toLocaleString()} points
+                            Cost: {reward.cost.toLocaleString("en-IN")} points
                           </p>
                         </div>
 

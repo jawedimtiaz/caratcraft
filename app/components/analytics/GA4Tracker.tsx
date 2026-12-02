@@ -46,10 +46,15 @@ declare global {
 
 export const GA4Tracker: React.FC = () => {
   const location = useLocation();
-  const [consent, setConsent] = React.useState<GA4ConsentState>(getStoredGA4Consent);
+  const [consent, setConsent] = React.useState<GA4ConsentState>({
+    analyticsAllowed: false,
+    isConfigured: false,
+  });
 
-  // Sync consent state across tabs
+  // Hydrate consent state on client mount and sync across tabs
   React.useEffect(() => {
+    setConsent(getStoredGA4Consent());
+
     const handleStorage = (e: StorageEvent) => {
       if (e.key === CONSENT_STORAGE_KEY && e.newValue) {
         try {

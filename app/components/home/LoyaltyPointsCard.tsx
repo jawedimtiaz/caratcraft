@@ -24,7 +24,7 @@ export const LoyaltyPointsCard: React.FC<LoyaltyPointsCardProps> = ({
 
   const handleRedeem = (opt: typeof redemptionOptions[0]) => {
     if (points < opt.pointsCost) {
-      setErrorMessage(`Insufficient points. You need ${opt.pointsCost.toLocaleString()} points to redeem this voucher.`);
+      setErrorMessage(`Insufficient points. You need ${opt.pointsCost.toLocaleString("en-IN")} points to redeem this voucher.`);
       return;
     }
 
@@ -73,7 +73,7 @@ export const LoyaltyPointsCard: React.FC<LoyaltyPointsCardProps> = ({
                 data-testid="loyalty-points-balance"
                 className="font-mono text-3xl sm:text-4xl font-bold text-amber-300 tracking-tight"
               >
-                {points.toLocaleString()} <span className="text-xs font-normal text-neutral-300">pts</span>
+                {points.toLocaleString("en-IN")} <span className="text-xs font-normal text-neutral-300">pts</span>
               </span>
             </div>
 
@@ -133,7 +133,7 @@ export const LoyaltyPointsCard: React.FC<LoyaltyPointsCardProps> = ({
                   <div>
                     <span className="block text-xs font-semibold text-white">{opt.discountValue}</span>
                     <span className="block text-[11px] font-mono text-amber-200/90 mt-0.5">
-                      Cost: {opt.pointsCost.toLocaleString()} points
+                      Cost: {opt.pointsCost.toLocaleString("en-IN")} points
                     </span>
                   </div>
 

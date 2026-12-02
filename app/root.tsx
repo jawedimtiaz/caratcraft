@@ -172,6 +172,19 @@ function ClientDocumentSync() {
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const isMountedInAppContainer =
+    typeof document !== "undefined" &&
+    Boolean(document.getElementById("caratcraft-app"));
+
+  if (isMountedInAppContainer) {
+    return (
+      <>
+        <ClientDocumentSync />
+        {children}
+      </>
+    );
+  }
+
   return (
     <html lang="en">
       <head>

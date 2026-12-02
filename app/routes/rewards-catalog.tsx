@@ -114,7 +114,7 @@ function RewardsCatalogRoute({ loaderData }: { loaderData: { canonicalUrl: strin
 
   const handleRedeem = (item: RewardItem) => {
     if (pointsBalance < item.pointsCost) {
-      setErrorMessage(`Insufficient points. You need ${item.pointsCost.toLocaleString()} points to claim "${item.title}".`);
+      setErrorMessage(`Insufficient points. You need ${item.pointsCost.toLocaleString("en-IN")} points to claim "${item.title}".`);
       return;
     }
 
@@ -185,7 +185,7 @@ function RewardsCatalogRoute({ loaderData }: { loaderData: { canonicalUrl: strin
                     data-testid="rewards-catalog-balance"
                     className="font-mono text-2xl font-bold text-[#064E3B]"
                   >
-                    {pointsBalance.toLocaleString()} pts
+                    {pointsBalance.toLocaleString("en-IN")} pts
                   </span>
                 </div>
                 <LoyaltyBadge points={pointsBalance} tierName="Gold Tier" variant="compact" />
@@ -314,7 +314,7 @@ function RewardsCatalogRoute({ loaderData }: { loaderData: { canonicalUrl: strin
                         data-testid={`reward-cost-${reward.id}`}
                         className="font-mono text-lg font-bold text-[#B45309]"
                       >
-                        {reward.pointsCost.toLocaleString()} pts
+                        {reward.pointsCost.toLocaleString("en-IN")} pts
                       </span>
                     </div>
 

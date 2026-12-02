@@ -79,7 +79,7 @@ export const LoyaltyTierProgressBar: React.FC<LoyaltyTierProgressBarProps> = ({
           </span>
           {info.nextTier ? (
             <span className="text-neutral-300 font-mono text-[11px]">
-              {info.pointsNeededForNext.toLocaleString()} pts to {info.nextTier}
+              {info.pointsNeededForNext.toLocaleString("en-IN")} pts to {info.nextTier}
             </span>
           ) : (
             <span className="text-amber-300 font-semibold text-[11px]">Max Tier Reached</span>
@@ -110,7 +110,7 @@ export const LoyaltyTierProgressBar: React.FC<LoyaltyTierProgressBarProps> = ({
 
         {info.nextTier ? (
           <span className="text-xs text-neutral-600 font-mono">
-            <strong className="text-[#0F172A]">{info.pointsNeededForNext.toLocaleString()} pts</strong> needed to reach{" "}
+            <strong className="text-[#0F172A]">{info.pointsNeededForNext.toLocaleString("en-IN")} pts</strong> needed to reach{" "}
             <strong className="text-[#064E3B]">{info.nextTier} Tier</strong>
           </span>
         ) : (
