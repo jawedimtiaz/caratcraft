@@ -12,5 +12,6 @@ export default [
   route("bag", "routes/bag.tsx"),
   route("orders", "routes/orders.tsx"),
   route("loyalty", "routes/loyalty.tsx"),
+  route("rewards-catalog", "routes/rewards-catalog.tsx"),
   route("track-order/:orderNumber?", "routes/track-order.tsx"),
 ] satisfies RouteConfig;

@@ -322,6 +322,15 @@ function LoyaltyDashboardRoute({
                   })}
                 </div>
 
+                <div className="mt-4">
+                  <Link
+                    to="/rewards-catalog"
+                    className="w-full min-h-[44px] flex items-center justify-center rounded-xl border border-[#064E3B] bg-white hover:bg-emerald-50 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#064E3B] transition-colors shadow-2xs"
+                  >
+                    Browse Full Rewards Catalog &rarr;
+                  </Link>
+                </div>
+
                 {/* How It Works Guide */}
                 <div className="mt-8 pt-6 border-t border-neutral-200 space-y-3">
                   <h3 className="font-serif text-lg font-semibold text-[#0F172A]">

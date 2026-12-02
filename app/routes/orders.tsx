@@ -13,6 +13,8 @@ import {
 } from "~/components/home/MyOrdersSection";
 import { LoyaltyPointsCard } from "~/components/home/LoyaltyPointsCard";
 import { LoyaltyBadge } from "~/components/home/LoyaltyBadge";
+import { LoyaltyTierBadge } from "~/components/home/LoyaltyTierBadge";
+import { LoyaltyTierProgressBar } from "~/components/home/LoyaltyTierProgressBar";
 import { useCart } from "~/context/cart-context";
 import { useCartUI } from "~/context/cart-ui-context";
 import { getProductDetailBySlug } from "~/data/product-detail";
@@ -154,12 +156,16 @@ export default function OrderHistoryRoute({ loaderData }: { loaderData: { canoni
                 <h1 className="mt-1 font-serif text-3xl sm:text-4xl font-normal text-[#0F172A] tracking-tight">
                   Order History &amp; Purchase Archive
                 </h1>
-                <div className="mt-2.5">
+                <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
                   <LoyaltyBadge points={4850} tierName="Gold Tier" variant="pill" />
+                  <LoyaltyTierBadge tier="Gold" points={4850} />
                 </div>
                 <p className="mt-2 text-sm text-neutral-600 max-w-2xl leading-relaxed">
                   Review complete historical records, BIS hallmarking details, HUID numbers, and insured courier tracking for all your fine jewellery orders.
                 </p>
+                <div className="mt-4 max-w-xl">
+                  <LoyaltyTierProgressBar points={4850} />
+                </div>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
