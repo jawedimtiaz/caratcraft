@@ -20,6 +20,7 @@ import { TestimonialSlider } from "~/components/home/testimonial-slider";
 import { JournalPreview } from "~/components/home/journal-preview";
 import { MyOrdersSection } from "~/components/home/MyOrdersSection";
 import { TrackOrderSection } from "~/components/home/TrackOrderSection";
+import { ContactForm } from "~/components/forms/ContactForm";
 import { Footer } from "~/components/layout/Footer";
 import { SeoHead } from "~/components/layout/SeoHead";
 import {
@@ -154,6 +155,52 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             SECTION 9B — TRACK ORDER STATUS LOOKUP
             ========================================================================= */}
         <TrackOrderSection />
+
+        {/* =========================================================================
+            SECTION 9C — PRIVATE CLIENT CONTACT & INQUIRY FORM
+            ========================================================================= */}
+        <section
+          id="contact"
+          aria-labelledby="home-contact-heading"
+          className="border-t border-neutral-200 bg-[#FCFBF9] py-14 sm:py-16"
+        >
+          <Container size="lg">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+              <div className="lg:col-span-5 space-y-4">
+                <p className="text-xs font-medium text-[#B45309]">
+                  Private Client Advisory · Jawed Jewellers
+                </p>
+                <h2
+                  id="home-contact-heading"
+                  className="font-serif text-3xl sm:text-4xl font-normal text-[#0F172A] tracking-tight text-balance"
+                >
+                  Have a Question for Our Atelier?
+                </h2>
+                <p className="text-sm text-neutral-600 leading-relaxed">
+                  Whether you are commissioning a custom heirloom, comparing solitaire certifications, or scheduling a showroom visit, our specialists are ready to assist.
+                </p>
+                <div className="pt-2 text-xs text-neutral-500 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span>Mumbai · New Delhi · Bengaluru</span>
+                  <span aria-hidden="true">·</span>
+                  <Link
+                    to="/contact"
+                    className="font-semibold text-[#064E3B] hover:text-[#B45309] underline underline-offset-4 transition-colors"
+                  >
+                    View Full Showroom Directory
+                  </Link>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7">
+                <ContactForm
+                  title="Send an Inquiry"
+                  subtitle="Share your inquiry details below for a personalized consultation."
+                  testId="home-contact-form"
+                />
+              </div>
+            </div>
+          </Container>
+        </section>
 
         {/* =========================================================================
             POC ARCHITECTURE VERIFICATION STRIP (Preserves smoke test regression)

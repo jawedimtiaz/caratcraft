@@ -27,6 +27,7 @@ import { CartProvider } from "~/context/cart-context";
 import { CartUIProvider } from "~/context/cart-ui-context";
 import { CompareProvider } from "~/context/compare-context";
 import { WishlistProvider } from "~/context/wishlist-context";
+import { recordPageView } from "~/utils/page-view-analytics";
 import "./app.css";
 
 const BASE_URL = import.meta.env.BASE_URL || "/";
@@ -228,6 +229,38 @@ import { SEOManager } from "~/components/layout/SEOManager";
 import { PageTransition } from "~/components/layout/PageTransition";
 import { ToastProvider } from "~/context/toast-context";
 
+function PageViewTracker() {
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  const previousPathRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const fullPath = `${location.pathname}${location.search}${location.hash}`;
+    const isInitialLoad = previousPathRef.current === null;
+    const referrer = isInitialLoad
+      ? document.referrer
+      : previousPathRef.current ?? "";
+
+    const timerId = window.setTimeout(() => {
+      recordPageView({
+        path: location.pathname,
+        search: location.search,
+        hash: location.hash,
+        title: document.title,
+        referrer,
+        navigationType: isInitialLoad ? "LOAD" : navigationType,
+      });
+      previousPathRef.current = fullPath;
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timerId);
+    };
+  }, [location.pathname, location.search, location.hash, navigationType]);
+
+  return null;
+}
+
 export default function App() {
   return (
     <WishlistProvider>
@@ -236,6 +269,7 @@ export default function App() {
           <CompareProvider>
             <ToastProvider>
               <SEOManager>
+                <PageViewTracker />
                 <GA4Tracker />
                 <PageTransition>
                   <Outlet />

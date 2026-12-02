@@ -81,6 +81,7 @@ const ROUTES_WITH_FULL_ROUTE_OG = new Set([
   "routes/catalogue",
   "routes/product",
   "routes/poc.product",
+  "routes/contact",
 ]);
 
 /**
