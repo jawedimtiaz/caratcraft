@@ -2,8 +2,7 @@ import { startTransition, StrictMode } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { HydratedRouter } from "react-router/dom";
 
-// This application is server-rendered. Hydrate the existing SSR root instead
-// of calling createRoot(), which would discard the server-rendered storefront.
+// The React Router app is SSR-enabled; preserve and hydrate the server HTML.
 startTransition(() => {
   const rootElement = document.getElementById("caratcraft-app");
   if (rootElement) {
