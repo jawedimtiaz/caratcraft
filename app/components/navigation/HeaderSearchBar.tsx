@@ -167,7 +167,7 @@ export const HeaderSearchBar: React.FC<HeaderSearchBarProps> = ({
           }}
           aria-label="Filter by jewelry type"
           data-testid="header-search-type-select"
-          className="min-h-[40px] px-2.5 py-1.5 bg-neutral-100/90 border-r border-neutral-200 text-[11px] font-semibold text-neutral-700 focus:outline-none cursor-pointer shrink-0"
+          className="min-h-[44px] px-2.5 py-1.5 bg-neutral-100/90 border-r border-neutral-200 text-[11px] font-semibold text-neutral-700 focus:outline-none cursor-pointer shrink-0"
         >
           {JEWELLERY_TYPES.map((typeOpt) => (
             <option key={typeOpt.value || "all"} value={typeOpt.value}>
@@ -194,7 +194,7 @@ export const HeaderSearchBar: React.FC<HeaderSearchBarProps> = ({
             aria-expanded={isOpen}
             aria-controls="header-search-dropdown"
             data-testid="header-search-input"
-            className="w-full min-h-[40px] pl-3 pr-7 py-1.5 bg-transparent text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
+            className="w-full min-h-[44px] pl-3 pr-7 py-1.5 bg-transparent text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
           />
           {hasFilter && (
             <button
@@ -226,7 +226,7 @@ export const HeaderSearchBar: React.FC<HeaderSearchBarProps> = ({
           type="submit"
           aria-label="Submit jewelry search"
           data-testid="header-search-submit"
-          className="inline-flex items-center justify-center gap-1 min-h-[40px] px-3 bg-[#064e3b] hover:bg-[#043327] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
+          className="inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-3 bg-[#064e3b] hover:bg-[#043327] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
         >
           <svg
             className="w-3.5 h-3.5"

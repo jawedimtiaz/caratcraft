@@ -36,6 +36,7 @@ export const SEOManager: React.FC<{ children?: React.ReactNode }> = ({ children 
 
       let activeTitle = DEFAULT_SEO_TITLE;
       let activeDescription = DEFAULT_SEO_DESCRIPTION;
+      let activeCanonicalUrl: string | undefined;
       const builtMatches: Array<Record<string, unknown>> = [];
 
       for (const match of matches) {
@@ -71,6 +72,12 @@ export const SEOManager: React.FC<{ children?: React.ReactNode }> = ({ children 
                 activeTitle = item.title;
               } else if (item.name === "description" && typeof item.content === "string") {
                 activeDescription = item.content;
+              } else if (
+                item.tagName === "link" &&
+                item.rel === "canonical" &&
+                typeof item.href === "string"
+              ) {
+                activeCanonicalUrl = item.href;
               }
             }
           }
@@ -83,7 +90,9 @@ export const SEOManager: React.FC<{ children?: React.ReactNode }> = ({ children 
       applyDocumentSeo({
         title: activeTitle,
         description: activeDescription,
-        canonicalUrl: `${window.location.origin}${location.pathname}`,
+        canonicalUrl:
+          activeCanonicalUrl ??
+          `${window.location.origin}${window.location.pathname}`,
       });
 
       if (import.meta.env.DEV) {

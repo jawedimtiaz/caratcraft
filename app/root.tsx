@@ -184,24 +184,10 @@ export function Layout({
   children: React.ReactNode;
   metaProps?: RootMetaTagsProps;
 }) {
-  const isMountedInAppContainer =
-    typeof document !== "undefined" &&
-    Boolean(document.getElementById("caratcraft-app"));
-
   const resolvedRootMeta: RootMetaTagsProps = {
     ...DEFAULT_ROOT_META_CONFIG,
     ...metaProps,
   };
-
-  if (isMountedInAppContainer) {
-    return (
-      <>
-        <RootMetaTags {...resolvedRootMeta} mode="client" />
-        <ClientDocumentSync />
-        {children}
-      </>
-    );
-  }
 
   return (
     <html lang="en">

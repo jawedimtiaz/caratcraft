@@ -75,7 +75,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
 
       {/* 2. Main Header Bar */}
       <Container size="lg">
-        <div className="flex items-center justify-between gap-1 sm:gap-3 lg:gap-8 py-3.5 md:py-4">
+        <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-1 sm:gap-x-3 lg:gap-x-8 gap-y-2 py-3.5 md:py-4">
           {/* Mobile Menu Trigger */}
           <div className="flex items-center md:hidden shrink-0">
             <button
@@ -102,7 +102,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             <Link
               to="/"
               data-testid="brand-logo-link"
-              className="text-base sm:text-xl lg:text-2xl font-serif font-bold tracking-tight text-[#0f172a] hover:text-[#064e3b] transition-colors md:whitespace-nowrap leading-tight"
+              className="min-h-[44px] inline-flex items-center justify-center md:justify-start text-base sm:text-xl lg:text-2xl font-serif font-bold tracking-tight text-[#0f172a] hover:text-[#064e3b] transition-colors md:whitespace-nowrap leading-tight"
             >
               <span className="text-base sm:text-xl lg:text-2xl font-serif font-bold tracking-tight inline">
                 JAWED JEWELLERS
@@ -214,7 +214,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
               }
             }}
             data-testid="header-mobile-my-orders-link"
-            className="md:hidden inline-flex items-center justify-center min-h-[40px] px-3 py-1.5 rounded-lg border border-neutral-300 bg-[#FAF8F5] hover:border-[#064e3b] text-xs font-semibold text-[#064e3b] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309]"
+            className="md:hidden inline-flex items-center justify-center min-h-[44px] px-3 py-1.5 rounded-lg border border-neutral-300 bg-[#FAF8F5] hover:border-[#064e3b] text-xs font-semibold text-[#064e3b] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309]"
           >
             My Orders
           </Link>

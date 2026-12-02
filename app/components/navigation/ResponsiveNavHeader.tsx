@@ -122,7 +122,7 @@ export const ResponsiveNavHeader: React.FC<ResponsiveNavHeaderProps> = ({
     <nav
       aria-label="Primary Site Navigation"
       data-testid="primary-nav-header"
-      className={`hidden md:flex items-center justify-center ${className}`}
+      className={`hidden md:flex items-center justify-center order-last w-full border-t border-neutral-100 pt-2 lg:order-none lg:w-auto lg:border-t-0 lg:pt-0 ${className}`}
     >
       <ul className="flex items-center gap-4 lg:gap-7" role="list">
         {items.map((item) => {
