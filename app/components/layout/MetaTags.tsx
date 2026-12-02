@@ -276,4 +276,10 @@ export const MetaTags: React.FC<MetaTagsProps> = ({
   );
 };
 
+export {
+  RootMetaTags,
+  DEFAULT_ROOT_META_CONFIG,
+  type RootMetaTagsProps,
+} from "./root-meta-tags";
+
 export default MetaTags;

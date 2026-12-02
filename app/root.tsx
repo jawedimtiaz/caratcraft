@@ -18,6 +18,11 @@ import { ProductCompareDrawer } from "~/components/compare/ProductCompareDrawer"
 import { NewsletterSignupModal } from "~/components/home/NewsletterSignupModal";
 import { BackToTopButton } from "~/components/layout/BackToTopButton";
 import { ChatWithUsWidget } from "~/components/layout/ChatWithUsWidget";
+import {
+  DEFAULT_ROOT_META_CONFIG,
+  RootMetaTags,
+  type RootMetaTagsProps,
+} from "~/components/layout/root-meta-tags";
 import { CartProvider } from "~/context/cart-context";
 import { CartUIProvider } from "~/context/cart-ui-context";
 import { CompareProvider } from "~/context/compare-context";
@@ -171,14 +176,26 @@ function ClientDocumentSync() {
   return null;
 }
 
-export function Layout({ children }: { children: React.ReactNode }) {
+export function Layout({
+  children,
+  metaProps,
+}: {
+  children: React.ReactNode;
+  metaProps?: RootMetaTagsProps;
+}) {
   const isMountedInAppContainer =
     typeof document !== "undefined" &&
     Boolean(document.getElementById("caratcraft-app"));
 
+  const resolvedRootMeta: RootMetaTagsProps = {
+    ...DEFAULT_ROOT_META_CONFIG,
+    ...metaProps,
+  };
+
   if (isMountedInAppContainer) {
     return (
       <>
+        <RootMetaTags {...resolvedRootMeta} mode="client" />
         <ClientDocumentSync />
         {children}
       </>
@@ -190,6 +207,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <RootMetaTags {...resolvedRootMeta} mode="head" />
         <Meta />
         <Links />
       </head>
