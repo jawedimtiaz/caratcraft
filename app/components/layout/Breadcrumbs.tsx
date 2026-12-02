@@ -352,29 +352,33 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
   );
 
   return (
-    <nav
-      aria-label="Breadcrumb"
-      data-testid={testId}
-      data-route-path={cleanedPath}
-      className={`font-sans ${
-        isInline
-          ? ""
-          : isDark
-            ? "bg-[#051813] text-neutral-300 border-b border-white/10"
-            : "bg-[#FAF8F5] text-[#475569] border-b border-[#E2E8F0]"
-      } ${className}`.trim()}
-    >
+    <>
       {includeJsonLd && (
         <span
           hidden
           aria-hidden="true"
           data-testid="breadcrumbs-jsonld"
           data-jsonld={structuredData}
-        />
+        >
+          {structuredData}
+        </span>
       )}
 
-      {isInline ? listContent : <Container size="lg">{listContent}</Container>}
-    </nav>
+      <nav
+        aria-label="Breadcrumb"
+        data-testid={testId}
+        data-route-path={cleanedPath}
+        className={`font-sans ${
+          isInline
+            ? ""
+            : isDark
+              ? "bg-[#051813] text-neutral-300 border-b border-white/10"
+              : "bg-[#FAF8F5] text-[#475569] border-b border-[#E2E8F0]"
+        } ${className}`.trim()}
+      >
+        {isInline ? listContent : <Container size="lg">{listContent}</Container>}
+      </nav>
+    </>
   );
 };
 
