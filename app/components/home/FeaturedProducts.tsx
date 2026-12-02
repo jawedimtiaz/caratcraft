@@ -21,8 +21,13 @@ import {
   FeaturedProductsSkeletonGrid,
   FeaturedProductCardSkeleton,
 } from "./FeaturedProductSkeleton";
+import {
+  PriceRangeSlider,
+  type PriceBracket,
+} from "./PriceRangeSlider";
 
-export { FeaturedProductsSkeletonGrid, FeaturedProductCardSkeleton };
+export { FeaturedProductsSkeletonGrid, FeaturedProductCardSkeleton, PriceRangeSlider };
+export type { PriceBracket };
 export type FeaturedTabKey = "latest" | "top-rated" | "bestsellers";
 
 export interface FeaturedProductsProps {
@@ -179,6 +184,7 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
 }) => {
   const [activeTab, setActiveTab] = React.useState<FeaturedTabKey>(defaultTab);
   const [selectedBrackets, setSelectedBrackets] = React.useState<PriceBracketKey[]>([]);
+  const [minPriceLimit, setMinPriceLimit] = React.useState<number>(SLIDER_MIN_PRICE);
   const [maxPriceLimit, setMaxPriceLimit] = React.useState<number>(SLIDER_MAX_PRICE);
   const [failedImages, setFailedImages] = React.useState<Record<string, boolean>>({});
   const [loadedImages, setLoadedImages] = React.useState<Record<string, boolean>>({});
@@ -248,13 +254,16 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
   }, [activeTab, resolvedTopRated]);
 
   const isPriceFilterActive =
-    selectedBrackets.length > 0 || maxPriceLimit < SLIDER_MAX_PRICE;
+    selectedBrackets.length > 0 ||
+    minPriceLimit > SLIDER_MIN_PRICE ||
+    maxPriceLimit < SLIDER_MAX_PRICE;
 
   const filteredCards = React.useMemo<ResolvedCardModel[]>(() => {
     return cards.filter((item) => {
       const price = item.demonstrationPrice;
-      const withinSlider =
-        maxPriceLimit >= SLIDER_MAX_PRICE || price <= maxPriceLimit;
+      const withinMin = minPriceLimit <= SLIDER_MIN_PRICE || price >= minPriceLimit;
+      const withinMax = maxPriceLimit >= SLIDER_MAX_PRICE || price <= maxPriceLimit;
+      const withinSlider = withinMin && withinMax;
 
       if (!withinSlider) return false;
 
@@ -266,16 +275,23 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
         return price >= bracket.min && price <= bracket.max;
       });
     });
-  }, [cards, maxPriceLimit, selectedBrackets]);
+  }, [cards, minPriceLimit, maxPriceLimit, selectedBrackets]);
 
-  const handleToggleBracket = React.useCallback((key: PriceBracketKey) => {
+  const handleToggleBracket = React.useCallback((key: string) => {
+    const bracketKey = key as PriceBracketKey;
     setSelectedBrackets((prev) =>
-      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
+      prev.includes(bracketKey) ? prev.filter((k) => k !== bracketKey) : [...prev, bracketKey],
     );
+  }, []);
+
+  const handleRangeChange = React.useCallback((min: number, max: number) => {
+    setMinPriceLimit(min);
+    setMaxPriceLimit(max);
   }, []);
 
   const handleResetPriceFilters = React.useCallback(() => {
     setSelectedBrackets([]);
+    setMinPriceLimit(SLIDER_MIN_PRICE);
     setMaxPriceLimit(SLIDER_MAX_PRICE);
   }, []);
 
@@ -450,111 +466,24 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
           </div>
         </div>
 
-        {/* Price Range Slider & Checkbox Filter Bar */}
-        <div
-          data-testid="featured-price-filter"
-          aria-label="Filter featured products by price"
-          className="mb-8 rounded-xl border border-neutral-200 bg-white p-4 sm:p-5 shadow-2xs"
-        >
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            {/* Checkbox Price Tiers */}
-            <fieldset className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4">
-              <legend className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 mb-1 sm:mb-0 sm:mr-1">
-                Filter by Price:
-              </legend>
-              <div className="flex flex-wrap items-center gap-2.5">
-                {PRICE_BRACKETS.map((bracket) => {
-                  const checked = selectedBrackets.includes(bracket.key);
-                  return (
-                    <label
-                      key={bracket.key}
-                      data-testid={`price-checkbox-label-${bracket.key}`}
-                      className={`inline-flex items-center gap-2 min-h-[40px] px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer select-none ${
-                        checked
-                          ? "border-[#064e3b] bg-emerald-50/70 text-[#064e3b] font-semibold"
-                          : "border-neutral-200 bg-[#FAF8F5] text-neutral-700 hover:border-[#b45309]/60"
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => handleToggleBracket(bracket.key)}
-                        data-testid={`price-checkbox-${bracket.key}`}
-                        className="h-4 w-4 rounded border-neutral-300 text-[#064e3b] accent-[#064e3b] focus:ring-[#b45309] cursor-pointer"
-                      />
-                      <span className="font-mono tabular-nums">{bracket.label}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
-
-            {/* Interactive Maximum Price Slider + Count & Reset */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3 lg:gap-4 pt-3 lg:pt-0 border-t lg:border-t-0 border-neutral-100">
-              <div className="flex items-center gap-3 flex-1 sm:flex-initial">
-                <label
-                  htmlFor="featured-max-price-slider"
-                  className="text-xs text-neutral-600 whitespace-nowrap font-medium"
-                >
-                  Max Budget:
-                  <span
-                    data-testid="featured-price-slider-value"
-                    className="ml-1.5 font-mono font-bold tabular-nums text-[#064e3b]"
-                  >
-                    {maxPriceLimit >= SLIDER_MAX_PRICE
-                      ? "Any (₹3,00,000+)"
-                      : `Up to ₹${maxPriceLimit.toLocaleString("en-IN")}`}
-                  </span>
-                </label>
-                <input
-                  id="featured-max-price-slider"
-                  type="range"
-                  min={SLIDER_MIN_PRICE}
-                  max={SLIDER_MAX_PRICE}
-                  step={SLIDER_STEP}
-                  value={maxPriceLimit}
-                  onChange={(e) => setMaxPriceLimit(Number(e.target.value))}
-                  aria-label="Maximum price range slider"
-                  data-testid="featured-price-slider"
-                  className="w-full sm:w-36 h-2 rounded-lg bg-neutral-200 accent-[#064e3b] cursor-pointer"
-                />
-              </div>
-
-              <div className="flex items-center justify-between sm:justify-end gap-3">
-                <span
-                  data-testid="featured-price-filter-count"
-                  className="text-[11px] font-mono tabular-nums text-neutral-500 whitespace-nowrap"
-                >
-                  {showSkeletonGrid
-                    ? "Fetching showcase..."
-                    : `Showing ${filteredCards.length} of ${cards.length}`}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => triggerDataFetchSkeleton(650)}
-                  aria-label="Refresh featured products showcase"
-                  data-testid="btn-featured-refresh-skeleton"
-                  className="inline-flex items-center justify-center gap-1 min-h-[36px] px-2.5 py-1 rounded-md border border-neutral-200 bg-[#FAF8F5] hover:border-[#064e3b] text-[11px] font-medium text-neutral-700 hover:text-[#064e3b] transition-colors cursor-pointer"
-                >
-                  <span aria-hidden="true">↻</span>
-                  <span>Refresh</span>
-                </button>
-
-                {isPriceFilterActive && (
-                  <button
-                    type="button"
-                    onClick={handleResetPriceFilters}
-                    data-testid="btn-reset-price-filter"
-                    className="inline-flex items-center justify-center min-h-[36px] px-2.5 py-1 rounded-md border border-neutral-300 bg-white hover:border-[#b45309] text-xs font-semibold text-[#b45309] hover:text-[#064e3b] transition-colors cursor-pointer"
-                  >
-                    Reset Filter
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
+        {/* Dynamic Price Range Slider & Checkbox Filter Component */}
+        <PriceRangeSlider
+          minLimit={SLIDER_MIN_PRICE}
+          maxLimit={SLIDER_MAX_PRICE}
+          step={SLIDER_STEP}
+          currentMin={minPriceLimit}
+          currentMax={maxPriceLimit}
+          onRangeChange={handleRangeChange}
+          brackets={PRICE_BRACKETS}
+          selectedBrackets={selectedBrackets}
+          onToggleBracket={handleToggleBracket}
+          onReset={handleResetPriceFilters}
+          isFilterActive={isPriceFilterActive}
+          itemCount={filteredCards.length}
+          totalCount={cards.length}
+          onRefresh={() => triggerDataFetchSkeleton(650)}
+          isFetching={showSkeletonGrid}
+        />
 
         {/* Responsive Product Grid or Loading Skeletons: 1-col xs, 2-col sm, 4-col lg */}
         {showSkeletonGrid ? (

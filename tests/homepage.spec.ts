@@ -587,4 +587,39 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
     expect(seoState.twitterCard).toBe("summary_large_image");
     expect(seoState.canonical).toMatch(/\/jawedjeweller\/?$/);
   });
+
+  test("23. Featured Products dynamic PriceRangeSlider filters products by price range and resets cleanly", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem("caratcraft_newsletter_modal_seen", "1");
+    });
+    await page.goto("/");
+    const featured = page.getByTestId("featured-products");
+    await expect(featured).toBeVisible();
+
+    const priceFilter = page.getByTestId("featured-price-filter");
+    await expect(priceFilter).toBeVisible();
+
+    const slider = page.getByTestId("featured-price-slider");
+    await expect(slider).toBeVisible();
+
+    // Verify initial count shows 4 items in Latest Creations
+    const countLabel = page.getByTestId("featured-price-filter-count");
+    await expect(countLabel).toContainText("Showing 4 of 4");
+
+    // Click price bracket 'Under ₹75,000'
+    const under75kLabel = page.getByTestId("price-checkbox-label-under-75k");
+    await under75kLabel.click();
+
+    // Now only items under 75k appear (Noor band at ~73.6k and Iris earrings at 62.4k)
+    await expect(page.getByTestId("product-card-prod-noor-band")).toBeVisible();
+    await expect(page.getByTestId("product-card-prod-gulmohar-earrings")).toBeVisible();
+    await expect(page.getByTestId("product-card-prod-mayur-choker")).not.toBeVisible();
+
+    // Reset filter restores all items
+    const resetBtn = page.getByTestId("btn-reset-price-filter");
+    await expect(resetBtn).toBeVisible();
+    await resetBtn.click();
+    await expect(page.getByTestId("product-card-prod-mayur-choker")).toBeVisible();
+    await expect(countLabel).toContainText("Showing 4 of 4");
+  });
 });
