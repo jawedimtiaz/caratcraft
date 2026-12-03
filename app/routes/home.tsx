@@ -2,7 +2,6 @@ import type { Route } from "./+types/home";
 import { Link, useNavigation } from "react-router";
 import { Container } from "~/components/layout/container";
 import { Breadcrumbs } from "~/components/layout/Breadcrumbs";
-import { Navbar } from "~/components/layout/Navbar";
 import { GlobalHeader } from "~/components/navigation/global-header";
 import { HomeHero } from "~/components/home/HomeHero";
 import { FeaturesSection } from "~/components/home/FeaturesSection";
@@ -90,7 +89,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       {/* Main Homepage Flow */}
       <main className="flex-1">
-        <Navbar />
         <Breadcrumbs />
 
         {/* =========================================================================

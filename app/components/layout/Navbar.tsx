@@ -15,7 +15,7 @@ export interface NavbarLink {
 const DEFAULT_NAV_LINKS: NavbarLink[] = [
   { id: "home", label: "Home", to: "/" },
   { id: "collection", label: "Collection", to: "/catalogue" },
-  { id: "contact", label: "Contact", to: "/business-hub" },
+  { id: "contact", label: "Contact", to: "/contact" },
 ];
 
 const CATEGORY_OPTIONS: { value: "" | ProductCategory; label: string }[] = [
