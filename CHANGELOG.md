@@ -7,6 +7,16 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased] - 2026-12-03
 
+### Fixed — Phase 7.1: Self-Hosted Fonts for DEF-001 React Hydration Mismatch (`fix/def-001-self-hosted-fonts`)
+- **Self-Hosted WOFF2 Fonts (`app/assets/fonts/inter/`, `app/assets/fonts/cormorant-garamond/`)**:
+  - Vendored SIL OFL-1.1 licensed variable WOFF2 font assets (`latin` and `latin-ext` subsets, normal and italic) for `Inter` (`@fontsource-variable/inter@5.3.0`) and `Cormorant Garamond` (`@fontsource-variable/cormorant-garamond@5.3.0`) alongside their `LICENSE` files under `app/assets/fonts/`.
+- **CSS `@font-face` Rules (`app/app.css`)**:
+  - Added `@font-face` declarations with `font-display: swap` and Vite-managed `./assets/fonts/...` URLs for `Inter` (`100 900`, normal/italic, `latin` + `latin-ext`) and `Cormorant Garamond` (`300 700`, normal/italic, `latin` + `latin-ext`), preserving the existing Tailwind `--font-sans` and `--font-serif` tokens.
+- **Root Links Cleanup (`app/root.tsx`)**:
+  - Removed the external `fonts.googleapis.com` stylesheet and `fonts.googleapis.com` / `fonts.gstatic.com` preconnect entries from `links`, eliminating Cloudflare Fonts HTML `<head>` rewriting that triggered React Minified Error `#418` during hydration, while preserving `favicon.ico`, metadata, and hydration architecture.
+- **Regression Verification (`tests/hydration-and-fonts.spec.ts`)**:
+  - Added dedicated Playwright tests covering `/`, `/catalogue`, `/product/noor-celestial-diamond-band`, `/business-hub`, `/contact`, `/loyalty`, and `/does-not-exist` across `1440x900`, `768x1024`, and `375x812` viewports verifying zero hydration/`pageerror` exceptions, single `#caratcraft-root-jsonld`, absence of external Google Fonts links, `document.fonts` resolution, and same-origin `/jawedjeweller/assets/*.woff2` network responses.
+
 ### Fixed — Phase 6.6: Homepage Navigation Consolidation & Contact Route Alignment
 - **Homepage Navigation Consolidation (`app/routes/home.tsx`)**:
   - Removed the duplicate `<Navbar />` bar from `app/routes/home.tsx` so `<GlobalHeader />` serves as the sole primary navigation and catalogue search system (brand link, `ResponsiveNavHeader`, wishlist, bag, Business Hub link, `HeaderSearchBar`, search overlay, category mega-menu, and mobile navigation drawer).
