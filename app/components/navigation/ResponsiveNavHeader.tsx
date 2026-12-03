@@ -13,7 +13,7 @@ export const PRIMARY_NAV_ITEMS: PrimaryNavItem[] = [
   { id: "orders", label: "My Orders", to: "/#my-orders" },
   { id: "track-order", label: "Track Order", to: "/track-order" },
   { id: "about", label: "About", to: "/#about" },
-  { id: "contact", label: "Contact", to: "/business-hub" },
+  { id: "contact", label: "Contact", to: "/contact" },
 ];
 
 export interface ResponsiveNavHeaderProps {
@@ -56,7 +56,7 @@ function isNavItemActive(
     return normalizedPath === "/" && hash === "#about";
   }
   if (item.id === "contact") {
-    return normalizedPath === "/business-hub";
+    return normalizedPath === "/contact";
   }
   return false;
 }

@@ -5,6 +5,18 @@ All notable changes to the CaratCraft demonstration project will be documented i
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to strict evidence-based verification before marking tasks complete.
 
+## [Unreleased] - 2026-12-03
+
+### Fixed — Phase 6.6: Homepage Navigation Consolidation & Contact Route Alignment
+- **Homepage Navigation Consolidation (`app/routes/home.tsx`)**:
+  - Removed the duplicate `<Navbar />` bar from `app/routes/home.tsx` so `<GlobalHeader />` serves as the sole primary navigation and catalogue search system (brand link, `ResponsiveNavHeader`, wishlist, bag, Business Hub link, `HeaderSearchBar`, search overlay, category mega-menu, and mobile navigation drawer).
+  - Retained `<Breadcrumbs />` directly between `<GlobalHeader />` and `<HomeHero />`, preserving the semantic `Home / Fine Jewellery Atelier` trail, Schema.org `BreadcrumbList` data, and `md+` category quick-links.
+- **Contact Link Routing Fix (`app/components/navigation/ResponsiveNavHeader.tsx`, `app/components/layout/Navbar.tsx`)**:
+  - Updated the `Contact` navigation item in both `ResponsiveNavHeader` (`PRIMARY_NAV_ITEMS` and `isNavItemActive`) and `Navbar` (`DEFAULT_NAV_LINKS`, still used on secondary routes `/contact`, `/orders`, `/track-order`, `/loyalty`, `/rewards-catalog`) from `/business-hub` to `/contact`, while preserving the dedicated Business Hub links in `GlobalHeader` and `MobileNavDrawer`.
+- **Homepage Navigation & Responsive Tests (`tests/homepage.spec.ts`)**:
+  - Updated Tests 16, 18, and 19 to assert a single `GlobalHeader` primary navigation and `HeaderSearchBar` (with zero `layout-navbar` or `navbar-search-form` on `/`), `Breadcrumbs` positioning and category shortcuts, and `Contact` routing to `/contact`.
+  - Added Test 24 verifying consolidated navigation, search, wishlist, bag, zero horizontal overflow, and `/jawedjeweller/` direct load + browser refresh across 1440px, 768px, and 375px viewports.
+
 ## [Unreleased] - 2026-12-02
 
 ### Fixed — SSR Document Hydration, Immediate SSR Visibility, Subpath Canonical SEO, Tablet Header Overflow & Mobile Touch Targets
