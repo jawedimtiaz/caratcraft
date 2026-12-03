@@ -157,7 +157,7 @@ export const Navbar: React.FC<NavbarProps> = ({ links = DEFAULT_NAV_LINKS }) => 
                 }}
                 aria-label="Filter products by category"
                 data-testid="navbar-category-select"
-                className="min-h-[40px] max-w-[104px] sm:max-w-[132px] px-2 rounded-md bg-[#0A2E24] border border-white/20 text-xs text-neutral-100 focus:outline-none focus:ring-2 focus:ring-amber-300 shrink-0 cursor-pointer"
+                className="min-h-[44px] max-w-[104px] sm:max-w-[132px] px-2 rounded-md bg-[#0A2E24] border border-white/20 text-xs text-neutral-100 focus:outline-none focus:ring-2 focus:ring-amber-300 shrink-0 cursor-pointer"
               >
                 {CATEGORY_OPTIONS.map((opt) => (
                   <option key={opt.value || "all"} value={opt.value} className="bg-[#062019] text-white">
@@ -189,7 +189,7 @@ export const Navbar: React.FC<NavbarProps> = ({ links = DEFAULT_NAV_LINKS }) => 
                   aria-expanded={isResultsOpen && hasActiveFilter}
                   aria-controls="navbar-search-results"
                   data-testid="navbar-search-input"
-                  className="w-full min-h-[40px] pl-3 pr-7 rounded-md bg-[#0A2E24] border border-white/20 text-xs text-white placeholder:text-neutral-300/80 focus:outline-none focus:ring-2 focus:ring-amber-300"
+                  className="w-full min-h-[44px] pl-3 pr-7 rounded-md bg-[#0A2E24] border border-white/20 text-xs text-white placeholder:text-neutral-300/80 focus:outline-none focus:ring-2 focus:ring-amber-300"
                 />
                 {hasActiveFilter && (
                   <button
@@ -209,7 +209,7 @@ export const Navbar: React.FC<NavbarProps> = ({ links = DEFAULT_NAV_LINKS }) => 
               <button
                 type="submit"
                 data-testid="navbar-search-submit"
-                className="min-h-[40px] px-3 sm:px-3.5 rounded-md bg-[#B45309] hover:bg-[#92400E] text-white text-xs font-semibold tracking-wide whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 cursor-pointer"
+                className="min-h-[44px] min-w-[44px] px-3 sm:px-3.5 rounded-md bg-[#B45309] hover:bg-[#92400E] text-white text-xs font-semibold tracking-wide whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 cursor-pointer"
               >
                 Search
               </button>

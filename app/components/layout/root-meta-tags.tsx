@@ -117,9 +117,6 @@ function resolveAbsoluteUrl(
 ): string {
   if (!rawUrl.startsWith("/")) return rawUrl;
   if (origin) return `${origin}${rawUrl}`;
-  if (typeof window !== "undefined") {
-    return `${window.location.origin}${rawUrl}`;
-  }
   return rawUrl;
 }
 

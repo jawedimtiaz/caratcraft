@@ -5,6 +5,20 @@ All notable changes to the CaratCraft demonstration project will be documented i
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to strict evidence-based verification before marking tasks complete.
 
+## [Unreleased] - 2026-12-02
+
+### Fixed — SSR Document Hydration, Immediate SSR Visibility, Subpath Canonical SEO, Tablet Header Overflow & Mobile Touch Targets
+- **SSR & React Hydration (`app/entry.client.tsx`, `app/root.tsx`, `app/components/layout/root-meta-tags.tsx`)**:
+  - Restored React Router Framework Mode document-level hydration (`hydrateRoot(document, <StrictMode><HydratedRouter /></StrictMode>)`) in `app/entry.client.tsx` instead of `createRoot()` replacing `#caratcraft-app`.
+  - Removed the `isMountedInAppContainer` client/server divergence in `app/root.tsx` `Layout` so server and client render identical `<html>` document trees (eliminating `#418` mismatches from injecting `RootMetaTags` `mode="client"` inside `#caratcraft-app`).
+  - Removed the `typeof window !== "undefined"` origin-resolution branch during render in `resolveAbsoluteUrl` (`app/components/layout/root-meta-tags.tsx`) so routes without `loaderData.canonicalUrl` (`/business-hub`, `/wishlist`, `/bag`, `/design-system`) render identical Open Graph/Twitter image URLs and JSON-LD payloads on server and client.
+- **Immediate SSR Visibility & Subpath Canonical URL (`app/components/layout/PageTransition.tsx`, `app/components/layout/SEOManager.tsx`)**:
+  - Updated `PageTransition` in `app/components/layout/PageTransition.tsx` to `initial={false}` so SSR-rendered pages appear immediately at `opacity: 1` without waiting for client animation, while preserving route-transition animations.
+  - Updated `SEOManager` in `app/components/layout/SEOManager.tsx` to preserve route canonical links or fall back to `window.location.pathname` (rather than `useLocation().pathname`, which strips `/jawedjeweller`).
+- **Tablet Responsive Header & Mobile Touch Targets (`app/components/navigation/global-header.tsx`, `app/components/navigation/ResponsiveNavHeader.tsx`, `app/components/navigation/HeaderSearchBar.tsx`, `app/components/layout/Navbar.tsx`, `app/components/home/HomeHero.tsx`)**:
+  - Wrapped `ResponsiveNavHeader` onto its own centered sub-row at `md` (`768px–1023px`) while keeping the single-row desktop layout at `lg+` (`>= 1024px`), eliminating the `768px` tablet horizontal overflow (`scrollWidth` `894–956px` -> `768px`).
+  - Raised mobile header `brand-logo-link`, `header-mobile-my-orders-link`, `HeaderSearchBar` controls (`header-search-type-select`, `header-search-input`, `header-search-submit`), `Navbar` search controls, and `HomeHero` prev/next buttons to `>= 44×44px` minimum touch target dimensions.
+
 ## [Unreleased] - 2026-12-01
 
 ### Updated — Reusable Contact Form Component & Inquiry Page, Page View Analytics Tracking, Root MetaTags Component, Responsive FAQ Accordion Section (Jewelry Care, Shipping & Returns), MetaTags Component & React Router Product Loader Integration, IntersectionObserver Scroll Reveal Animations for Features & Testimonials, Featured Products Loading Skeletons, Product Card Compare Feature & Side-by-Side Specification Table, My Orders Expandable Row Breakdown, Dynamic SEO Head Management Component, 30-Second Triggered Newsletter Signup Modal, Floating Chat with Us Inquiry Widget, Product Detail Share Dialog, Dedicated Order Tracking Page, My Orders Purchase Archive Table, Navigation Header Product Search Bar, Floating Back to Top Button, Track Order Status Lookup, Unified Breadcrumb Navigation & Featured Products Enhancements
