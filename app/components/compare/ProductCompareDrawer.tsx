@@ -5,30 +5,8 @@ import { useCartUI } from "~/context/cart-ui-context";
 import { useCompare } from "~/context/compare-context";
 import { useWishlist } from "~/context/wishlist-context";
 import { SYNTHETIC_CATALOGUE_PRODUCTS } from "~/data/catalogue";
-import { getProductDetailBySlug } from "~/data/product-detail";
+import { resolveDefaultProductConfiguration } from "~/data/product-detail";
 import type { CatalogueProduct } from "~/types/catalogue";
-import type { SelectedConfiguration } from "~/types/commerce";
-
-function resolveDefaultConfiguration(
-  product: CatalogueProduct,
-): SelectedConfiguration {
-  const detail = getProductDetailBySlug(product.slug);
-  const firstVariant =
-    detail?.variants.find((v) => v.inStock) ?? detail?.variants[0];
-  const isRing = detail
-    ? detail.isRing
-    : product.category === "rings" || product.category === "solitaires";
-
-  return {
-    metal: firstVariant?.metal ?? detail?.defaultMetal ?? product.metal,
-    purity: firstVariant?.purity ?? detail?.defaultPurity ?? product.purity,
-    diamondQuality:
-      firstVariant?.diamondQuality ?? detail?.defaultDiamondQuality,
-    ringSize: isRing
-      ? (detail?.defaultRingSize ?? detail?.ringSizeOptions?.[0]?.size ?? 12)
-      : undefined,
-  };
-}
 
 interface SpecRowDefinition {
   id: string;
@@ -256,8 +234,11 @@ export const ProductCompareDrawer: React.FC = () => {
   }, [compareItems]);
 
   const handleAddToCartFromCompare = (product: CatalogueProduct) => {
-    const config = resolveDefaultConfiguration(product);
-    const res = addToCart(product, config, 1);
+    const resolvedDefault = resolveDefaultProductConfiguration(product);
+    if (!resolvedDefault.isPurchasable || !resolvedDefault.configuration) {
+      return;
+    }
+    const res = addToCart(product, resolvedDefault.configuration, 1);
     if (res.success) {
       setAddedToBagMap((prev) => ({ ...prev, [product.id]: true }));
       openMiniCart();
@@ -401,7 +382,7 @@ export const ProductCompareDrawer: React.FC = () => {
           aria-modal="true"
           aria-labelledby="compare-modal-title"
           data-testid="compare-modal"
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/65 backdrop-blur-xs overflow-y-auto"
+          className="fixed inset-0 z-[45] flex items-center justify-center p-3 sm:p-6 bg-black/65 backdrop-blur-xs overflow-y-auto"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               closeCompareModal();
@@ -476,7 +457,7 @@ export const ProductCompareDrawer: React.FC = () => {
             </div>
 
             {/* Modal Body: Side-by-Side Comparison Table */}
-            <div className="flex-1 overflow-auto p-4 sm:p-6">
+            <div className="flex-1 overflow-auto p-3 sm:p-6">
               {compareCount === 0 ? (
                 <div
                   data-testid="compare-empty-state"
@@ -491,16 +472,19 @@ export const ProductCompareDrawer: React.FC = () => {
                   </p>
                 </div>
               ) : (
-                <div className="overflow-x-auto rounded-xl border border-neutral-200">
+                <div
+                  data-testid="compare-table-scroll-container"
+                  className="overflow-x-auto rounded-xl border border-neutral-200"
+                >
                   <table
                     data-testid="compare-specs-table"
-                    className="w-full text-left border-collapse min-w-[640px]"
+                    className="w-full text-left border-collapse min-w-full sm:min-w-[640px]"
                   >
                     <thead>
                       <tr className="border-b border-neutral-200 bg-[#FAF8F5] align-top">
                         <th
                           scope="col"
-                          className="p-4 w-[180px] sm:w-[210px] text-xs font-semibold uppercase tracking-wider text-neutral-500 bg-[#FAF8F5] sticky left-0 z-10 border-r border-neutral-200"
+                          className="p-2.5 sm:p-4 w-[112px] min-w-[112px] sm:w-[210px] sm:min-w-[210px] text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-neutral-500 bg-[#FAF8F5] sm:sticky sm:left-0 sm:z-10 border-r border-neutral-200"
                         >
                           Specification
                           <p className="mt-1.5 text-[11px] font-normal normal-case text-neutral-500">
@@ -518,7 +502,7 @@ export const ProductCompareDrawer: React.FC = () => {
                               key={product.id}
                               scope="col"
                               data-testid={`compare-col-header-${product.id}`}
-                              className="p-4 min-w-[210px] max-w-[260px] border-r last:border-r-0 border-neutral-200 bg-white align-top font-normal"
+                              className="p-3 sm:p-4 min-w-[190px] sm:min-w-[210px] max-w-[260px] border-r last:border-r-0 border-neutral-200 bg-white align-top font-normal"
                             >
                               <div className="relative">
                                 <button
@@ -572,20 +556,33 @@ export const ProductCompareDrawer: React.FC = () => {
                                 </Link>
 
                                 <div className="mt-3 flex items-center justify-center gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      handleAddToCartFromCompare(product)
-                                    }
-                                    data-testid={`compare-table-add-to-bag-${product.id}`}
-                                    className={`flex-1 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                                      isAdded
-                                        ? "bg-[#b45309] text-white"
-                                        : "bg-[#064e3b] hover:bg-[#043327] text-white"
-                                    }`}
-                                  >
-                                    {isAdded ? "Added ✓" : "Add to Bag"}
-                                  </button>
+                                  {(() => {
+                                    const isPurchasable =
+                                      resolveDefaultProductConfiguration(product).isPurchasable;
+                                    return (
+                                      <button
+                                        type="button"
+                                        disabled={!isPurchasable}
+                                        onClick={() =>
+                                          handleAddToCartFromCompare(product)
+                                        }
+                                        data-testid={`compare-table-add-to-bag-${product.id}`}
+                                        className={`flex-1 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                                          !isPurchasable
+                                            ? "bg-neutral-200 text-neutral-500 cursor-not-allowed"
+                                            : isAdded
+                                              ? "bg-[#b45309] text-white cursor-pointer"
+                                              : "bg-[#064e3b] hover:bg-[#043327] text-white cursor-pointer"
+                                        }`}
+                                      >
+                                        {!isPurchasable
+                                          ? "Unavailable"
+                                          : isAdded
+                                            ? "Added ✓"
+                                            : "Add to Bag"}
+                                      </button>
+                                    );
+                                  })()}
 
                                   <button
                                     type="button"
@@ -638,7 +635,7 @@ export const ProductCompareDrawer: React.FC = () => {
                           >
                             <th
                               scope="row"
-                              className={`py-3.5 px-4 font-semibold text-neutral-700 sticky left-0 z-10 border-r border-neutral-200 ${
+                              className={`w-[112px] min-w-[112px] sm:w-[210px] sm:min-w-[210px] py-3 px-2.5 sm:py-3.5 sm:px-4 font-semibold text-neutral-700 sm:sticky sm:left-0 sm:z-10 border-r border-neutral-200 ${
                                 isHighlighted
                                   ? "bg-amber-50 text-[#92400e]"
                                   : "bg-[#FAF8F5]"

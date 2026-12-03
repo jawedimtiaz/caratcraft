@@ -9,7 +9,12 @@ import type {
   ActiveVariantSelection,
   DiamondQuality,
   ProductDetail,
+  VariantPricingResult,
 } from "~/types/product-detail";
+import {
+  getAvailableVariantOptions,
+  resolveProductVariant,
+} from "~/utils/product-url-state";
 import { DiamondQualitySelector } from "./diamond-quality-selector";
 import { MetalSelector } from "./metal-selector";
 import { PuritySelector } from "./purity-selector";
@@ -24,6 +29,9 @@ interface ProductConfiguratorProps {
   onAddToWishlist: () => void;
   isWishlisted?: boolean;
   hasRingSizeError?: boolean;
+  hasUnsupportedUrlParam?: boolean;
+  requestedUrlSummary?: string;
+  pricing?: VariantPricingResult;
 }
 
 export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({
@@ -34,67 +42,79 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({
   onAddToWishlist,
   isWishlisted = false,
   hasRingSizeError = false,
+  hasUnsupportedUrlParam = false,
+  requestedUrlSummary,
+  pricing,
 }) => {
   const [isSizeGuideOpen, setIsSizeGuideOpen] = React.useState(false);
   const sizeGuideTriggerRef = React.useRef<HTMLButtonElement | null>(null);
 
-  // Compute available purities based on currently selected metal
-  const availablePurities = React.useMemo(() => {
-    const matchingVariants = product.variants.filter((v) => v.metal === selection.metal);
-    if (matchingVariants.length === 0) return product.supportedPurities;
-    const purities = new Set(matchingVariants.map((v) => v.purity));
-    return product.supportedPurities.filter((p) => purities.has(p));
-  }, [product, selection.metal]);
+  const { availableMetals, availablePurities, availableDiamondQualities } =
+    React.useMemo(
+      () => getAvailableVariantOptions(product, selection),
+      [product, selection]
+    );
 
-  // Compute available metals based on currently selected purity
-  const availableMetals = React.useMemo(() => {
-    const matchingVariants = product.variants.filter((v) => v.purity === selection.purity);
-    if (matchingVariants.length === 0) return product.supportedMetals;
-    const metals = new Set(matchingVariants.map((v) => v.metal));
-    return product.supportedMetals.filter((m) => metals.has(m));
-  }, [product, selection.purity]);
+  const variantResolution = React.useMemo(
+    () =>
+      resolveProductVariant(product, selection, {
+        hasUnsupportedUrlParam,
+      }),
+    [product, selection, hasUnsupportedUrlParam]
+  );
 
-  // Check if current variant combination is valid
-  const currentVariantExists = React.useMemo(() => {
-    if (product.variants.length === 0) return true;
-    return product.variants.some((v) => {
-      const matchMetal = v.metal === selection.metal;
-      const matchPurity = v.purity === selection.purity;
-      const matchDiamond =
-        !selection.diamondQuality ||
-        !v.diamondQuality ||
-        v.diamondQuality === selection.diamondQuality;
-      return matchMetal && matchPurity && matchDiamond;
-    });
-  }, [product.variants, selection]);
+  const currentVariantExists = variantResolution.isAvailable;
+  const canAddToBag =
+    currentVariantExists && (pricing ? pricing.isPurchasable : true);
+  const canSaveToWishlist = isWishlisted || currentVariantExists;
 
   const handleSelectMetal = (metal: MetalType) => {
-    // If current purity is not available in new metal, choose first available
     const newMatching = product.variants.filter((v) => v.metal === metal);
     let newPurity = selection.purity;
     if (newMatching.length > 0 && !newMatching.some((v) => v.purity === selection.purity)) {
       newPurity = newMatching[0].purity;
     }
 
+    const comboMatching = newMatching.filter((v) => v.purity === newPurity);
+    let newDiamond = selection.diamondQuality;
+    if (
+      comboMatching.length > 0 &&
+      newDiamond &&
+      !comboMatching.some((v) => v.diamondQuality === newDiamond)
+    ) {
+      newDiamond = comboMatching[0].diamondQuality;
+    }
+
     onChangeSelection({
       ...selection,
       metal,
       purity: newPurity,
+      diamondQuality: newDiamond,
     });
   };
 
   const handleSelectPurity = (purity: GoldPurity) => {
-    // If current metal is not available in new purity, choose first available
     const newMatching = product.variants.filter((v) => v.purity === purity);
     let newMetal = selection.metal;
     if (newMatching.length > 0 && !newMatching.some((v) => v.metal === selection.metal)) {
       newMetal = newMatching[0].metal;
     }
 
+    const comboMatching = newMatching.filter((v) => v.metal === newMetal);
+    let newDiamond = selection.diamondQuality;
+    if (
+      comboMatching.length > 0 &&
+      newDiamond &&
+      !comboMatching.some((v) => v.diamondQuality === newDiamond)
+    ) {
+      newDiamond = comboMatching[0].diamondQuality;
+    }
+
     onChangeSelection({
       ...selection,
       metal: newMetal,
       purity,
+      diamondQuality: newDiamond,
     });
   };
 
@@ -155,6 +175,7 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({
             supportedQualities={product.supportedDiamondQualities}
             selectedQuality={selection.diamondQuality}
             onSelectQuality={handleSelectDiamondQuality}
+            availableQualities={availableDiamondQualities}
           />
         )}
 
@@ -169,14 +190,17 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({
         />
       )}
 
-      {/* Unsupported variant alert if combination is blocked */}
-      {!currentVariantExists && (
+      {/* Unsupported variant or unavailable pricing alert */}
+      {(!currentVariantExists || (pricing && !pricing.isPurchasable)) && (
         <div
           role="alert"
           data-testid="unsupported-variant-alert"
           className="p-3 bg-[#FEF2F2] border border-[#DC2626]/20 rounded-lg text-xs text-[#DC2626] font-medium"
         >
-          This specific configuration combination is currently unavailable. Please select an alternate purity or metal.
+          {!currentVariantExists
+            ? `This specific configuration combination${requestedUrlSummary ? ` (${requestedUrlSummary})` : ""} is currently unavailable. Please select a supported metal, purity, diamond grade, or ring size.`
+            : pricing?.unavailableReason ||
+              "Pricing is unavailable for this configuration."}
         </div>
       )}
 
@@ -186,11 +210,14 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({
         <button
           type="button"
           onClick={onAddToWishlist}
+          disabled={!canSaveToWishlist}
           aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
           aria-pressed={isWishlisted}
           data-testid="pdp-wishlist-button"
           className={`w-12 h-12 rounded-xl border flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#B45309] shrink-0 ${
-            isWishlisted
+            !canSaveToWishlist
+              ? "border-[#E2E8F0] bg-[#F8FAFC] text-[#94A3B8] opacity-50 cursor-not-allowed"
+              : isWishlisted
               ? "border-[#DC2626] bg-[#FEF2F2] text-[#DC2626]"
               : "border-[#E2E8F0] bg-white text-[#64748B] hover:text-[#DC2626] hover:border-[#DC2626]/30"
           }`}
@@ -213,10 +240,10 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({
         <button
           type="button"
           onClick={onAddToBag}
-          disabled={!currentVariantExists}
+          disabled={!canAddToBag}
           data-testid="pdp-add-to-bag-button"
           className={`flex-1 h-12 px-6 rounded-xl text-white font-semibold text-sm shadow-md flex items-center justify-center gap-2 transition-all focus:outline-none focus:ring-2 focus:ring-[#B45309] ${
-            currentVariantExists
+            canAddToBag
               ? "bg-[#064E3B] hover:bg-[#064E3B]/90 active:scale-98"
               : "bg-[#94A3B8] opacity-50 cursor-not-allowed"
           }`}

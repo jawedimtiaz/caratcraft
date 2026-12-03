@@ -10,18 +10,21 @@ interface DiamondQualitySelectorProps {
   supportedQualities: DiamondQuality[];
   selectedQuality: DiamondQuality;
   onSelectQuality: (quality: DiamondQuality) => void;
+  availableQualities?: DiamondQuality[];
 }
 
 const QUALITY_INFO: Record<DiamondQuality, { title: string; desc: string }> = {
   "FG-SI": { title: "FG-SI", desc: "Fine White • Slightly Included" },
   "GH-VS": { title: "GH-VS", desc: "Near Colorless • Very Slightly Included" },
   VVS: { title: "VVS", desc: "Rare White • Very Very Slightly Included" },
+  "VVS-EF": { title: "VVS-EF", desc: "Exceptional White • Very Very Slightly Included" },
 };
 
 export const DiamondQualitySelector: React.FC<DiamondQualitySelectorProps> = ({
   supportedQualities,
   selectedQuality,
   onSelectQuality,
+  availableQualities,
 }) => {
   return (
     <div className="flex flex-col gap-2 w-full" data-testid="pdp-diamond-quality-selector">
@@ -41,6 +44,7 @@ export const DiamondQualitySelector: React.FC<DiamondQualitySelectorProps> = ({
       >
         {supportedQualities.map((quality) => {
           const isSelected = selectedQuality === quality;
+          const isAvailable = availableQualities ? availableQualities.includes(quality) : true;
           const info = QUALITY_INFO[quality] || { title: quality, desc: "" };
 
           return (
@@ -49,12 +53,15 @@ export const DiamondQualitySelector: React.FC<DiamondQualitySelectorProps> = ({
               type="button"
               role="radio"
               aria-checked={isSelected}
+              disabled={!isAvailable}
               data-testid={`diamond-quality-${quality.toLowerCase()}`}
               onClick={() => onSelectQuality(quality)}
               className={`flex-1 min-w-[100px] min-h-[44px] flex flex-col items-center justify-center px-3 py-1.5 rounded-lg border text-xs font-medium transition-all focus:outline-none focus:ring-2 focus:ring-[#B45309] ${
                 isSelected
                   ? "border-[#B45309] bg-[#FEF3C7]/40 ring-1 ring-[#B45309] text-[#0F172A] font-bold shadow-xs"
-                  : "border-[#E2E8F0] hover:border-[#CBD5E1] bg-white text-[#475569]"
+                  : isAvailable
+                  ? "border-[#E2E8F0] hover:border-[#CBD5E1] bg-white text-[#475569]"
+                  : "border-[#E2E8F0] bg-[#F8FAFC] text-[#94A3B8] opacity-40 cursor-not-allowed"
               }`}
             >
               <span>{quality}</span>

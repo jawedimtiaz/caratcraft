@@ -7,6 +7,24 @@ and this project adheres to strict evidence-based verification before marking ta
 
 ## [Unreleased] - 2026-12-03
 
+### Fixed — Phase 7.1 (DEF-003 Stage 2): Canonical Product Identity, Variant Integrity & Narrow Option B VVS-EF Catalogue Pricing (`fix/phase-7-1-product-consistency`)
+- **Product Identity & Asset Decoupling (`app/types/product-detail.ts`, `app/data/product-detail.ts`)**:
+  - De-collided the five standalone `DETAILED_PRODUCTS` entries from colliding `SYNTHETIC_CATALOGUE_PRODUCTS` IDs/SKUs while preserving all five public slugs: `virasat-fluted-gold-band` (`prod-r17` / `JJ-RG-117`), `noor-cascade-diamond-earrings` (`prod-e09` / `JJ-ER-209`), `rani-sahiba-emerald-choker` (`prod-n09` / `JJ-NK-309`), `noor-tennis-diamond-bracelet` (`prod-b06` / `JJ-BR-406`), and `falak-solitaire-diamond-ring` (`prod-s05` / `JJ-SL-505`), plus updated variant SKUs.
+  - Added explicit `catalogueProductId` and stable `imageAssetKey` fields so changing canonical IDs preserves existing `.webp` gallery assets (`prod-s01`, `prod-n01`, `prod-b01`, `virasat-fluted-gold-band`, `noor-cascade-diamond-earrings`).
+  - Updated `getProductDetailBySlug()` fallback generation to preserve real `metal` (including `Platinum`), `purity`, and distinct `diamondSpec` (`VVS-EF` vs `FG-SI`) without fabricating unsupported metals/purities or exposing synthetic `grossWeightGrams` (`+0.1`), `diamondCaratWeight` (`0.2`), or `diamondPieces` (`20`). Isolated `pricingOnlyCaratFallback` solely for rated non-`VVS-EF` Stage 2 fallback pricing (`@deprecated` for Stage 3 removal).
+- **Distinct Diamond Grades, Strict Variant Resolution & URL State (`app/utils/product-url-state.ts`, `app/components/pdp/diamond-quality-selector.tsx`)**:
+  - Added `"VVS-EF"` to `DiamondQuality`, `DIAMOND_SLUG_MAP`, `DIAMOND_TO_SLUG_MAP`, and `QUALITY_INFO` while preserving `?diamond=vvs` and `data-testid="diamond-quality-vvs"`.
+  - Added shared strict `resolveProductVariant()`, `getAvailableVariantOptions()`, and `parseVariantUrlState()` (no `variants[0]` fallback; unsupported URL params no longer coerce silently to defaults).
+- **Narrow Option B `VVS-EF` Catalogue-Price Adapter (`app/utils/product-pricing.ts`)**:
+  - Typed `SYNTHETIC_DIAMOND_RATES` as `Partial<Record<DiamondQuality, number>>` without adding a `VVS-EF` rate, and removed the silent `₹95,000` diamond fallback in `calculatePriceBreakup()`.
+  - Added `resolveVariantPricing()` with explicit `VariantPricingSource` provenance (`"formula"`, `"catalogue-vvs-ef-default"`, `"unsupported-variant"`, `"price-unavailable"`). Uses `CatalogueProduct.price` (pre-GST, single 3% simulated GST applied downstream) strictly for verified default `VVS-EF` configurations matching canonical `id`/`sku`/`slug`/`metal`/`purity`, while suppressing synthetic MRP, discounts, and fabricated component breakdowns.
+  - **Stage 3 Removal / Reconciliation Requirement:** `pricingOnlyCaratFallback` and the narrow `catalogue-vvs-ef-default` adapter are temporary Stage 2 measures to be superseded by Stage 3's Option A unified pre-GST pricing engine across all catalogue products, variant adjustments, and `retailPrice`/`basePrice` reconciliation.
+- **PDP, Quick Config, Cart & Wishlist Enforcement (`app/routes/product.tsx`, `app/components/pdp/*`, `app/components/catalogue/quick-config-modal.tsx`, `app/context/cart-context.tsx`, `app/context/wishlist-context.tsx`, `app/routes/wishlist.tsx`)**:
+  - Eliminated all `variants[0]` fallbacks across PDP SSR loader/view/MetaTags, `ProductPrice`, `PriceBreakdown`, `StickyMobilePurchaseBar`, `QuickConfigModal`, `CartContext`, and `WishlistRoute`.
+  - Prevented saving unsupported configurations to Wishlist and resolved standalone `DETAILED_PRODUCTS` items accurately on `/wishlist` after ID de-collision.
+- **Focused Tests & Fixture Alignment (`tests/product-identity-and-variants.spec.ts`, `tests/cart-state.spec.ts`, `tests/cart-ui.spec.ts`, `tests/wishlist-state.spec.ts`, `tests/product-detail.spec.ts`)**:
+  - Added 8 dedicated Desktop + Mobile scenarios covering uniqueness of all 50 canonical products & variant SKUs, asset loading, related-product non-exclusion, strict URL/variant/context rejections, and Option B `VVS-EF` single-GST parity; corrected legacy invalid `prod-r01` / `sampleEarring` fixtures.
+
 ### Fixed — Phase 7.1: Self-Hosted Fonts for DEF-001 React Hydration Mismatch (`fix/def-001-self-hosted-fonts`)
 - **Self-Hosted WOFF2 Fonts (`app/assets/fonts/inter/`, `app/assets/fonts/cormorant-garamond/`)**:
   - Vendored SIL OFL-1.1 licensed variable WOFF2 font assets (`latin` and `latin-ext` subsets, normal and italic) for `Inter` (`@fontsource-variable/inter@5.3.0`) and `Cormorant Garamond` (`@fontsource-variable/cormorant-garamond@5.3.0`) alongside their `LICENSE` files under `app/assets/fonts/`.

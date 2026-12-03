@@ -7,11 +7,14 @@ import * as React from "react";
 import { formatCurrencyINR } from "~/utils/product-pricing";
 
 interface StickyMobilePurchaseBarProps {
-  sellingPrice: number;
-  retailPrice: number;
+  sellingPrice: number | null;
+  retailPrice: number | null;
   onAddToBag: () => void;
   onAddToWishlist: () => void;
   isWishlisted?: boolean;
+  isPurchasable?: boolean;
+  canWishlist?: boolean;
+  isCataloguePreGst?: boolean;
 }
 
 export const StickyMobilePurchaseBar: React.FC<StickyMobilePurchaseBarProps> = ({
@@ -20,7 +23,14 @@ export const StickyMobilePurchaseBar: React.FC<StickyMobilePurchaseBarProps> = (
   onAddToBag,
   onAddToWishlist,
   isWishlisted = false,
+  isPurchasable = true,
+  canWishlist = true,
+  isCataloguePreGst = false,
 }) => {
+  const showPrice = isPurchasable && sellingPrice !== null;
+  const showRetail =
+    showPrice && !isCataloguePreGst && retailPrice !== null && retailPrice > sellingPrice;
+
   return (
     <div
       data-testid="pdp-sticky-mobile-bar"
@@ -31,11 +41,18 @@ export const StickyMobilePurchaseBar: React.FC<StickyMobilePurchaseBarProps> = (
       <div className="flex flex-col">
         <span
           data-testid="sticky-mobile-price"
-          className="text-lg font-bold font-sans text-[#0F172A] leading-tight"
+          className={`text-lg font-bold font-sans leading-tight ${
+            showPrice ? "text-[#0F172A]" : "text-[#DC2626] text-sm"
+          }`}
         >
-          {formatCurrencyINR(sellingPrice)}
+          {showPrice ? formatCurrencyINR(sellingPrice) : "Unavailable"}
         </span>
-        {retailPrice > sellingPrice && (
+        {isCataloguePreGst && showPrice && (
+          <span className="text-[10px] font-medium text-[#064E3B]">
+            Catalogue Price (Pre-GST)
+          </span>
+        )}
+        {showRetail && retailPrice !== null && (
           <span className="text-[11px] text-[#94A3B8] line-through font-sans">
             {formatCurrencyINR(retailPrice)}
           </span>
@@ -47,11 +64,14 @@ export const StickyMobilePurchaseBar: React.FC<StickyMobilePurchaseBarProps> = (
         <button
           type="button"
           onClick={onAddToWishlist}
+          disabled={!isWishlisted && !canWishlist}
           aria-label={isWishlisted ? "Remove from wishlist" : "Save to wishlist"}
           aria-pressed={isWishlisted}
           data-testid="sticky-wishlist-button"
           className={`w-11 h-11 rounded-lg border flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#B45309] ${
-            isWishlisted
+            !isWishlisted && !canWishlist
+              ? "border-[#E2E8F0] bg-[#F8FAFC] text-[#94A3B8] opacity-50 cursor-not-allowed"
+              : isWishlisted
               ? "border-[#DC2626] bg-[#FEF2F2] text-[#DC2626]"
               : "border-[#E2E8F0] bg-white text-[#64748B] hover:text-[#DC2626]"
           }`}
@@ -73,8 +93,13 @@ export const StickyMobilePurchaseBar: React.FC<StickyMobilePurchaseBarProps> = (
         <button
           type="button"
           onClick={onAddToBag}
+          disabled={!isPurchasable || sellingPrice === null}
           data-testid="sticky-add-to-bag-button"
-          className="px-6 py-2.5 rounded-lg bg-[#064E3B] hover:bg-[#064E3B]/90 text-white text-sm font-semibold shadow-md min-h-[44px] flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-[#B45309]"
+          className={`px-6 py-2.5 rounded-lg text-white text-sm font-semibold shadow-md min-h-[44px] flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-[#B45309] ${
+            isPurchasable && sellingPrice !== null
+              ? "bg-[#064E3B] hover:bg-[#064E3B]/90"
+              : "bg-[#94A3B8] opacity-50 cursor-not-allowed"
+          }`}
         >
           <span>🛍️</span> Add to Bag
         </button>

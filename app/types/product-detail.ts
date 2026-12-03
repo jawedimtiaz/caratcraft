@@ -9,7 +9,7 @@ import type {
   GoldPurity,
 } from "~/types/catalogue";
 
-export type DiamondQuality = "FG-SI" | "GH-VS" | "VVS";
+export type DiamondQuality = "FG-SI" | "GH-VS" | "VVS" | "VVS-EF";
 
 export interface ProductImageAngle {
   id: string;
@@ -34,9 +34,14 @@ export interface ProductVariantOption {
   purity: GoldPurity;
   diamondQuality?: DiamondQuality;
   netGoldWeightGrams: number;
-  grossWeightGrams: number;
+  grossWeightGrams?: number;
   diamondCaratWeight?: number;
   diamondPieces?: number;
+  /**
+   * @deprecated Temporary Stage 2 internal pricing-only input for rated non-VVS-EF fallback items.
+   * Never display as a verified product specification. Remove in Stage 3 Option A pricing.
+   */
+  pricingOnlyCaratFallback?: number;
   diamondSpec?: string;
   colorHex: string;
   inStock: boolean;
@@ -72,6 +77,10 @@ export interface ProductSpecificationSection {
 
 export interface ProductDetail extends CatalogueProduct {
   subtitle: string;
+  /** Explicit canonical catalogue product ID when backed by SYNTHETIC_CATALOGUE_PRODUCTS. */
+  catalogueProductId?: string;
+  /** Stable media asset key decoupled from canonical product ID. */
+  imageAssetKey?: string;
   gallery: ProductImageAngle[];
   supportedMetals: MetalType[];
   supportedPurities: GoldPurity[];
@@ -91,6 +100,46 @@ export interface ActiveVariantSelection {
   purity: GoldPurity;
   diamondQuality?: DiamondQuality;
   ringSize?: number;
+}
+
+export type VariantResolutionReason =
+  | "product-unavailable"
+  | "invalid-url-param"
+  | "unsupported-combination"
+  | "missing-ring-size"
+  | "invalid-ring-size"
+  | "variant-out-of-stock";
+
+export interface VariantResolutionResult {
+  variant: ProductVariantOption | null;
+  isAvailable: boolean;
+  reason?: VariantResolutionReason;
+}
+
+export interface ParsedVariantUrlState {
+  selection: ActiveVariantSelection;
+  hasUnsupportedUrlParam: boolean;
+  unsupportedParams: ("metal" | "purity" | "diamond" | "size")[];
+  requestedSummary?: string;
+}
+
+export type VariantPricingSource =
+  | "formula"
+  | "catalogue-vvs-ef-default"
+  | "unsupported-variant"
+  | "price-unavailable";
+
+export interface VariantPricingResult {
+  pricingSource: VariantPricingSource;
+  isPurchasable: boolean;
+  isPreGst: boolean;
+  sellingPricePreGst: number | null;
+  gstAmount: number | null;
+  totalWithGst: number | null;
+  retailPrice: number | null;
+  breakup: PriceBreakupDetails | null;
+  priceLabel: string;
+  unavailableReason?: string;
 }
 
 export interface PincodeDeliveryResult {

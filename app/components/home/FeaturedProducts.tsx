@@ -8,14 +8,16 @@ import { useCartUI } from "~/context/cart-ui-context";
 import { useCompare } from "~/context/compare-context";
 import { useWishlist } from "~/context/wishlist-context";
 import { SYNTHETIC_CATALOGUE_PRODUCTS } from "~/data/catalogue";
-import { getProductDetailBySlug } from "~/data/product-detail";
+import {
+  getProductDetailBySlug,
+  resolveDefaultProductConfiguration,
+} from "~/data/product-detail";
 import {
   createFeaturedProductFromCatalogue,
   FEATURED_PRODUCTS_LATEST,
   FEATURED_PRODUCTS_BESTSELLERS,
 } from "~/data/homepage";
 import type { CatalogueProduct } from "~/types/catalogue";
-import type { SelectedConfiguration } from "~/types/commerce";
 import type { FeaturedProduct } from "~/types/homepage";
 
 import {
@@ -164,19 +166,6 @@ function mapCatalogueToCardModel(product: CatalogueProduct): ResolvedCardModel {
     cardId: `top-${product.id}`,
     badge: product.badge ?? `Rated ${product.rating.toFixed(1)}`,
   });
-}
-
-function resolveDefaultConfiguration(product: CatalogueProduct): SelectedConfiguration {
-  const detail = getProductDetailBySlug(product.slug);
-  const firstVariant = detail?.variants.find((v) => v.inStock) ?? detail?.variants[0];
-  const isRing = detail ? detail.isRing : product.category === "rings" || product.category === "solitaires";
-
-  return {
-    metal: firstVariant?.metal ?? detail?.defaultMetal ?? product.metal,
-    purity: firstVariant?.purity ?? detail?.defaultPurity ?? product.purity,
-    diamondQuality: firstVariant?.diamondQuality ?? detail?.defaultDiamondQuality,
-    ringSize: isRing ? (detail?.defaultRingSize ?? detail?.ringSizeOptions?.[0]?.size ?? 12) : undefined,
-  };
 }
 
 export type PriceBracketKey = "under-75k" | "75k-125k" | "above-125k";
@@ -360,8 +349,12 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
       const catProduct = item.catalogueProduct;
       if (!catProduct) return;
 
-      const config = resolveDefaultConfiguration(catProduct);
-      const res = addToCart(catProduct, config, 1);
+      const resolvedDefault = resolveDefaultProductConfiguration(catProduct);
+      if (!resolvedDefault.isPurchasable || !resolvedDefault.configuration) {
+        return;
+      }
+
+      const res = addToCart(catProduct, resolvedDefault.configuration, 1);
 
       if (res.success) {
         setRecentlyAdded((prev) => ({ ...prev, [item.cardId]: true }));
@@ -379,8 +372,13 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
       const catProduct = item.catalogueProduct;
       if (!catProduct) return;
 
-      const preferredConfig = resolveDefaultConfiguration(catProduct);
-      toggleWishlist(catProduct, preferredConfig);
+      const resolvedDefault = resolveDefaultProductConfiguration(catProduct, {
+        requireRingSize: false,
+      });
+      toggleWishlist(
+        catProduct,
+        resolvedDefault.isAvailable ? resolvedDefault.configuration : undefined,
+      );
       setWishlistNotice(
         currentlySaved
           ? `Removed ${item.name} from your Wishlist`
@@ -733,18 +731,34 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
 
                   <div className="mt-3 flex flex-col gap-2">
                     <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleAddToCart(item)}
-                        data-testid={`btn-add-to-cart-${item.cardId}`}
-                        className={`flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-sm text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] focus-visible:ring-offset-2 cursor-pointer ${
-                          isAdded
-                            ? "bg-[#B45309] text-white"
-                            : "bg-[#064e3b] hover:bg-[#043327] text-white"
-                        }`}
-                      >
-                        <span>{isAdded ? "Added to Cart" : "Add to Cart"}</span>
-                      </button>
+                      {(() => {
+                        const isItemPurchasable = item.catalogueProduct
+                          ? resolveDefaultProductConfiguration(item.catalogueProduct).isPurchasable
+                          : false;
+                        return (
+                          <button
+                            type="button"
+                            disabled={!isItemPurchasable}
+                            onClick={() => handleAddToCart(item)}
+                            data-testid={`btn-add-to-cart-${item.cardId}`}
+                            className={`flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-sm text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] focus-visible:ring-offset-2 ${
+                              !isItemPurchasable
+                                ? "bg-neutral-200 text-neutral-500 cursor-not-allowed"
+                                : isAdded
+                                  ? "bg-[#B45309] text-white cursor-pointer"
+                                  : "bg-[#064e3b] hover:bg-[#043327] text-white cursor-pointer"
+                            }`}
+                          >
+                            <span>
+                              {!isItemPurchasable
+                                ? "Unavailable"
+                                : isAdded
+                                  ? "Added to Cart"
+                                  : "Add to Cart"}
+                            </span>
+                          </button>
+                        );
+                      })()}
 
                       <Link
                         to={item.href}
@@ -1046,17 +1060,32 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
               {/* Quick View Modal Action Buttons */}
               <div className="flex flex-col gap-2.5 pt-1">
                 <div className="flex items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleAddToCart(quickViewItem);
-                      handleCloseQuickView();
-                    }}
-                    data-testid="quick-view-add-to-cart"
-                    className="flex-1 inline-flex items-center justify-center min-h-[44px] px-4 rounded-sm bg-[#064e3b] hover:bg-[#043327] text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] cursor-pointer"
-                  >
-                    Add to Cart
-                  </button>
+                  {(() => {
+                    const isQuickViewPurchasable = quickViewItem.catalogueProduct
+                      ? resolveDefaultProductConfiguration(
+                          quickViewItem.catalogueProduct,
+                        ).isPurchasable
+                      : false;
+                    return (
+                      <button
+                        type="button"
+                        disabled={!isQuickViewPurchasable}
+                        onClick={() => {
+                          if (!isQuickViewPurchasable) return;
+                          handleAddToCart(quickViewItem);
+                          handleCloseQuickView();
+                        }}
+                        data-testid="quick-view-add-to-cart"
+                        className={`flex-1 inline-flex items-center justify-center min-h-[44px] px-4 rounded-sm text-xs font-semibold uppercase tracking-wider transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] ${
+                          isQuickViewPurchasable
+                            ? "bg-[#064e3b] hover:bg-[#043327] text-white cursor-pointer"
+                            : "bg-neutral-200 text-neutral-500 cursor-not-allowed"
+                        }`}
+                      >
+                        {isQuickViewPurchasable ? "Add to Cart" : "Unavailable"}
+                      </button>
+                    );
+                  })()}
 
                   <button
                     type="button"

@@ -17,8 +17,7 @@ import { LoyaltyTierBadge } from "~/components/home/LoyaltyTierBadge";
 import { LoyaltyTierProgressBar } from "~/components/home/LoyaltyTierProgressBar";
 import { useCart } from "~/context/cart-context";
 import { useCartUI } from "~/context/cart-ui-context";
-import { getProductDetailBySlug } from "~/data/product-detail";
-import type { SelectedConfiguration } from "~/types/commerce";
+import { resolveDefaultProductConfiguration } from "~/data/product-detail";
 
 type SortField = "date" | "total" | "orderNumber";
 type SortDirection = "asc" | "desc";
@@ -110,20 +109,12 @@ export default function OrderHistoryRoute({ loaderData }: { loaderData: { canoni
 
   const handleReorderItem = (order: PreviousPurchaseOrder, item: OrderedJewelleryLineItem) => {
     const key = `${order.orderNumber}-${item.productId}`;
-    const detail = getProductDetailBySlug(item.slug);
-    const firstVariant = detail?.variants.find((v) => v.inStock) ?? detail?.variants[0];
-    const isRing = detail
-      ? detail.isRing
-      : item.catalogueProduct.category === "rings" || item.catalogueProduct.category === "solitaires";
+    const resolvedDefault = resolveDefaultProductConfiguration(item.catalogueProduct);
+    if (!resolvedDefault.isPurchasable || !resolvedDefault.configuration) {
+      return;
+    }
 
-    const config: SelectedConfiguration = {
-      metal: firstVariant?.metal ?? detail?.defaultMetal ?? item.catalogueProduct.metal,
-      purity: firstVariant?.purity ?? detail?.defaultPurity ?? item.catalogueProduct.purity,
-      diamondQuality: firstVariant?.diamondQuality ?? detail?.defaultDiamondQuality,
-      ringSize: isRing ? (detail?.defaultRingSize ?? detail?.ringSizeOptions?.[0]?.size ?? 12) : undefined,
-    };
-
-    addToCart(item.catalogueProduct, config, 1);
+    addToCart(item.catalogueProduct, resolvedDefault.configuration, 1);
     setReorderedItemKeys((prev) => ({ ...prev, [key]: true }));
     openMiniCart();
 
@@ -448,26 +439,39 @@ export default function OrderHistoryRoute({ loaderData }: { loaderData: { canoni
                                       </span>
                                     </div>
 
-                                    <button
-                                      type="button"
-                                      onClick={() => handleReorderItem(order, item)}
-                                      className={`min-h-[40px] px-4 rounded-md text-xs font-semibold uppercase tracking-wider transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
-                                        isReordered
-                                          ? "bg-emerald-700 text-white"
-                                          : "bg-[#064E3B] hover:bg-[#043327] text-white"
-                                      }`}
-                                    >
-                                      {isReordered ? (
-                                        <>
-                                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                                          </svg>
-                                          <span>Added to Bag</span>
-                                        </>
-                                      ) : (
-                                        <span>Reorder Item</span>
-                                      )}
-                                    </button>
+                                    {(() => {
+                                      const isItemPurchasable =
+                                        resolveDefaultProductConfiguration(
+                                          item.catalogueProduct,
+                                        ).isPurchasable;
+                                      return (
+                                        <button
+                                          type="button"
+                                          disabled={!isItemPurchasable}
+                                          onClick={() => handleReorderItem(order, item)}
+                                          className={`min-h-[40px] px-4 rounded-md text-xs font-semibold uppercase tracking-wider transition-colors inline-flex items-center gap-1.5 ${
+                                            !isItemPurchasable
+                                              ? "bg-neutral-200 text-neutral-500 cursor-not-allowed"
+                                              : isReordered
+                                                ? "bg-emerald-700 text-white cursor-pointer"
+                                                : "bg-[#064E3B] hover:bg-[#043327] text-white cursor-pointer"
+                                          }`}
+                                        >
+                                          {!isItemPurchasable ? (
+                                            <span>Unavailable</span>
+                                          ) : isReordered ? (
+                                            <>
+                                              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                              </svg>
+                                              <span>Added to Bag</span>
+                                            </>
+                                          ) : (
+                                            <span>Reorder Item</span>
+                                          )}
+                                        </button>
+                                      );
+                                    })()}
                                   </div>
                                 </div>
                               );

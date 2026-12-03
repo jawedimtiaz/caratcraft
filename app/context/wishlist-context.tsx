@@ -4,6 +4,7 @@
  */
 
 import * as React from "react";
+import { getProductDetailBySlug } from "~/data/product-detail";
 import type { CatalogueProduct } from "~/types/catalogue";
 import type {
   SelectedConfiguration,
@@ -11,6 +12,7 @@ import type {
   WishlistItem,
 } from "~/types/commerce";
 import type { ProductDetail } from "~/types/product-detail";
+import { resolveProductVariant } from "~/utils/product-url-state";
 import {
   clearWishlistFromStorage,
   loadWishlistFromStorage,
@@ -61,15 +63,29 @@ export const WishlistProvider: React.FC<WishlistProviderProps> = ({
     };
   }, []);
 
-  // Add to Wishlist (Product-level identity, duplicate prevention)
+  // Add to Wishlist (Product-level identity, duplicate prevention, strict config validation)
   const addToWishlist = React.useCallback(
     (
       product: CatalogueProduct | ProductDetail,
       preferredConfiguration?: SelectedConfiguration
     ) => {
+      const detail = getProductDetailBySlug(product.slug);
+      if (!detail || !detail.inStock) {
+        return;
+      }
+
+      if (preferredConfiguration !== undefined) {
+        const res = resolveProductVariant(detail, preferredConfiguration, {
+          requireRingSize: false,
+        });
+        if (!res.isAvailable) {
+          return;
+        }
+      }
+
       setItems((prevItems) => {
         const existingIndex = prevItems.findIndex(
-          (item) => item.productId === product.id
+          (item) => item.productId === detail.id
         );
 
         if (existingIndex >= 0) {
@@ -87,13 +103,13 @@ export const WishlistProvider: React.FC<WishlistProviderProps> = ({
         }
 
         const newItem: WishlistItem = {
-          productId: product.id,
-          productSlug: product.slug,
-          title: product.title,
-          category: product.category,
-          primaryImage: product.images.primary,
-          basePrice: product.price,
-          retailPrice: product.retailPrice,
+          productId: detail.id,
+          productSlug: detail.slug,
+          title: detail.title,
+          category: detail.category,
+          primaryImage: detail.images.primary,
+          basePrice: detail.price,
+          retailPrice: detail.retailPrice,
           preferredConfiguration,
           addedAt: new Date().toISOString(),
         };
@@ -121,28 +137,44 @@ export const WishlistProvider: React.FC<WishlistProviderProps> = ({
       product: CatalogueProduct | ProductDetail,
       preferredConfiguration?: SelectedConfiguration
     ) => {
+      const detail = getProductDetailBySlug(product.slug);
+      const canonicalId = detail ? detail.id : product.id;
+
       setItems((prevItems) => {
-        const exists = prevItems.some((item) => item.productId === product.id);
+        const exists = prevItems.some((item) => item.productId === canonicalId);
         if (exists) {
-          const next = prevItems.filter((item) => item.productId !== product.id);
-          saveWishlistToStorage(next);
-          return next;
-        } else {
-          const newItem: WishlistItem = {
-            productId: product.id,
-            productSlug: product.slug,
-            title: product.title,
-            category: product.category,
-            primaryImage: product.images.primary,
-            basePrice: product.price,
-            retailPrice: product.retailPrice,
-            preferredConfiguration,
-            addedAt: new Date().toISOString(),
-          };
-          const next = [newItem, ...prevItems];
+          const next = prevItems.filter((item) => item.productId !== canonicalId);
           saveWishlistToStorage(next);
           return next;
         }
+
+        if (!detail || !detail.inStock) {
+          return prevItems;
+        }
+
+        if (preferredConfiguration !== undefined) {
+          const res = resolveProductVariant(detail, preferredConfiguration, {
+            requireRingSize: false,
+          });
+          if (!res.isAvailable) {
+            return prevItems;
+          }
+        }
+
+        const newItem: WishlistItem = {
+          productId: detail.id,
+          productSlug: detail.slug,
+          title: detail.title,
+          category: detail.category,
+          primaryImage: detail.images.primary,
+          basePrice: detail.price,
+          retailPrice: detail.retailPrice,
+          preferredConfiguration,
+          addedAt: new Date().toISOString(),
+        };
+        const next = [newItem, ...prevItems];
+        saveWishlistToStorage(next);
+        return next;
       });
     },
     []

@@ -310,7 +310,7 @@ test.describe("CaratCraft Phase 6.5.5 — Mini-Cart Drawer & Shopping Bag UI", (
           updatedAt: new Date().toISOString(),
           items: [
             {
-              lineItemKey: `${prod.id}__yellow-gold__18-kt__none__14`,
+              lineItemKey: `${prod.id}__yellow-gold__18-kt__fg-si__14`,
               productId: prod.id,
               productSlug: prod.slug,
               title: prod.title,
@@ -319,6 +319,7 @@ test.describe("CaratCraft Phase 6.5.5 — Mini-Cart Drawer & Shopping Bag UI", (
               configuration: {
                 metal: "Yellow Gold",
                 purity: "18 KT",
+                diamondQuality: "FG-SI",
                 ringSize: 14,
               },
               unitPriceSnapshot: 10000, // Artificially low snapshot to force "increased"

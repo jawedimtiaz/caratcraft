@@ -22,7 +22,8 @@ import {
   MAX_ITEM_QUANTITY,
   saveCartToStorage,
 } from "~/utils/cart-storage";
-import { calculatePriceBreakup } from "~/utils/product-pricing";
+import { resolveVariantPricing } from "~/utils/product-pricing";
+import { resolveProductVariant } from "~/utils/product-url-state";
 import { isValidSelectedConfiguration } from "~/utils/wishlist-storage";
 
 const CartContext = React.createContext<CartContextValue | null>(null);
@@ -39,6 +40,7 @@ export interface CartProviderProps {
 
 /**
  * Re-evaluates canonical pricing and availability for a stored cart item.
+ * Never falls back to variants[0].
  */
 function evaluateCanonicalItem(stored: StoredCartItem): CartItem {
   const detail = getProductDetailBySlug(stored.productSlug);
@@ -51,16 +53,11 @@ function evaluateCanonicalItem(stored: StoredCartItem): CartItem {
     };
   }
 
-  const variant =
-    detail.variants.find(
-      (v) =>
-        v.metal === stored.configuration.metal &&
-        v.purity === stored.configuration.purity &&
-        (!stored.configuration.diamondQuality ||
-          v.diamondQuality === stored.configuration.diamondQuality)
-    ) || detail.variants[0];
+  const variantResolution = resolveProductVariant(detail, stored.configuration, {
+    requireRingSize: detail.isRing,
+  });
 
-  if (!variant || !variant.inStock) {
+  if (!variantResolution.isAvailable || !variantResolution.variant) {
     return {
       ...stored,
       canonicalUnitPrice: stored.unitPriceSnapshot,
@@ -69,8 +66,26 @@ function evaluateCanonicalItem(stored: StoredCartItem): CartItem {
     };
   }
 
-  const breakup = calculatePriceBreakup(variant, stored.configuration.ringSize);
-  const canonicalUnitPrice = breakup.subtotal;
+  const pricing = resolveVariantPricing(
+    detail,
+    variantResolution.variant,
+    stored.configuration
+  );
+
+  if (!pricing.isPurchasable || pricing.sellingPricePreGst === null) {
+    return {
+      ...stored,
+      canonicalUnitPrice: stored.unitPriceSnapshot,
+      priceChangeStatus: "unavailable",
+      isAvailable: false,
+    };
+  }
+
+  const canonicalUnitPrice = pricing.sellingPricePreGst;
+  const retailPriceSnapshot =
+    pricing.pricingSource === "catalogue-vvs-ef-default"
+      ? canonicalUnitPrice
+      : stored.retailPriceSnapshot;
 
   let priceChangeStatus: CartPriceChangeStatus = "unchanged";
   if (canonicalUnitPrice > stored.unitPriceSnapshot) {
@@ -81,6 +96,7 @@ function evaluateCanonicalItem(stored: StoredCartItem): CartItem {
 
   return {
     ...stored,
+    retailPriceSnapshot,
     canonicalUnitPrice,
     priceChangeStatus,
     isAvailable: true,
@@ -179,24 +195,7 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
       configuration: SelectedConfiguration,
       quantity = 1
     ) => {
-      // 1. Canonical ring size validation
-      const detail = getProductDetailBySlug(product.slug);
-      const isRing = detail
-        ? detail.isRing
-        : (product.isRing ?? product.category === "rings");
-      if (
-        isRing &&
-        (configuration.ringSize === undefined ||
-          configuration.ringSize === null ||
-          isNaN(configuration.ringSize))
-      ) {
-        return {
-          success: false,
-          error: "Ring size selection is required for ring designs.",
-        };
-      }
-
-      // 2. Configuration schema validation
+      // 1. Configuration schema validation
       if (!isValidSelectedConfiguration(configuration)) {
         return {
           success: false,
@@ -204,7 +203,52 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
         };
       }
 
-      const lineItemKey = generateLineItemKey(product.id, configuration);
+      // 2. Canonical product, ring size, strict variant, and pricing validation
+      const detail = getProductDetailBySlug(product.slug);
+      if (!detail || !detail.inStock) {
+        return {
+          success: false,
+          error: "This design is currently unavailable.",
+        };
+      }
+
+      const variantResolution = resolveProductVariant(detail, configuration, {
+        requireRingSize: detail.isRing,
+      });
+
+      if (!variantResolution.isAvailable || !variantResolution.variant) {
+        if (variantResolution.reason === "missing-ring-size") {
+          return {
+            success: false,
+            error: "Ring size selection is required for ring designs.",
+          };
+        }
+        return {
+          success: false,
+          error: "Selected configuration is not available for this design.",
+        };
+      }
+
+      const pricing = resolveVariantPricing(
+        detail,
+        variantResolution.variant,
+        configuration
+      );
+      if (!pricing.isPurchasable || pricing.sellingPricePreGst === null) {
+        return {
+          success: false,
+          error:
+            pricing.unavailableReason ||
+            "Pricing is unavailable for the selected configuration.",
+        };
+      }
+
+      const canonicalUnitPrice = pricing.sellingPricePreGst;
+      const retailPriceSnapshot =
+        pricing.retailPrice ?? pricing.sellingPricePreGst;
+      const matchedVariant = variantResolution.variant;
+
+      const lineItemKey = generateLineItemKey(detail.id, configuration);
       const requestedQty = Math.max(1, Math.floor(quantity));
 
       const existing = items.find((item) => item.lineItemKey === lineItemKey);
@@ -245,45 +289,15 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
           return updated;
         }
 
-        // New line item creation
-        const detail = getProductDetailBySlug(product.slug);
-        let canonicalUnitPrice = product.price;
-        let retailPriceSnapshot = product.retailPrice;
-        let sku = product.sku;
-        let variantId: string | undefined;
-
-        if (detail) {
-          const matchingVariant =
-            detail.variants.find(
-              (v) =>
-                v.metal === configuration.metal &&
-                v.purity === configuration.purity &&
-                (!configuration.diamondQuality ||
-                  v.diamondQuality === configuration.diamondQuality)
-            ) || detail.variants[0];
-
-          if (matchingVariant) {
-            const breakup = calculatePriceBreakup(
-              matchingVariant,
-              configuration.ringSize
-            );
-            canonicalUnitPrice = breakup.subtotal;
-            retailPriceSnapshot =
-              matchingVariant.retailPrice || product.retailPrice;
-            sku = matchingVariant.sku || product.sku;
-            variantId = matchingVariant.id;
-          }
-        }
-
         const newItem: CartItem = {
           lineItemKey,
-          productId: product.id,
-          productSlug: product.slug,
-          sku,
-          variantId,
-          title: product.title,
-          category: product.category,
-          primaryImage: product.images.primary,
+          productId: detail.id,
+          productSlug: detail.slug,
+          sku: matchedVariant.sku || detail.sku,
+          variantId: matchedVariant.id,
+          title: detail.title,
+          category: detail.category,
+          primaryImage: detail.images.primary,
           configuration: {
             metal: configuration.metal,
             purity: configuration.purity,

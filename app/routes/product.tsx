@@ -33,10 +33,11 @@ import type {
   ActiveVariantSelection,
   ProductDetail,
 } from "~/types/product-detail";
-import { calculatePriceBreakup } from "~/utils/product-pricing";
+import { resolveVariantPricing } from "~/utils/product-pricing";
 import {
   buildVariantSearchParams,
-  parseVariantParams,
+  parseVariantUrlState,
+  resolveProductVariant,
 } from "~/utils/product-url-state";
 import { buildPageMeta } from "~/utils/seo";
 import type { Route } from "./+types/product";
@@ -106,20 +107,22 @@ export function loader({ params, request }: Route.LoaderArgs) {
     return { product: null, slug, metaTags: notFoundMeta };
   }
 
-  const initialSelection = parseVariantParams(reqUrl.searchParams, product);
-  const matchedVariant =
-    product.variants.find(
-      (v) =>
-        v.metal === initialSelection.metal &&
-        v.purity === initialSelection.purity &&
-        (!initialSelection.diamondQuality ||
-          !v.diamondQuality ||
-          v.diamondQuality === initialSelection.diamondQuality),
-    ) || product.variants[0];
-  const initialBreakup = calculatePriceBreakup(
-    matchedVariant,
-    initialSelection.ringSize,
+  const urlState = parseVariantUrlState(reqUrl.searchParams, product);
+  const initialSelection = urlState.selection;
+  const variantResolution = resolveProductVariant(product, initialSelection, {
+    hasUnsupportedUrlParam: urlState.hasUnsupportedUrlParam,
+  });
+  const initialPricing = resolveVariantPricing(
+    product,
+    variantResolution.variant,
+    initialSelection,
+    { hasUnsupportedUrlParam: urlState.hasUnsupportedUrlParam }
   );
+  const metaPriceAmount = initialPricing.isPurchasable
+    ? initialPricing.pricingSource === "catalogue-vvs-ef-default"
+      ? (initialPricing.sellingPricePreGst ?? undefined)
+      : (initialPricing.totalWithGst ?? undefined)
+    : undefined;
 
   const metaTags = createLoaderMetaTags({
     title: `${product.title} — Jawed Jewellers Luxury Collection`,
@@ -128,12 +131,12 @@ export function loader({ params, request }: Route.LoaderArgs) {
     ogType: "product",
     ogImage: product.images.primary,
     ogImageAlt: product.images.altText || product.title,
-    priceAmount: initialBreakup.totalPrice,
+    priceAmount: metaPriceAmount,
     priceCurrency: "INR",
-    sku: matchedVariant.sku || product.sku,
+    sku: variantResolution.variant?.sku || product.sku,
     category: product.category,
     collection: product.collection,
-    inStock: matchedVariant.inStock,
+    inStock: Boolean(variantResolution.variant?.inStock && initialPricing.isPurchasable),
     keywords: [
       product.title,
       `${initialSelection.purity} ${initialSelection.metal}`,
@@ -217,16 +220,28 @@ function ActiveProductDetailView({
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const initialUrlState = React.useMemo(
+    () => parseVariantUrlState(searchParams, product),
+    [searchParams, product]
+  );
+
   // Read initial selection from URL query parameters (or product defaults)
-  const [selection, setSelection] = React.useState<ActiveVariantSelection>(() =>
-    parseVariantParams(searchParams, product)
+  const [selection, setSelection] = React.useState<ActiveVariantSelection>(
+    () => initialUrlState.selection
+  );
+  const [hasUnsupportedUrlParam, setHasUnsupportedUrlParam] = React.useState<boolean>(
+    () => initialUrlState.hasUnsupportedUrlParam
+  );
+  const [requestedUrlSummary, setRequestedUrlSummary] = React.useState<string | undefined>(
+    () => initialUrlState.requestedSummary
   );
 
   // Sync state when URL search params change (e.g. Browser Back/Forward or direct link)
   React.useEffect(() => {
-    const parsed = parseVariantParams(searchParams, product);
-    setSelection(parsed);
-  }, [searchParams, product]);
+    setSelection(initialUrlState.selection);
+    setHasUnsupportedUrlParam(initialUrlState.hasUnsupportedUrlParam);
+    setRequestedUrlSummary(initialUrlState.requestedSummary);
+  }, [initialUrlState]);
 
   // Cart & Wishlist context integration
   const { addToCart } = useCart();
@@ -242,28 +257,37 @@ function ActiveProductDetailView({
     wishlistAction?: "saved" | "removed";
   } | null>(null);
 
-  // Find active variant matching current selection
-  const activeVariant = React.useMemo(() => {
-    const found = product.variants.find((v) => {
-      const matchMetal = v.metal === selection.metal;
-      const matchPurity = v.purity === selection.purity;
-      const matchDiamond =
-        !selection.diamondQuality ||
-        !v.diamondQuality ||
-        v.diamondQuality === selection.diamondQuality;
-      return matchMetal && matchPurity && matchDiamond;
-    });
-    return found || product.variants[0];
-  }, [product.variants, selection]);
+  // Strict variant resolution (never silently falls back to variants[0])
+  const variantResolution = React.useMemo(
+    () =>
+      resolveProductVariant(product, selection, {
+        hasUnsupportedUrlParam,
+      }),
+    [product, selection, hasUnsupportedUrlParam]
+  );
+  const activeVariant = variantResolution.variant;
 
-  // Calculate deterministic price breakup
-  const priceBreakup = React.useMemo(() => {
-    return calculatePriceBreakup(activeVariant, selection.ringSize);
-  }, [activeVariant, selection.ringSize]);
+  // Deterministic pricing resolution with explicit provenance
+  const pricing = React.useMemo(
+    () =>
+      resolveVariantPricing(product, activeVariant, selection, {
+        hasUnsupportedUrlParam,
+      }),
+    [product, activeVariant, selection, hasUnsupportedUrlParam]
+  );
+
+  const displayedPdpPrice = React.useMemo(() => {
+    if (!pricing.isPurchasable) return null;
+    return pricing.pricingSource === "catalogue-vvs-ef-default"
+      ? pricing.sellingPricePreGst
+      : pricing.totalWithGst;
+  }, [pricing]);
 
   // Update selection and sync URL query parameters
   const handleSelectionChange = (newSelection: ActiveVariantSelection) => {
     setSelection(newSelection);
+    setHasUnsupportedUrlParam(false);
+    setRequestedUrlSummary(undefined);
     if (newSelection.ringSize) {
       setHasRingSizeError(false);
     }
@@ -272,8 +296,17 @@ function ActiveProductDetailView({
     setSearchParams(newParams);
   };
 
-  // Add to Bag action handler (requires ring size on rings)
+  // Add to Bag action handler (requires valid supported priced variant and ring size on rings)
   const handleAddToBag = () => {
+    if (
+      !variantResolution.isAvailable ||
+      !activeVariant ||
+      !pricing.isPurchasable ||
+      pricing.sellingPricePreGst === null
+    ) {
+      return;
+    }
+
     if (product.isRing && !selection.ringSize) {
       setHasRingSizeError(true);
       // Scroll into view
@@ -290,8 +323,8 @@ function ActiveProductDetailView({
         title: product.title,
         category: product.category,
         images: product.images,
-        price: priceBreakup.subtotal,
-        retailPrice: activeVariant.retailPrice || product.retailPrice,
+        price: pricing.sellingPricePreGst,
+        retailPrice: pricing.retailPrice ?? pricing.sellingPricePreGst,
         sku: activeVariant.sku || product.sku,
         isRing: product.isRing,
       },
@@ -309,8 +342,11 @@ function ActiveProductDetailView({
     }
   };
 
-  // Wishlist toggle handler
+  // Wishlist toggle handler (prevents saving unsupported configurations)
   const handleAddToWishlist = () => {
+    if (!isWishlisted && !variantResolution.isAvailable) {
+      return;
+    }
     const wasWishlisted = isWishlisted;
     toggleWishlist(product, {
       metal: selection.metal,
@@ -333,30 +369,34 @@ function ActiveProductDetailView({
         ogType="product"
         ogImage={product.images.primary}
         ogImageAlt={product.images.altText || product.title}
-        priceAmount={priceBreakup.totalPrice}
+        priceAmount={displayedPdpPrice ?? undefined}
         priceCurrency="INR"
-        sku={activeVariant.sku || product.sku}
+        sku={activeVariant?.sku || product.sku}
         category={product.category}
-        inStock={activeVariant.inStock}
+        inStock={Boolean(activeVariant?.inStock && pricing.isPurchasable)}
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "Product",
           name: product.title,
           description: product.subtitle,
-          sku: activeVariant.sku || product.sku,
+          sku: activeVariant?.sku || product.sku,
           image: product.images.primary,
           brand: {
             "@type": "Brand",
             name: "Jawed Jewellers",
           },
-          offers: {
-            "@type": "Offer",
-            priceCurrency: "INR",
-            price: priceBreakup.totalPrice,
-            availability: activeVariant.inStock
-              ? "https://schema.org/InStock"
-              : "https://schema.org/OutOfStock",
-          },
+          ...(displayedPdpPrice !== null && activeVariant
+            ? {
+                offers: {
+                  "@type": "Offer",
+                  priceCurrency: "INR",
+                  price: displayedPdpPrice,
+                  availability: activeVariant.inStock
+                    ? "https://schema.org/InStock"
+                    : "https://schema.org/OutOfStock",
+                },
+              }
+            : {}),
         }}
       />
       <GlobalHeader />
@@ -376,7 +416,7 @@ function ActiveProductDetailView({
           >
             {/* Gallery Viewport and Thumbnails */}
             <ProductGallery
-              images={activeVariant.images || product.gallery}
+              images={activeVariant?.images || product.gallery}
               productTitle={product.title}
             />
 
@@ -404,8 +444,13 @@ function ActiveProductDetailView({
 
             {/* Price section with disclosures */}
             <ProductPrice
-              sellingPrice={priceBreakup.totalPrice}
-              retailPrice={activeVariant.retailPrice}
+              sellingPrice={displayedPdpPrice}
+              retailPrice={pricing.retailPrice}
+              pricingSource={pricing.pricingSource}
+              gstAmount={pricing.gstAmount}
+              totalWithGst={pricing.totalWithGst}
+              priceLabel={pricing.priceLabel}
+              unavailableReason={pricing.unavailableReason}
               makingChargeOffer={product.makingChargeOffer}
               isBreakdownOpen={isBreakdownOpen}
               onToggleBreakdown={() => setIsBreakdownOpen((prev) => !prev)}
@@ -413,7 +458,8 @@ function ActiveProductDetailView({
 
             {/* Collapsible itemized price breakup */}
             <PriceBreakdown
-              breakup={priceBreakup}
+              breakup={pricing.breakup}
+              pricing={pricing}
               isOpen={isBreakdownOpen}
               onToggle={() => setIsBreakdownOpen((prev) => !prev)}
             />
@@ -427,6 +473,9 @@ function ActiveProductDetailView({
               onAddToWishlist={handleAddToWishlist}
               isWishlisted={isWishlisted}
               hasRingSizeError={hasRingSizeError}
+              hasUnsupportedUrlParam={hasUnsupportedUrlParam}
+              requestedUrlSummary={requestedUrlSummary}
+              pricing={pricing}
             />
 
             {/* Simulated Indian PIN code delivery checker */}
@@ -462,11 +511,14 @@ function ActiveProductDetailView({
 
       {/* MOBILE STICKY PURCHASE ACTION BAR (< 768px) */}
       <StickyMobilePurchaseBar
-        sellingPrice={priceBreakup.totalPrice}
-        retailPrice={activeVariant.retailPrice}
+        sellingPrice={displayedPdpPrice}
+        retailPrice={pricing.retailPrice}
         onAddToBag={handleAddToBag}
         onAddToWishlist={handleAddToWishlist}
         isWishlisted={isWishlisted}
+        isPurchasable={pricing.isPurchasable}
+        canWishlist={variantResolution.isAvailable}
+        isCataloguePreGst={pricing.pricingSource === "catalogue-vvs-ef-default"}
       />
 
       {/* DEMONSTRATION FEEDBACK MODAL (Bag / Wishlist) */}
@@ -477,7 +529,7 @@ function ActiveProductDetailView({
         wishlistAction={feedbackModal?.wishlistAction || "saved"}
         product={product}
         selection={selection}
-        activePrice={priceBreakup.totalPrice}
+        activePrice={displayedPdpPrice}
       />
 
       <FooterFoundation />

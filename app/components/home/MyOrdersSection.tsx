@@ -4,9 +4,8 @@ import { Container } from "~/components/layout/container";
 import { useCart } from "~/context/cart-context";
 import { useCartUI } from "~/context/cart-ui-context";
 import { SYNTHETIC_CATALOGUE_PRODUCTS } from "~/data/catalogue";
-import { getProductDetailBySlug } from "~/data/product-detail";
+import { resolveDefaultProductConfiguration } from "~/data/product-detail";
 import type { CatalogueProduct } from "~/types/catalogue";
-import type { SelectedConfiguration } from "~/types/commerce";
 
 export type OrderStatusFilter = "all" | "delivered" | "in-transit" | "crafting";
 
@@ -149,23 +148,6 @@ export const PREVIOUS_PURCHASE_ORDERS: PreviousPurchaseOrder[] = [
   },
 ];
 
-function resolveDefaultConfiguration(product: CatalogueProduct): SelectedConfiguration {
-  const detail = getProductDetailBySlug(product.slug);
-  const firstVariant = detail?.variants.find((v) => v.inStock) ?? detail?.variants[0];
-  const isRing = detail
-    ? detail.isRing
-    : product.category === "rings" || product.category === "solitaires";
-
-  return {
-    metal: firstVariant?.metal ?? detail?.defaultMetal ?? product.metal,
-    purity: firstVariant?.purity ?? detail?.defaultPurity ?? product.purity,
-    diamondQuality: firstVariant?.diamondQuality ?? detail?.defaultDiamondQuality,
-    ringSize: isRing
-      ? (detail?.defaultRingSize ?? detail?.ringSizeOptions?.[0]?.size ?? 12)
-      : undefined,
-  };
-}
-
 const FILTER_TABS: { id: OrderStatusFilter; label: string }[] = [
   { id: "all", label: "All Purchases" },
   { id: "delivered", label: "Delivered" },
@@ -216,8 +198,17 @@ export const MyOrdersSection: React.FC = () => {
   const handleReorderOrder = (order: PreviousPurchaseOrder) => {
     let addedAny = false;
     for (const lineItem of order.items) {
-      const config = resolveDefaultConfiguration(lineItem.catalogueProduct);
-      const res = addToCart(lineItem.catalogueProduct, config, lineItem.quantity);
+      const resolvedDefault = resolveDefaultProductConfiguration(
+        lineItem.catalogueProduct,
+      );
+      if (!resolvedDefault.isPurchasable || !resolvedDefault.configuration) {
+        continue;
+      }
+      const res = addToCart(
+        lineItem.catalogueProduct,
+        resolvedDefault.configuration,
+        lineItem.quantity,
+      );
       if (res.success) {
         addedAny = true;
       }
@@ -236,8 +227,17 @@ export const MyOrdersSection: React.FC = () => {
     orderNumber: string,
     lineItem: OrderedJewelleryLineItem,
   ) => {
-    const config = resolveDefaultConfiguration(lineItem.catalogueProduct);
-    const res = addToCart(lineItem.catalogueProduct, config, lineItem.quantity);
+    const resolvedDefault = resolveDefaultProductConfiguration(
+      lineItem.catalogueProduct,
+    );
+    if (!resolvedDefault.isPurchasable || !resolvedDefault.configuration) {
+      return;
+    }
+    const res = addToCart(
+      lineItem.catalogueProduct,
+      resolvedDefault.configuration,
+      lineItem.quantity,
+    );
     if (res.success) {
       const itemKey = `${orderNumber}-${lineItem.productId}`;
       setReorderedItemKeys((prev) => ({ ...prev, [itemKey]: true }));
@@ -664,18 +664,35 @@ export const MyOrdersSection: React.FC = () => {
                                 {isExpanded ? "Hide Items" : "View Items"}
                               </button>
 
-                              <button
-                                type="button"
-                                onClick={() => handleReorderOrder(order)}
-                                data-testid={`my-orders-reorder-${order.orderNumber}`}
-                                className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] ${
-                                  isReordered
-                                    ? "bg-[#b45309] text-white"
-                                    : "bg-[#064e3b] hover:bg-[#043327] text-white"
-                                }`}
-                              >
-                                {isReordered ? "Added ✓" : "Reorder"}
-                              </button>
+                              {(() => {
+                                const hasPurchasableOrderItem = order.items.some(
+                                  (it) =>
+                                    resolveDefaultProductConfiguration(
+                                      it.catalogueProduct,
+                                    ).isPurchasable,
+                                );
+                                return (
+                                  <button
+                                    type="button"
+                                    disabled={!hasPurchasableOrderItem}
+                                    onClick={() => handleReorderOrder(order)}
+                                    data-testid={`my-orders-reorder-${order.orderNumber}`}
+                                    className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] ${
+                                      !hasPurchasableOrderItem
+                                        ? "bg-neutral-200 text-neutral-500 cursor-not-allowed"
+                                        : isReordered
+                                          ? "bg-[#b45309] text-white cursor-pointer"
+                                          : "bg-[#064e3b] hover:bg-[#043327] text-white cursor-pointer"
+                                    }`}
+                                  >
+                                    {!hasPurchasableOrderItem
+                                      ? "Unavailable"
+                                      : isReordered
+                                        ? "Added ✓"
+                                        : "Reorder"}
+                                  </button>
+                                );
+                              })()}
                             </div>
                           </td>
                         </tr>
@@ -840,23 +857,38 @@ export const MyOrdersSection: React.FC = () => {
                                           >
                                             View Piece
                                           </Link>
-                                          <button
-                                            type="button"
-                                            onClick={() =>
-                                              handleReorderSingleItem(
-                                                order.orderNumber,
-                                                item,
-                                              )
-                                            }
-                                            data-testid={`my-orders-expanded-add-${order.orderNumber}-${item.productId}`}
-                                            className={`inline-flex items-center min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                                              isItemReordered
-                                                ? "bg-[#b45309] text-white"
-                                                : "bg-[#064e3b] hover:bg-[#043327] text-white"
-                                            }`}
-                                          >
-                                            {isItemReordered ? "Added ✓" : "Buy Again"}
-                                          </button>
+                                          {(() => {
+                                            const isItemPurchasable =
+                                              resolveDefaultProductConfiguration(
+                                                item.catalogueProduct,
+                                              ).isPurchasable;
+                                            return (
+                                              <button
+                                                type="button"
+                                                disabled={!isItemPurchasable}
+                                                onClick={() =>
+                                                  handleReorderSingleItem(
+                                                    order.orderNumber,
+                                                    item,
+                                                  )
+                                                }
+                                                data-testid={`my-orders-expanded-add-${order.orderNumber}-${item.productId}`}
+                                                className={`inline-flex items-center min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                                                  !isItemPurchasable
+                                                    ? "bg-neutral-200 text-neutral-500 cursor-not-allowed"
+                                                    : isItemReordered
+                                                      ? "bg-[#b45309] text-white cursor-pointer"
+                                                      : "bg-[#064e3b] hover:bg-[#043327] text-white cursor-pointer"
+                                                }`}
+                                              >
+                                                {!isItemPurchasable
+                                                  ? "Unavailable"
+                                                  : isItemReordered
+                                                    ? "Added ✓"
+                                                    : "Buy Again"}
+                                              </button>
+                                            );
+                                          })()}
                                         </div>
                                       </div>
                                     </div>

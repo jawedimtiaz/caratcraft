@@ -154,6 +154,13 @@ test.describe("CaratCraft Phase 6.4 — Premium Product Detail Page (PDP)", () =
     const purityOptions = page.getByTestId("pdp-purity-selector").locator("button");
     const count = await purityOptions.count();
     expect(count).toBeGreaterThan(0);
+
+    // Unsupported URL combination shows alert, neutral unavailable price, and disabled Add to Bag
+    await page.goto(`/product/${FLAGSHIP_SLUG}?metal=rose-gold&purity=18kt&diamond=vvs`);
+    await expect(page.getByTestId("unsupported-variant-alert")).toBeVisible();
+    await expect(page.getByTestId("pdp-selling-price")).toHaveText("Configuration Unavailable");
+    await expect(page.getByTestId("pdp-add-to-bag-button")).toBeDisabled();
+    await expect(page.getByTestId("sticky-add-to-bag-button")).toBeDisabled();
   });
 
   // Test 12: Variant price updates

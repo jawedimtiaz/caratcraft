@@ -57,14 +57,14 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
           updatedAt: new Date().toISOString(),
           items: [
             {
-              lineItemKey: `${prod.id}__rose-gold__18-kt__vvs__14`,
+              lineItemKey: `${prod.id}__yellow-gold__18-kt__vvs__14`,
               productId: prod.id,
               productSlug: prod.slug,
               title: prod.title,
               category: prod.category,
               primaryImage: prod.images.primary,
               configuration: {
-                metal: "Rose Gold",
+                metal: "Yellow Gold",
                 purity: "18 KT",
                 diamondQuality: "VVS",
                 ringSize: 14,
@@ -111,7 +111,7 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
     await page.waitForFunction(() => window.__CARATCRAFT_CART__?.isHydrated);
 
     const config = {
-      metal: "Rose Gold" as const,
+      metal: "Yellow Gold" as const,
       purity: "18 KT" as const,
       diamondQuality: "VVS" as const,
       ringSize: 14,
@@ -150,7 +150,7 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
     await page.waitForFunction(() => window.__CARATCRAFT_CART__?.isHydrated);
 
     const config = {
-      metal: "Rose Gold" as const,
+      metal: "Yellow Gold" as const,
       purity: "18 KT" as const,
       diamondQuality: "VVS" as const,
       ringSize: 14,
@@ -201,12 +201,12 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
       ({ prod }) => {
         window.__CARATCRAFT_CART__?.addToCart(
           prod,
-          { metal: "Rose Gold", purity: "18 KT", ringSize: 12 },
+          { metal: "Rose Gold", purity: "18 KT", diamondQuality: "FG-SI", ringSize: 12 },
           1
         );
         window.__CARATCRAFT_CART__?.addToCart(
           prod,
-          { metal: "Yellow Gold", purity: "18 KT", ringSize: 12 },
+          { metal: "Yellow Gold", purity: "18 KT", diamondQuality: "FG-SI", ringSize: 12 },
           1
         );
       },
@@ -234,12 +234,12 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
       ({ prod }) => {
         window.__CARATCRAFT_CART__?.addToCart(
           prod,
-          { metal: "Yellow Gold", purity: "18 KT", ringSize: 12 },
+          { metal: "Yellow Gold", purity: "18 KT", diamondQuality: "FG-SI", ringSize: 12 },
           1
         );
         window.__CARATCRAFT_CART__?.addToCart(
           prod,
-          { metal: "Yellow Gold", purity: "14 KT", ringSize: 12 },
+          { metal: "Yellow Gold", purity: "14 KT", diamondQuality: "FG-SI", ringSize: 12 },
           1
         );
       },
@@ -267,7 +267,7 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
         window.__CARATCRAFT_CART__?.addToCart(
           prod,
           {
-            metal: "Rose Gold",
+            metal: "Yellow Gold",
             purity: "18 KT",
             diamondQuality: "FG-SI",
             ringSize: 12,
@@ -277,7 +277,7 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
         window.__CARATCRAFT_CART__?.addToCart(
           prod,
           {
-            metal: "Rose Gold",
+            metal: "Yellow Gold",
             purity: "18 KT",
             diamondQuality: "VVS",
             ringSize: 12,
@@ -306,12 +306,12 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
       ({ prod }) => {
         window.__CARATCRAFT_CART__?.addToCart(
           prod,
-          { metal: "Rose Gold", purity: "18 KT", ringSize: 12 },
+          { metal: "Rose Gold", purity: "18 KT", diamondQuality: "FG-SI", ringSize: 12 },
           1
         );
         window.__CARATCRAFT_CART__?.addToCart(
           prod,
-          { metal: "Rose Gold", purity: "18 KT", ringSize: 14 },
+          { metal: "Rose Gold", purity: "18 KT", diamondQuality: "FG-SI", ringSize: 14 },
           1
         );
       },
@@ -334,7 +334,7 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
     await page.goto("/");
     await page.waitForFunction(() => window.__CARATCRAFT_CART__?.isHydrated);
 
-    const config = { metal: "Rose Gold" as const, purity: "18 KT" as const, ringSize: 12 };
+    const config = { metal: "Rose Gold" as const, purity: "18 KT" as const, diamondQuality: "FG-SI" as const, ringSize: 12 };
 
     await page.evaluate(
       ({ prod, cfg }) => {
@@ -360,7 +360,7 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
     await page.goto("/");
     await page.waitForFunction(() => window.__CARATCRAFT_CART__?.isHydrated);
 
-    const config = { metal: "Rose Gold" as const, purity: "18 KT" as const, ringSize: 12 };
+    const config = { metal: "Rose Gold" as const, purity: "18 KT" as const, diamondQuality: "FG-SI" as const, ringSize: 12 };
 
     await page.evaluate(
       ({ prod, cfg }) => {
@@ -397,7 +397,7 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
     await page.goto("/");
     await page.waitForFunction(() => window.__CARATCRAFT_CART__?.isHydrated);
 
-    const config = { metal: "Rose Gold" as const, purity: "18 KT" as const, ringSize: 12 };
+    const config = { metal: "Rose Gold" as const, purity: "18 KT" as const, diamondQuality: "FG-SI" as const, ringSize: 12 };
 
     const addRes = await page.evaluate(
       ({ prod, cfg }) => {
@@ -435,7 +435,7 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
     await page.goto("/");
     await page.waitForFunction(() => window.__CARATCRAFT_CART__?.isHydrated);
 
-    const config = { metal: "Rose Gold" as const, purity: "18 KT" as const, ringSize: 12 };
+    const config = { metal: "Rose Gold" as const, purity: "18 KT" as const, diamondQuality: "FG-SI" as const, ringSize: 12 };
 
     const addRes = await page.evaluate(
       ({ prod, cfg }) => {
@@ -475,7 +475,7 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
       ({ prod }) => {
         return window.__CARATCRAFT_CART__?.addToCart(
           prod,
-          { metal: "Rose Gold", purity: "18 KT", ringSize: 12 },
+          { metal: "Rose Gold", purity: "18 KT", diamondQuality: "FG-SI", ringSize: 12 },
           1
         );
       },
@@ -514,7 +514,7 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
       ({ prod }) => {
         window.__CARATCRAFT_CART__?.addToCart(
           prod,
-          { metal: "Rose Gold", purity: "18 KT", ringSize: 12 },
+          { metal: "Rose Gold", purity: "18 KT", diamondQuality: "FG-SI", ringSize: 12 },
           2
         );
       },
@@ -551,7 +551,7 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
       ({ prod }) => {
         window.__CARATCRAFT_CART__?.addToCart(
           prod,
-          { metal: "Rose Gold", purity: "18 KT", ringSize: 14 },
+          { metal: "Rose Gold", purity: "18 KT", diamondQuality: "FG-SI", ringSize: 14 },
           3
         );
       },
@@ -661,7 +661,7 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
       ({ prod }) => {
         window.__CARATCRAFT_CART__?.addToCart(
           prod,
-          { metal: "Rose Gold", purity: "18 KT", ringSize: 12 },
+          { metal: "Rose Gold", purity: "18 KT", diamondQuality: "FG-SI", ringSize: 12 },
           1
         );
       },
@@ -695,7 +695,7 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
       ({ prod }) => {
         window.__CARATCRAFT_CART__?.addToCart(
           prod,
-          { metal: "Rose Gold", purity: "18 KT", ringSize: 12 },
+          { metal: "Rose Gold", purity: "18 KT", diamondQuality: "FG-SI", ringSize: 12 },
           2
         );
       },
@@ -728,14 +728,14 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
           updatedAt: new Date().toISOString(),
           items: [
             {
-              lineItemKey: `${prod.id}__rose-gold__18-kt__vvs__14`,
+              lineItemKey: `${prod.id}__yellow-gold__18-kt__vvs__14`,
               productId: prod.id,
               productSlug: prod.slug,
               title: prod.title,
               category: prod.category,
               primaryImage: prod.images.primary,
               configuration: {
-                metal: "Rose Gold",
+                metal: "Yellow Gold",
                 purity: "18 KT",
                 diamondQuality: "VVS",
                 ringSize: 14,
@@ -781,7 +781,7 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
       ({ prod }) => {
         window.__CARATCRAFT_CART__?.addToCart(
           prod,
-          { metal: "Rose Gold", purity: "18 KT", ringSize: 12 },
+          { metal: "Rose Gold", purity: "18 KT", diamondQuality: "FG-SI", ringSize: 12 },
           1
         );
       },
@@ -821,7 +821,7 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
       ({ prod }) => {
         window.__CARATCRAFT_CART__?.addToCart(
           prod,
-          { metal: "Rose Gold", purity: "18 KT", ringSize: 12 },
+          { metal: "Rose Gold", purity: "18 KT", diamondQuality: "FG-SI", ringSize: 12 },
           2
         );
       },
@@ -865,14 +865,14 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
           updatedAt: new Date().toISOString(),
           items: [
             {
-              lineItemKey: `${prod.id}__rose-gold__18-kt__vvs__14`,
+              lineItemKey: `${prod.id}__yellow-gold__18-kt__vvs__14`,
               productId: prod.id,
               productSlug: prod.slug,
               title: prod.title,
               category: prod.category,
               primaryImage: prod.images.primary,
               configuration: {
-                metal: "Rose Gold",
+                metal: "Yellow Gold",
                 purity: "18 KT",
                 diamondQuality: "VVS",
                 ringSize: 14,
@@ -920,14 +920,14 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
           updatedAt: new Date().toISOString(),
           items: [
             {
-              lineItemKey: `${prod.id}__rose-gold__18-kt__vvs__14`,
+              lineItemKey: `${prod.id}__yellow-gold__18-kt__vvs__14`,
               productId: prod.id,
               productSlug: prod.slug,
               title: prod.title,
               category: prod.category,
               primaryImage: prod.images.primary,
               configuration: {
-                metal: "Rose Gold",
+                metal: "Yellow Gold",
                 purity: "18 KT",
                 diamondQuality: "VVS",
                 ringSize: 14,
@@ -1029,7 +1029,7 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
       ({ prod }) => {
         return window.__CARATCRAFT_CART__?.addToCart(
           prod,
-          { metal: "Rose Gold", purity: "18 KT" }, // Missing ringSize
+          { metal: "Rose Gold", purity: "18 KT", diamondQuality: "FG-SI" }, // Missing ringSize
           1
         );
       },
@@ -1039,12 +1039,12 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
     expect(ringRes?.success).toBe(false);
     expect(ringRes?.error).toContain("Ring size selection is required");
 
-    // Non-ring (earring) without size -> should succeed
+    // Non-ring (earring, VVS-EF default) without size -> should succeed
     const earringRes = await page.evaluate(
       ({ prod }) => {
         return window.__CARATCRAFT_CART__?.addToCart(
           prod,
-          { metal: "Yellow Gold", purity: "18 KT" }, // No ringSize needed
+          { metal: "Yellow Gold", purity: "18 KT", diamondQuality: "VVS-EF" }, // No ringSize needed
           1
         );
       },
@@ -1065,12 +1065,12 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
       ({ prod1, prod2 }) => {
         window.__CARATCRAFT_CART__?.addToCart(
           prod1,
-          { metal: "Rose Gold", purity: "18 KT", ringSize: 12 },
+          { metal: "Rose Gold", purity: "18 KT", diamondQuality: "FG-SI", ringSize: 12 },
           1
         );
         window.__CARATCRAFT_CART__?.addToCart(
           prod2,
-          { metal: "Yellow Gold", purity: "18 KT" },
+          { metal: "Yellow Gold", purity: "18 KT", diamondQuality: "VVS-EF" },
           1
         );
       },
@@ -1105,12 +1105,12 @@ test.describe("CaratCraft Phase 6.5.4 — Shopping Bag State & Persistence Archi
       ({ prod1, prod2 }) => {
         window.__CARATCRAFT_CART__?.addToCart(
           prod1,
-          { metal: "Rose Gold", purity: "18 KT", ringSize: 12 },
+          { metal: "Rose Gold", purity: "18 KT", diamondQuality: "FG-SI", ringSize: 12 },
           2
         );
         window.__CARATCRAFT_CART__?.addToCart(
           prod2,
-          { metal: "Yellow Gold", purity: "18 KT" },
+          { metal: "Yellow Gold", purity: "18 KT", diamondQuality: "VVS-EF" },
           1
         );
       },

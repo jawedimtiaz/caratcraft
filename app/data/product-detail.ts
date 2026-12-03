@@ -4,12 +4,23 @@
  */
 
 import { SYNTHETIC_CATALOGUE_PRODUCTS } from "~/data/catalogue";
-import type { GoldPurity, MetalType } from "~/types/catalogue";
+import type { CatalogueProduct } from "~/types/catalogue";
+import type { SelectedConfiguration } from "~/types/commerce";
 import type {
+  DiamondQuality,
   ProductDetail,
   ProductImageAngle,
+  VariantPricingResult,
 } from "~/types/product-detail";
-import { INDIAN_RING_SIZES } from "~/utils/product-pricing";
+import { INDIAN_RING_SIZES, resolveVariantPricing } from "~/utils/product-pricing";
+import { resolveProductVariant } from "~/utils/product-url-state";
+
+function parseCatalogueDiamondQuality(spec?: string): DiamondQuality | undefined {
+  if (spec === "FG-SI" || spec === "GH-VS" || spec === "VVS" || spec === "VVS-EF") {
+    return spec;
+  }
+  return undefined;
+}
 
 function generateGalleryForProduct(assetKey: string, title: string): ProductImageAngle[] {
   return [
@@ -44,6 +55,25 @@ function generateGalleryForProduct(assetKey: string, title: string): ProductImag
   ];
 }
 
+function createProductImageMedia(
+  imageAssetKey: string,
+  title: string,
+  altText: string
+): {
+  imageAssetKey: string;
+  images: { primary: string; altText: string };
+  gallery: ProductImageAngle[];
+} {
+  return {
+    imageAssetKey,
+    images: {
+      primary: `/jawedjeweller/assets/products/${imageAssetKey}-pedestal.webp`,
+      altText,
+    },
+    gallery: generateGalleryForProduct(imageAssetKey, title),
+  };
+}
+
 /**
  * Flagship Representative Products for Phase 6.4 PDP
  */
@@ -51,6 +81,12 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
   // 1. DIAMOND RING: Noor Celestial Diamond Band
   "noor-celestial-diamond-band": {
     id: "prod-r01",
+    catalogueProductId: "prod-r01",
+    ...createProductImageMedia(
+      "prod-r01",
+      "Noor Celestial Diamond Band",
+      "Noor Celestial Diamond Band in 18KT Yellow Gold"
+    ),
     sku: "JJ-RG-101",
     slug: "noor-celestial-diamond-band",
     title: "Noor Celestial Diamond Band",
@@ -64,10 +100,6 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     retailPrice: 42000,
     discountPercentage: 8,
     makingChargeOffer: "Flat 50% off Making Charges",
-    images: {
-      primary: "/jawedjeweller/assets/products/prod-r01-pedestal.webp",
-      altText: "Noor Celestial Diamond Band in 18KT Yellow Gold",
-    },
     badge: "Bestseller",
     rating: 4.9,
     reviewCount: 84,
@@ -91,7 +123,6 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     supportedMetals: ["Yellow Gold", "Rose Gold", "White Gold"],
     supportedPurities: ["14 KT", "18 KT"],
     supportedDiamondQualities: ["FG-SI", "GH-VS", "VVS"],
-    gallery: generateGalleryForProduct("prod-r01", "Noor Celestial Diamond Band"),
     variants: [
       // Yellow Gold
       {
@@ -257,8 +288,13 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
 
   // 2. GOLD RING: Virasat Fluted Gold Band
   "virasat-fluted-gold-band": {
-    id: "prod-r06",
-    sku: "JJ-RG-106",
+    id: "prod-r17",
+    ...createProductImageMedia(
+      "virasat-fluted-gold-band",
+      "Virasat Fluted Gold Band",
+      "Virasat Fluted Gold Band in 22KT Yellow Gold"
+    ),
+    sku: "JJ-RG-117",
     slug: "virasat-fluted-gold-band",
     title: "Virasat Fluted Gold Band",
     subtitle: "Architectural fluted gold band celebrating timeless Indian goldsmithing heritage",
@@ -270,10 +306,6 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     retailPrice: 31000,
     discountPercentage: 8,
     makingChargeOffer: "Flat 50% off Making Charges",
-    images: {
-      primary: "/jawedjeweller/assets/products/virasat-fluted-gold-band-pedestal.webp",
-      altText: "Virasat Fluted Gold Band in 22KT Yellow Gold",
-    },
     badge: "Staff Pick",
     rating: 4.8,
     reviewCount: 42,
@@ -295,11 +327,10 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     defaultRingSize: 14,
     supportedMetals: ["Yellow Gold", "Rose Gold"],
     supportedPurities: ["18 KT", "22 KT"],
-    gallery: generateGalleryForProduct("virasat-fluted-gold-band", "Virasat Fluted Gold Band"),
     variants: [
       {
         id: "var-fluted-yg-22k",
-        sku: "JJ-RG-106-22KY",
+        sku: "JJ-RG-117-22KY",
         metal: "Yellow Gold",
         purity: "22 KT",
         netGoldWeightGrams: 3.5,
@@ -312,7 +343,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
       },
       {
         id: "var-fluted-yg-18k",
-        sku: "JJ-RG-106-18KY",
+        sku: "JJ-RG-117-18KY",
         metal: "Yellow Gold",
         purity: "18 KT",
         netGoldWeightGrams: 3.2,
@@ -325,7 +356,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
       },
       {
         id: "var-fluted-rg-18k",
-        sku: "JJ-RG-106-18KR",
+        sku: "JJ-RG-117-18KR",
         metal: "Rose Gold",
         purity: "18 KT",
         netGoldWeightGrams: 3.2,
@@ -341,7 +372,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
       {
         title: "Product Summary",
         attributes: [
-          { name: "SKU", value: "JJ-RG-106" },
+          { name: "SKU", value: "JJ-RG-117" },
           { name: "Collection", value: "Virasat" },
           { name: "Style", value: "Fluted Gold Band" },
         ],
@@ -358,8 +389,13 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
 
   // 3. SOLITAIRE RING: Falak Solitaire Diamond Ring
   "falak-solitaire-diamond-ring": {
-    id: "prod-s01",
-    sku: "JJ-SOL-101",
+    id: "prod-s05",
+    ...createProductImageMedia(
+      "prod-s01",
+      "Falak Solitaire Diamond Ring",
+      "Falak Solitaire Diamond Ring in Platinum"
+    ),
+    sku: "JJ-SL-505",
     slug: "falak-solitaire-diamond-ring",
     title: "Falak Solitaire Diamond Ring",
     subtitle: "Majestic single-stone solitaire ring elevated in fine platinum and white gold prongs",
@@ -372,10 +408,6 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     retailPrice: 125000,
     discountPercentage: 10,
     makingChargeOffer: "Flat 50% off Making Charges",
-    images: {
-      primary: "/jawedjeweller/assets/products/prod-s01-pedestal.webp",
-      altText: "Falak Solitaire Diamond Ring in Platinum",
-    },
     badge: "Trending",
     rating: 5.0,
     reviewCount: 31,
@@ -399,11 +431,10 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     supportedMetals: ["Platinum", "White Gold", "Yellow Gold"],
     supportedPurities: ["18 KT"],
     supportedDiamondQualities: ["GH-VS", "VVS"],
-    gallery: generateGalleryForProduct("prod-s01", "Falak Solitaire Diamond Ring"),
     variants: [
       {
         id: "var-sol-plat-vvs",
-        sku: "JJ-SOL-101-PT-VVS",
+        sku: "JJ-SL-505-PT-VVS",
         metal: "Platinum",
         purity: "18 KT",
         diamondQuality: "VVS",
@@ -420,7 +451,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
       },
       {
         id: "var-sol-plat-ghvs",
-        sku: "JJ-SOL-101-PT-GHVS",
+        sku: "JJ-SL-505-PT-GHVS",
         metal: "Platinum",
         purity: "18 KT",
         diamondQuality: "GH-VS",
@@ -437,7 +468,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
       },
       {
         id: "var-sol-wg-vvs",
-        sku: "JJ-SOL-101-18KW-VVS",
+        sku: "JJ-SL-505-18KW-VVS",
         metal: "White Gold",
         purity: "18 KT",
         diamondQuality: "VVS",
@@ -454,7 +485,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
       },
       {
         id: "var-sol-yg-vvs",
-        sku: "JJ-SOL-101-18KY-VVS",
+        sku: "JJ-SL-505-18KY-VVS",
         metal: "Yellow Gold",
         purity: "18 KT",
         diamondQuality: "VVS",
@@ -474,7 +505,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
       {
         title: "Product Summary",
         attributes: [
-          { name: "SKU", value: "JJ-SOL-101" },
+          { name: "SKU", value: "JJ-SL-505" },
           { name: "Collection", value: "Falak Solitaires" },
           { name: "Style", value: "Classic 4-Prong Solitaire" },
         ],
@@ -492,8 +523,13 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
 
   // 4. EARRINGS: Noor Cascade Diamond Earrings
   "noor-cascade-diamond-earrings": {
-    id: "prod-e01",
-    sku: "JJ-ER-201",
+    id: "prod-e09",
+    ...createProductImageMedia(
+      "noor-cascade-diamond-earrings",
+      "Noor Cascade Diamond Earrings",
+      "Noor Cascade Diamond Earrings in 18KT Rose Gold"
+    ),
+    sku: "JJ-ER-209",
     slug: "noor-cascade-diamond-earrings",
     title: "Noor Cascade Diamond Earrings",
     subtitle: "Flowing drop earrings with hand-matched graduated round diamonds",
@@ -506,10 +542,6 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     retailPrice: 49000,
     discountPercentage: 7,
     makingChargeOffer: "Flat 50% off Making Charges",
-    images: {
-      primary: "/jawedjeweller/assets/products/noor-cascade-diamond-earrings-pedestal.webp",
-      altText: "Noor Cascade Diamond Earrings in 18KT Rose Gold",
-    },
     badge: "Bestseller",
     rating: 4.9,
     reviewCount: 52,
@@ -529,11 +561,10 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     supportedMetals: ["Rose Gold", "Yellow Gold", "White Gold"],
     supportedPurities: ["14 KT", "18 KT"],
     supportedDiamondQualities: ["FG-SI", "GH-VS"],
-    gallery: generateGalleryForProduct("noor-cascade-diamond-earrings", "Noor Cascade Diamond Earrings"),
     variants: [
       {
         id: "var-er-rg-18k-fgsi",
-        sku: "JJ-ER-201-18KR-FGSI",
+        sku: "JJ-ER-209-18KR-FGSI",
         metal: "Rose Gold",
         purity: "18 KT",
         diamondQuality: "FG-SI",
@@ -549,7 +580,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
       },
       {
         id: "var-er-yg-18k-fgsi",
-        sku: "JJ-ER-201-18KY-FGSI",
+        sku: "JJ-ER-209-18KY-FGSI",
         metal: "Yellow Gold",
         purity: "18 KT",
         diamondQuality: "FG-SI",
@@ -565,7 +596,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
       },
       {
         id: "var-er-wg-18k-fgsi",
-        sku: "JJ-ER-201-18KW-FGSI",
+        sku: "JJ-ER-209-18KW-FGSI",
         metal: "White Gold",
         purity: "18 KT",
         diamondQuality: "FG-SI",
@@ -584,7 +615,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
       {
         title: "Product Summary",
         attributes: [
-          { name: "SKU", value: "JJ-ER-201" },
+          { name: "SKU", value: "JJ-ER-209" },
           { name: "Collection", value: "Noor" },
           { name: "Fastening Type", value: "Secure Push Back Post" },
         ],
@@ -601,8 +632,13 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
 
   // 5. NECKLACE: Rani Sahiba Emerald Choker
   "rani-sahiba-emerald-choker": {
-    id: "prod-n01",
-    sku: "JJ-NK-301",
+    id: "prod-n09",
+    ...createProductImageMedia(
+      "prod-n01",
+      "Rani Sahiba Emerald Choker",
+      "Rani Sahiba Emerald Choker in 22KT Yellow Gold"
+    ),
+    sku: "JJ-NK-309",
     slug: "rani-sahiba-emerald-choker",
     title: "Rani Sahiba Emerald Choker",
     subtitle: "Regal choker necklace featuring emerald-tone cabochons and polki motifs (Demo model)",
@@ -614,10 +650,6 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     retailPrice: 205000,
     discountPercentage: 9,
     makingChargeOffer: "Flat 50% off Making Charges",
-    images: {
-      primary: "/jawedjeweller/assets/products/prod-n01-pedestal.webp",
-      altText: "Rani Sahiba Emerald Choker in 22KT Yellow Gold",
-    },
     badge: "Trending",
     rating: 5.0,
     reviewCount: 28,
@@ -635,11 +667,10 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     defaultPurity: "22 KT",
     supportedMetals: ["Yellow Gold"],
     supportedPurities: ["22 KT", "18 KT"],
-    gallery: generateGalleryForProduct("prod-n01", "Rani Sahiba Emerald Choker"),
     variants: [
       {
         id: "var-nk-yg-22k",
-        sku: "JJ-NK-301-22KY",
+        sku: "JJ-NK-309-22KY",
         metal: "Yellow Gold",
         purity: "22 KT",
         netGoldWeightGrams: 28.5,
@@ -652,7 +683,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
       },
       {
         id: "var-nk-yg-18k",
-        sku: "JJ-NK-301-18KY",
+        sku: "JJ-NK-309-18KY",
         metal: "Yellow Gold",
         purity: "18 KT",
         netGoldWeightGrams: 25.0,
@@ -668,7 +699,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
       {
         title: "Product Summary",
         attributes: [
-          { name: "SKU", value: "JJ-NK-301" },
+          { name: "SKU", value: "JJ-NK-309" },
           { name: "Collection", value: "Rani Sahiba Royal" },
           { name: "Choker Fit", value: "Adjustable Dori Cord" },
         ],
@@ -685,8 +716,13 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
 
   // 6. BRACELET: Noor Tennis Diamond Bracelet
   "noor-tennis-diamond-bracelet": {
-    id: "prod-b01",
-    sku: "JJ-BR-401",
+    id: "prod-b06",
+    ...createProductImageMedia(
+      "prod-b01",
+      "Noor Tennis Diamond Bracelet",
+      "Noor Tennis Diamond Bracelet in 18KT White Gold"
+    ),
+    sku: "JJ-BR-406",
     slug: "noor-tennis-diamond-bracelet",
     title: "Noor Tennis Diamond Bracelet",
     subtitle: "Continuous line bracelet set with fifty-two precision-set round brilliant diamonds",
@@ -699,10 +735,6 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     retailPrice: 96000,
     discountPercentage: 8,
     makingChargeOffer: "Flat 50% off Making Charges",
-    images: {
-      primary: "/jawedjeweller/assets/products/prod-b01-pedestal.webp",
-      altText: "Noor Tennis Diamond Bracelet in 18KT White Gold",
-    },
     badge: "Bestseller",
     rating: 4.9,
     reviewCount: 37,
@@ -722,11 +754,10 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
     supportedMetals: ["White Gold", "Yellow Gold", "Rose Gold"],
     supportedPurities: ["18 KT", "14 KT"],
     supportedDiamondQualities: ["FG-SI", "GH-VS"],
-    gallery: generateGalleryForProduct("prod-b01", "Noor Tennis Diamond Bracelet"),
     variants: [
       {
         id: "var-br-wg-18k-fgsi",
-        sku: "JJ-BR-401-18KW-FGSI",
+        sku: "JJ-BR-406-18KW-FGSI",
         metal: "White Gold",
         purity: "18 KT",
         diamondQuality: "FG-SI",
@@ -742,7 +773,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
       },
       {
         id: "var-br-yg-18k-fgsi",
-        sku: "JJ-BR-401-18KY-FGSI",
+        sku: "JJ-BR-406-18KY-FGSI",
         metal: "Yellow Gold",
         purity: "18 KT",
         diamondQuality: "FG-SI",
@@ -761,7 +792,7 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
       {
         title: "Product Summary",
         attributes: [
-          { name: "SKU", value: "JJ-BR-401" },
+          { name: "SKU", value: "JJ-BR-406" },
           { name: "Collection", value: "Noor" },
           { name: "Clasp", value: "Double Safety Box Clasp" },
         ],
@@ -779,7 +810,8 @@ export const DETAILED_PRODUCTS: Record<string, ProductDetail> = {
 
 /**
  * Fallback generator for any catalogue product not explicitly in the detailed flagship record.
- * Ensures all 45 catalogue products load smoothly on `/product/:slug`.
+ * Preserves canonical catalogue identity, supported metal/purity, and distinct diamond grades
+ * without fabricating unsupported variants or synthetic diamond/gross-weight specifications.
  */
 export function getProductDetailBySlug(slug: string): ProductDetail | undefined {
   if (DETAILED_PRODUCTS[slug]) {
@@ -790,35 +822,54 @@ export function getProductDetailBySlug(slug: string): ProductDetail | undefined 
   if (!catalogProduct) return undefined;
 
   const isRing = catalogProduct.category === "rings" || catalogProduct.category === "solitaires";
-  const supportedMetals: MetalType[] = ["Yellow Gold", "Rose Gold", "White Gold"];
-  const supportedPurities: GoldPurity[] =
-    catalogProduct.purity === "22 KT" ? ["22 KT", "18 KT"] : ["18 KT", "14 KT"];
+  const parsedDiamondQuality = parseCatalogueDiamondQuality(catalogProduct.diamondSpec);
+  const defaultRingSize = isRing
+    ? catalogProduct.ringSizes && catalogProduct.ringSizes.length > 0
+      ? catalogProduct.ringSizes.includes(12)
+        ? 12
+        : catalogProduct.ringSizes[0]
+      : 12
+    : undefined;
+
+  const colorHex =
+    catalogProduct.metal === "Platinum"
+      ? "#CBD5E1"
+      : catalogProduct.metal.includes("Rose")
+        ? "#F43F5E"
+        : catalogProduct.metal.includes("White")
+          ? "#94A3B8"
+          : "#D97706";
+
+  const isRatedFallbackDiamond =
+    parsedDiamondQuality !== undefined && parsedDiamondQuality !== "VVS-EF";
+  const imageAssetKey = catalogProduct.id;
 
   return {
     ...catalogProduct,
+    catalogueProductId: catalogProduct.id,
+    imageAssetKey,
     subtitle: `${catalogProduct.title} crafted in fine ${catalogProduct.metal} (${catalogProduct.purity})`,
     isRing,
     ringSizeOptions: isRing ? INDIAN_RING_SIZES : undefined,
     defaultMetal: catalogProduct.metal,
     defaultPurity: catalogProduct.purity,
-    defaultDiamondQuality: catalogProduct.diamondSpec ? "FG-SI" : undefined,
-    defaultRingSize: isRing ? 12 : undefined,
-    supportedMetals: [...supportedMetals],
-    supportedPurities: [...supportedPurities],
-    supportedDiamondQualities: catalogProduct.diamondSpec ? ["FG-SI", "GH-VS"] : undefined,
-    gallery: generateGalleryForProduct(catalogProduct.id, catalogProduct.title),
+    defaultDiamondQuality: parsedDiamondQuality,
+    defaultRingSize,
+    supportedMetals: [catalogProduct.metal],
+    supportedPurities: [catalogProduct.purity],
+    supportedDiamondQualities: parsedDiamondQuality ? [parsedDiamondQuality] : undefined,
+    gallery: generateGalleryForProduct(imageAssetKey, catalogProduct.title),
     variants: [
       {
         id: `var-${catalogProduct.id}-default`,
         sku: `${catalogProduct.sku}-DEF`,
         metal: catalogProduct.metal,
         purity: catalogProduct.purity,
-        diamondQuality: catalogProduct.diamondSpec ? "FG-SI" : undefined,
+        diamondQuality: parsedDiamondQuality,
+        diamondSpec: catalogProduct.diamondSpec,
         netGoldWeightGrams: catalogProduct.weightGrams,
-        grossWeightGrams: catalogProduct.weightGrams + 0.1,
-        diamondCaratWeight: catalogProduct.diamondSpec ? 0.2 : undefined,
-        diamondPieces: catalogProduct.diamondSpec ? 20 : undefined,
-        colorHex: catalogProduct.metal.includes("Rose") ? "#F43F5E" : catalogProduct.metal.includes("White") ? "#94A3B8" : "#D97706",
+        pricingOnlyCaratFallback: isRatedFallbackDiamond ? 0.2 : undefined,
+        colorHex,
         inStock: catalogProduct.inStock,
         readyToShip: catalogProduct.readyToShip,
         basePrice: catalogProduct.price,
@@ -840,8 +891,102 @@ export function getProductDetailBySlug(slug: string): ProductDetail | undefined 
           { name: "Metal Tone", value: catalogProduct.metal },
           { name: "Gold Purity", value: catalogProduct.purity },
           { name: "Weight", value: `${catalogProduct.weightGrams} g` },
+          ...(parsedDiamondQuality
+            ? [{ name: "Diamond Grade", value: parsedDiamondQuality }]
+            : []),
         ],
       },
     ],
+  };
+}
+
+/**
+ * Legacy pre-DEF-003 Stage 2 standalone IDs mapped by preserved public product slug.
+ * Used strictly to migrate/resolve persisted client records (such as Wishlist items)
+ * that reference both an old standalone ID and the preserved standalone slug.
+ */
+export const LEGACY_STANDALONE_DETAIL_IDS: Record<string, string> = {
+  "virasat-fluted-gold-band": "prod-r06",
+  "falak-solitaire-diamond-ring": "prod-s01",
+  "noor-cascade-diamond-earrings": "prod-e01",
+  "rani-sahiba-emerald-choker": "prod-n01",
+  "noor-tennis-diamond-bracelet": "prod-b01",
+};
+
+export interface DefaultProductConfigResolution {
+  detail?: ProductDetail;
+  configuration?: SelectedConfiguration;
+  pricing?: VariantPricingResult;
+  isAvailable: boolean;
+  isPurchasable: boolean;
+  unavailableReason?: string;
+}
+
+/**
+ * Resolves and strictly validates the explicit default configuration for a product
+ * without falling back to `variants[0]` or inventing an unsupported ring size.
+ */
+export function resolveDefaultProductConfiguration(
+  product: Pick<CatalogueProduct, "slug" | "inStock">,
+  options?: { requireRingSize?: boolean }
+): DefaultProductConfigResolution {
+  const detail = getProductDetailBySlug(product.slug);
+  if (!detail || !product.inStock || !detail.inStock) {
+    return {
+      detail,
+      isAvailable: false,
+      isPurchasable: false,
+      unavailableReason: "This creation is currently unavailable.",
+    };
+  }
+
+  const requireRingSize = options?.requireRingSize ?? detail.isRing;
+  const candidateConfig: SelectedConfiguration = {
+    metal: detail.defaultMetal,
+    purity: detail.defaultPurity,
+    diamondQuality: detail.defaultDiamondQuality,
+    ringSize: detail.isRing ? detail.defaultRingSize : undefined,
+  };
+
+  const variantResolution = resolveProductVariant(detail, candidateConfig, {
+    requireRingSize,
+  });
+
+  if (!variantResolution.isAvailable || !variantResolution.variant) {
+    return {
+      detail,
+      isAvailable: false,
+      isPurchasable: false,
+      unavailableReason: variantResolution.reason
+        ? `Default configuration unavailable (${variantResolution.reason}).`
+        : "Default configuration is currently unavailable.",
+    };
+  }
+
+  const pricing = resolveVariantPricing(
+    detail,
+    variantResolution.variant,
+    candidateConfig
+  );
+
+  if (!pricing.isPurchasable || pricing.sellingPricePreGst === null) {
+    return {
+      detail,
+      configuration: candidateConfig,
+      pricing,
+      isAvailable: true,
+      isPurchasable: false,
+      unavailableReason:
+        pricing.unavailableReason ||
+        "Pricing is unavailable for the default configuration.",
+    };
+  }
+
+  return {
+    detail,
+    configuration: candidateConfig,
+    pricing,
+    isAvailable: true,
+    isPurchasable: true,
   };
 }

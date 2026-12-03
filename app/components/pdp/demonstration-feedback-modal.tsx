@@ -15,7 +15,7 @@ interface DemonstrationFeedbackModalProps {
   wishlistAction?: "saved" | "removed";
   product: ProductDetail;
   selection: ActiveVariantSelection;
-  activePrice: number;
+  activePrice: number | null;
 }
 
 export const DemonstrationFeedbackModal: React.FC<DemonstrationFeedbackModalProps> = ({
@@ -99,9 +99,11 @@ export const DemonstrationFeedbackModal: React.FC<DemonstrationFeedbackModalProp
               </>
             )}
           </div>
-          <div className="text-sm font-bold text-[#064E3B] pt-1">
-            {formatCurrencyINR(activePrice)}
-          </div>
+          {activePrice !== null && (
+            <div className="text-sm font-bold text-[#064E3B] pt-1">
+              {formatCurrencyINR(activePrice)}
+            </div>
+          )}
         </div>
 
         {/* Honest Demonstration Notice */}

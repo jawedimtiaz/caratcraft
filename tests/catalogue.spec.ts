@@ -369,6 +369,7 @@ test.describe("CaratCraft Phase 6.3 — Catalogue & Product Listing Page (PLP)",
   }) => {
     test.skip(isMobile, "Desktop history testing");
     await page.goto("/catalogue/rings");
+    await page.waitForFunction(() => Boolean(window.__CARATCRAFT_CART__?.isHydrated));
     await expect(page.getByTestId("design-counter")).toContainText("16 Designs");
 
     // Apply filter

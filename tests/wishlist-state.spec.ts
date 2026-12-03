@@ -114,7 +114,7 @@ test.describe("CaratCraft Phase 6.5.2 — Wishlist State & Storage Architecture"
     await page.waitForFunction(() => window.__CARATCRAFT_WISHLIST__?.isHydrated);
 
     const config = {
-      metal: "Rose Gold" as const,
+      metal: "Yellow Gold" as const,
       purity: "18 KT" as const,
       diamondQuality: "VVS" as const,
       ringSize: 14,

@@ -14,11 +14,22 @@ import { GlobalHeader } from "~/components/navigation/global-header";
 import { useCart } from "~/context/cart-context";
 import { useWishlist } from "~/context/wishlist-context";
 import { SYNTHETIC_CATALOGUE_PRODUCTS } from "~/data/catalogue";
-import { getProductDetailBySlug } from "~/data/product-detail";
+import {
+  getProductDetailBySlug,
+  LEGACY_STANDALONE_DETAIL_IDS,
+} from "~/data/product-detail";
 import type { CatalogueProduct } from "~/types/catalogue";
 import type { SelectedConfiguration, WishlistItem } from "~/types/commerce";
-import { calculatePriceBreakup, formatCurrencyINR } from "~/utils/product-pricing";
-import { METAL_TO_SLUG_MAP, PURITY_TO_SLUG_MAP } from "~/utils/product-url-state";
+import {
+  formatCurrencyINR,
+  resolveVariantPricing,
+} from "~/utils/product-pricing";
+import {
+  DIAMOND_TO_SLUG_MAP,
+  METAL_TO_SLUG_MAP,
+  PURITY_TO_SLUG_MAP,
+  resolveProductVariant,
+} from "~/utils/product-url-state";
 
 export function meta() {
   return [
@@ -49,22 +60,91 @@ export default function WishlistRoute() {
   >({});
   const [transferringMap, setTransferringMap] = React.useState<Record<string, boolean>>({});
 
-  // Helper to resolve canonical product data against synthetic catalogue
+  // Helper to resolve canonical product data strictly by slug + verified identity
   const resolveCanonical = React.useCallback((item: WishlistItem) => {
-    const canonical = SYNTHETIC_CATALOGUE_PRODUCTS.find(
-      (p) => p.id === item.productId || p.slug === item.productSlug
+    const slugCatalog = SYNTHETIC_CATALOGUE_PRODUCTS.find(
+      (p) => p.slug === item.productSlug
     );
+    const slugDetail = getProductDetailBySlug(item.productSlug);
 
-    const title = canonical ? canonical.title : item.title;
-    const slug = canonical ? canonical.slug : item.productSlug;
-    const price = canonical ? canonical.price : item.basePrice;
-    const retailPrice = canonical ? canonical.retailPrice : item.retailPrice;
-    const image = canonical ? canonical.images.primary : item.primaryImage;
-    const category = canonical ? canonical.category : item.category;
+    let isIdentityValid = false;
+    if (slugCatalog) {
+      isIdentityValid = item.productId === slugCatalog.id;
+    } else if (slugDetail) {
+      const legacyId = LEGACY_STANDALONE_DETAIL_IDS[slugDetail.slug];
+      isIdentityValid =
+        item.productId === slugDetail.id ||
+        (legacyId !== undefined && item.productId === legacyId);
+    }
 
-    // Availability evaluation: unavailable if not found in catalog or inStock is false
-    const detail = getProductDetailBySlug(slug);
-    const isUnavailable = !canonical || canonical.inStock === false || (detail && detail.inStock === false);
+    const canonical = isIdentityValid ? slugCatalog : undefined;
+    const detail = isIdentityValid ? slugDetail : undefined;
+    const sourceProduct = canonical || detail;
+
+    const title = sourceProduct ? sourceProduct.title : item.title;
+    const slug = sourceProduct ? sourceProduct.slug : item.productSlug;
+    let price: number | null = sourceProduct ? sourceProduct.price : item.basePrice;
+    let retailPrice: number | null = sourceProduct
+      ? sourceProduct.retailPrice
+      : item.retailPrice;
+    const image = sourceProduct ? sourceProduct.images.primary : item.primaryImage;
+    const category = sourceProduct ? sourceProduct.category : item.category;
+
+    // Availability evaluation: unavailable if identity conflicts, product missing, or out of stock
+    const isUnavailable =
+      !isIdentityValid ||
+      !sourceProduct ||
+      sourceProduct.inStock === false ||
+      (detail ? detail.inStock === false : false);
+
+    let pricingSource: "catalogue-vvs-ef-default" | "standard" | "price-unavailable" =
+      "standard";
+    if (!isUnavailable && detail) {
+      const cardSelection = item.preferredConfiguration
+        ? {
+            metal: item.preferredConfiguration.metal,
+            purity: item.preferredConfiguration.purity,
+            diamondQuality: item.preferredConfiguration.diamondQuality,
+            ringSize: item.preferredConfiguration.ringSize,
+          }
+        : {
+            metal: detail.defaultMetal,
+            purity: detail.defaultPurity,
+            diamondQuality: detail.defaultDiamondQuality,
+            ringSize: detail.isRing ? detail.defaultRingSize : undefined,
+          };
+
+      const isVvsEfConfiguration =
+        item.preferredConfiguration?.diamondQuality === "VVS-EF" ||
+        detail.defaultDiamondQuality === "VVS-EF";
+
+      const variantResolution = resolveProductVariant(detail, cardSelection, {
+        requireRingSize: false,
+      });
+      const pricingResult = resolveVariantPricing(
+        detail,
+        variantResolution.variant,
+        cardSelection
+      );
+
+      if (
+        pricingResult.pricingSource === "catalogue-vvs-ef-default" &&
+        pricingResult.sellingPricePreGst !== null
+      ) {
+        pricingSource = "catalogue-vvs-ef-default";
+        price = pricingResult.sellingPricePreGst;
+        retailPrice = pricingResult.sellingPricePreGst;
+      } else if (
+        !variantResolution.isAvailable ||
+        !pricingResult.isPurchasable ||
+        pricingResult.sellingPricePreGst === null ||
+        isVvsEfConfiguration
+      ) {
+        pricingSource = "price-unavailable";
+        price = null;
+        retailPrice = null;
+      }
+    }
 
     // Build URL, preserving preferred variant query parameters if present
     let url = `/product/${slug}`;
@@ -77,7 +157,11 @@ export default function WishlistRoute() {
         params.set("purity", PURITY_TO_SLUG_MAP[item.preferredConfiguration.purity] || "18kt");
       }
       if (item.preferredConfiguration.diamondQuality) {
-        params.set("diamond", item.preferredConfiguration.diamondQuality.toLowerCase());
+        params.set(
+          "diamond",
+          DIAMOND_TO_SLUG_MAP[item.preferredConfiguration.diamondQuality] ||
+            item.preferredConfiguration.diamondQuality.toLowerCase()
+        );
       }
       if (item.preferredConfiguration.ringSize) {
         params.set("size", item.preferredConfiguration.ringSize.toString());
@@ -93,6 +177,7 @@ export default function WishlistRoute() {
       slug,
       price,
       retailPrice,
+      pricingSource,
       image,
       category,
       url,
@@ -110,7 +195,7 @@ export default function WishlistRoute() {
       const canonical = resolveCanonical(item);
 
       // 1. Availability check
-      if (canonical.isUnavailable) {
+      if (canonical.isUnavailable || !canonical.detail) {
         setFeedbackMap((prev) => ({
           ...prev,
           [item.productId]: { type: "error", message: "This creation is currently unavailable." },
@@ -119,64 +204,79 @@ export default function WishlistRoute() {
       }
 
       const detail = canonical.detail;
-      const isRing = detail ? detail.isRing : item.category === "rings";
+      const isRing = detail.isRing;
       const ringSize = item.preferredConfiguration?.ringSize;
 
       // 2. Canonical ring check: require explicit ring size selection if missing
       if (isRing && (ringSize === undefined || ringSize === null || isNaN(ringSize))) {
-        setConfigModalProduct(canonical.canonical || null);
+        setConfigModalProduct(canonical.canonical || detail);
         setConfigModalInitialSelection(
-          item.preferredConfiguration ||
-            (detail
-              ? {
-                  metal: detail.defaultMetal,
-                  purity: detail.defaultPurity,
-                  diamondQuality: detail.defaultDiamondQuality,
-                }
-              : undefined)
+          item.preferredConfiguration || {
+            metal: detail.defaultMetal,
+            purity: detail.defaultPurity,
+            diamondQuality: detail.defaultDiamondQuality,
+          }
         );
         setConfigModalTargetItemId(item.productId);
         return;
       }
 
-      // 3. Configuration construction
+      // 3. Configuration construction & strict variant/pricing validation (no variants[0] fallback)
       const configuration: SelectedConfiguration = {
-        metal: item.preferredConfiguration?.metal || detail?.defaultMetal || "Yellow Gold",
-        purity: item.preferredConfiguration?.purity || detail?.defaultPurity || "18 KT",
-        diamondQuality: item.preferredConfiguration?.diamondQuality || detail?.defaultDiamondQuality,
+        metal: item.preferredConfiguration?.metal || detail.defaultMetal,
+        purity: item.preferredConfiguration?.purity || detail.defaultPurity,
+        diamondQuality: item.preferredConfiguration?.diamondQuality ?? detail.defaultDiamondQuality,
         ringSize,
       };
 
-      const activeVariant =
-        detail?.variants.find((v) => {
-          const matchMetal = v.metal === configuration.metal;
-          const matchPurity = v.purity === configuration.purity;
-          const matchDiamond =
-            !configuration.diamondQuality ||
-            !v.diamondQuality ||
-            v.diamondQuality === configuration.diamondQuality;
-          return matchMetal && matchPurity && matchDiamond;
-        }) || detail?.variants[0];
+      const variantResolution = resolveProductVariant(detail, configuration, {
+        requireRingSize: isRing,
+      });
 
-      const priceBreakup = activeVariant
-        ? calculatePriceBreakup(activeVariant, configuration.ringSize)
-        : null;
+      if (!variantResolution.isAvailable || !variantResolution.variant) {
+        setFeedbackMap((prev) => ({
+          ...prev,
+          [item.productId]: {
+            type: "error",
+            message: "Saved configuration is currently unavailable for this design.",
+          },
+        }));
+        return;
+      }
+
+      const pricing = resolveVariantPricing(
+        detail,
+        variantResolution.variant,
+        configuration
+      );
+      if (!pricing.isPurchasable || pricing.sellingPricePreGst === null) {
+        setFeedbackMap((prev) => ({
+          ...prev,
+          [item.productId]: {
+            type: "error",
+            message:
+              pricing.unavailableReason ||
+              "Pricing is unavailable for the saved configuration.",
+          },
+        }));
+        return;
+      }
 
       setTransferringMap((prev) => ({ ...prev, [item.productId]: true }));
 
       // 4. Cart mutation via canonical addToCart
       const res = addToCart(
         {
-          id: item.productId,
-          slug: item.productSlug,
+          id: detail.id,
+          slug: detail.slug,
           title: canonical.title,
           category: canonical.category,
           images: {
-            primary: detail ? detail.images.primary : item.primaryImage,
+            primary: detail.images.primary,
           },
-          price: priceBreakup ? priceBreakup.subtotal : canonical.price,
-          retailPrice: activeVariant?.retailPrice || canonical.retailPrice,
-          sku: activeVariant?.sku || detail?.sku || "DEMO-SKU",
+          price: pricing.sellingPricePreGst,
+          retailPrice: pricing.retailPrice ?? pricing.sellingPricePreGst,
+          sku: variantResolution.variant.sku || detail.sku,
           isRing,
         },
         configuration,
@@ -317,7 +417,17 @@ export default function WishlistRoute() {
           >
             {items.map((item) => {
               const canonical = resolveCanonical(item);
-              const hasDiscount = canonical.retailPrice > canonical.price;
+              const isVvsEfCatalogue =
+                canonical.pricingSource === "catalogue-vvs-ef-default";
+              const isPriceUnavailable =
+                canonical.pricingSource === "price-unavailable" ||
+                canonical.price === null;
+              const hasDiscount =
+                !isVvsEfCatalogue &&
+                !isPriceUnavailable &&
+                canonical.retailPrice !== null &&
+                canonical.price !== null &&
+                canonical.retailPrice > canonical.price;
               const feedback = feedbackMap[item.productId];
               const isTransferring = transferringMap[item.productId];
 
@@ -382,17 +492,37 @@ export default function WishlistRoute() {
                   <div className="p-3.5 sm:p-4 flex flex-col flex-1 justify-between gap-3">
                     <div>
                       {/* Price row */}
-                      <div className="flex items-baseline gap-2 mb-1">
-                        <span
-                          data-testid={`wishlist-price-${item.productId}`}
-                          className="text-base sm:text-lg font-bold text-[#0F172A] tracking-tight font-sans"
-                        >
-                          {formatCurrencyINR(canonical.price)}
-                        </span>
-                        {hasDiscount && (
-                          <span className="text-xs text-[#94A3B8] line-through font-sans">
-                            {formatCurrencyINR(canonical.retailPrice)}
+                      <div className="flex items-baseline flex-wrap gap-2 mb-1">
+                        {isPriceUnavailable ? (
+                          <span
+                            data-testid={`wishlist-price-${item.productId}`}
+                            className="text-sm sm:text-base font-semibold text-[#B91C1C] tracking-tight font-sans"
+                          >
+                            Price Unavailable
                           </span>
+                        ) : (
+                          <>
+                            <span
+                              data-testid={`wishlist-price-${item.productId}`}
+                              className="text-base sm:text-lg font-bold text-[#0F172A] tracking-tight font-sans"
+                            >
+                              {formatCurrencyINR(canonical.price!)}
+                            </span>
+                            {isVvsEfCatalogue ? (
+                              <span
+                                data-testid={`wishlist-pre-gst-label-${item.productId}`}
+                                className="text-[11px] font-medium text-[#64748B] font-sans"
+                              >
+                                Pre-GST (Catalogue Price)
+                              </span>
+                            ) : (
+                              hasDiscount && (
+                                <span className="text-xs text-[#94A3B8] line-through font-sans">
+                                  {formatCurrencyINR(canonical.retailPrice!)}
+                                </span>
+                              )
+                            )}
+                          </>
                         )}
                       </div>
 

@@ -23,11 +23,16 @@ import type {
   ActiveVariantSelection,
   DiamondQuality,
 } from "~/types/product-detail";
-import { calculatePriceBreakup, formatCurrencyINR } from "~/utils/product-pricing";
+import {
+  formatCurrencyINR,
+  resolveVariantPricing,
+} from "~/utils/product-pricing";
 import {
   DIAMOND_TO_SLUG_MAP,
+  getAvailableVariantOptions,
   METAL_TO_SLUG_MAP,
   PURITY_TO_SLUG_MAP,
+  resolveProductVariant,
 } from "~/utils/product-url-state";
 
 export interface QuickConfigModalProps {
@@ -85,44 +90,25 @@ export const QuickConfigModal: React.FC<QuickConfigModalProps> = ({
     return null;
   }
 
-  // Active variant matching current selection
-  const activeVariant =
-    detail.variants.find((v) => {
-      const matchMetal = v.metal === selection.metal;
-      const matchPurity = v.purity === selection.purity;
-      const matchDiamond =
-        !selection.diamondQuality ||
-        !v.diamondQuality ||
-        v.diamondQuality === selection.diamondQuality;
-      return matchMetal && matchPurity && matchDiamond;
-    }) || detail.variants[0];
-
-  const currentVariantExists = detail.variants.length === 0 || detail.variants.some((v) => {
-    const matchMetal = v.metal === selection.metal;
-    const matchPurity = v.purity === selection.purity;
-    const matchDiamond =
-      !selection.diamondQuality ||
-      !v.diamondQuality ||
-      v.diamondQuality === selection.diamondQuality;
-    return matchMetal && matchPurity && matchDiamond;
+  // Strict variant resolution (never silently falls back to variants[0])
+  const variantResolution = resolveProductVariant(detail, selection, {
+    requireRingSize: false,
   });
+  const activeVariant = variantResolution.variant;
+  const currentVariantExists = variantResolution.isAvailable;
 
-  // Calculate pricing breakdown
-  const priceBreakup = calculatePriceBreakup(activeVariant, selection.ringSize);
+  // Deterministic pricing resolution with explicit provenance
+  const pricing = resolveVariantPricing(detail, activeVariant, selection);
+  const canAddToBag =
+    currentVariantExists && pricing.isPurchasable && pricing.sellingPricePreGst !== null;
+  const isCatalogueVvsEf = pricing.pricingSource === "catalogue-vvs-ef-default";
 
-  // Available purities based on currently selected metal
-  const availablePurities = detail.variants.filter((v) => v.metal === selection.metal);
-  const filteredPurities =
-    availablePurities.length > 0
-      ? detail.supportedPurities.filter((p) => availablePurities.some((v) => v.purity === p))
-      : detail.supportedPurities;
-
-  // Available metals based on currently selected purity
-  const availableMetals = detail.variants.filter((v) => v.purity === selection.purity);
-  const filteredMetals =
-    availableMetals.length > 0
-      ? detail.supportedMetals.filter((m) => availableMetals.some((v) => v.metal === m))
-      : detail.supportedMetals;
+  // Available axis options backed by real variants
+  const {
+    availableMetals: filteredMetals,
+    availablePurities: filteredPurities,
+    availableDiamondQualities: filteredDiamondQualities,
+  } = getAvailableVariantOptions(detail, selection);
 
   const handleSelectMetal = (metal: MetalType) => {
     const matching = detail.variants.filter((v) => v.metal === metal);
@@ -130,7 +116,16 @@ export const QuickConfigModal: React.FC<QuickConfigModalProps> = ({
     if (matching.length > 0 && !matching.some((v) => v.purity === selection.purity)) {
       newPurity = matching[0].purity;
     }
-    setSelection({ ...selection, metal, purity: newPurity });
+    const comboMatching = matching.filter((v) => v.purity === newPurity);
+    let newDiamond = selection.diamondQuality;
+    if (
+      comboMatching.length > 0 &&
+      newDiamond &&
+      !comboMatching.some((v) => v.diamondQuality === newDiamond)
+    ) {
+      newDiamond = comboMatching[0].diamondQuality;
+    }
+    setSelection({ ...selection, metal, purity: newPurity, diamondQuality: newDiamond });
     setCartError(null);
   };
 
@@ -140,7 +135,16 @@ export const QuickConfigModal: React.FC<QuickConfigModalProps> = ({
     if (matching.length > 0 && !matching.some((v) => v.metal === selection.metal)) {
       newMetal = matching[0].metal;
     }
-    setSelection({ ...selection, metal: newMetal, purity });
+    const comboMatching = matching.filter((v) => v.metal === newMetal);
+    let newDiamond = selection.diamondQuality;
+    if (
+      comboMatching.length > 0 &&
+      newDiamond &&
+      !comboMatching.some((v) => v.diamondQuality === newDiamond)
+    ) {
+      newDiamond = comboMatching[0].diamondQuality;
+    }
+    setSelection({ ...selection, metal: newMetal, purity, diamondQuality: newDiamond });
     setCartError(null);
   };
 
@@ -157,6 +161,11 @@ export const QuickConfigModal: React.FC<QuickConfigModalProps> = ({
 
   // Add to Bag action handler
   const handleAddToBag = () => {
+    if (!canAddToBag || !activeVariant || pricing.sellingPricePreGst === null) {
+      setCartError(pricing.unavailableReason || "Selected configuration is unavailable.");
+      return;
+    }
+
     if (detail.isRing && !selection.ringSize) {
       setHasRingSizeError(true);
       return;
@@ -172,8 +181,8 @@ export const QuickConfigModal: React.FC<QuickConfigModalProps> = ({
         title: detail.title,
         category: detail.category,
         images: detail.images,
-        price: priceBreakup.subtotal,
-        retailPrice: activeVariant.retailPrice || detail.retailPrice,
+        price: pricing.sellingPricePreGst,
+        retailPrice: pricing.retailPrice ?? pricing.sellingPricePreGst,
         sku: activeVariant.sku || detail.sku,
         isRing: detail.isRing,
       },
@@ -236,17 +245,36 @@ export const QuickConfigModal: React.FC<QuickConfigModalProps> = ({
               {detail.title}
             </h4>
             <p className="text-[11px] font-mono text-[#64748B]">
-              SKU: {activeVariant.sku || detail.sku}
+              SKU: {activeVariant?.sku || detail.sku}
             </p>
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="font-bold text-base text-[#064E3B]">
-                {formatCurrencyINR(priceBreakup.subtotal)}
+            <div className="flex items-baseline gap-2 flex-wrap mt-1">
+              <span
+                data-testid="quick-config-price"
+                className={`font-bold text-base ${
+                  canAddToBag ? "text-[#064E3B]" : "text-[#DC2626] text-xs"
+                }`}
+              >
+                {canAddToBag && pricing.sellingPricePreGst !== null
+                  ? formatCurrencyINR(pricing.sellingPricePreGst)
+                  : pricing.priceLabel}
               </span>
-              {activeVariant.retailPrice > priceBreakup.subtotal && (
-                <span className="text-xs text-[#94A3B8] line-through">
-                  {formatCurrencyINR(activeVariant.retailPrice)}
+              {isCatalogueVvsEf && canAddToBag && (
+                <span
+                  data-testid="quick-config-catalogue-price-label"
+                  className="text-[10px] font-semibold text-[#064E3B] bg-[#064E3B]/10 px-1.5 py-0.5 rounded"
+                >
+                  Catalogue Selling Price (Pre-GST)
                 </span>
               )}
+              {canAddToBag &&
+                !isCatalogueVvsEf &&
+                pricing.retailPrice !== null &&
+                pricing.sellingPricePreGst !== null &&
+                pricing.retailPrice > pricing.sellingPricePreGst && (
+                  <span className="text-xs text-[#94A3B8] line-through">
+                    {formatCurrencyINR(pricing.retailPrice)}
+                  </span>
+                )}
             </div>
           </div>
         </div>
@@ -281,6 +309,7 @@ export const QuickConfigModal: React.FC<QuickConfigModalProps> = ({
                 supportedQualities={detail.supportedDiamondQualities}
                 selectedQuality={selection.diamondQuality}
                 onSelectQuality={handleSelectDiamondQuality}
+                availableQualities={filteredDiamondQualities}
               />
             )}
 
@@ -306,13 +335,15 @@ export const QuickConfigModal: React.FC<QuickConfigModalProps> = ({
             </div>
           )}
 
-          {/* Unsupported variant alert */}
-          {!currentVariantExists && (
+          {/* Unsupported variant or unavailable pricing alert */}
+          {!canAddToBag && (
             <div
               role="alert"
+              data-testid="quick-config-unsupported-alert"
               className="p-3 bg-[#FEF2F2] border border-[#DC2626]/20 rounded-lg text-xs text-[#DC2626] font-medium"
             >
-              This combination is currently unavailable. Please select an alternate purity or metal.
+              {pricing.unavailableReason ||
+                "This combination is currently unavailable. Please select an alternate purity, metal, or diamond grade."}
             </div>
           )}
 
@@ -350,10 +381,10 @@ export const QuickConfigModal: React.FC<QuickConfigModalProps> = ({
             <button
               type="button"
               onClick={handleAddToBag}
-              disabled={!currentVariantExists}
+              disabled={!canAddToBag}
               data-testid="quick-config-add-btn"
               className={`flex-1 sm:flex-initial min-h-[44px] px-6 py-2 rounded-xl text-white text-xs font-semibold shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-[#B45309] ${
-                currentVariantExists
+                canAddToBag
                   ? "bg-[#064E3B] hover:bg-[#064E3B]/90"
                   : "bg-neutral-400 opacity-50 cursor-not-allowed"
               }`}

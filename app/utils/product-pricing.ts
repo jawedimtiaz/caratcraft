@@ -6,11 +6,15 @@
  * Not a live bullion quotation or financial billing calculation.
  */
 
+import { SYNTHETIC_CATALOGUE_PRODUCTS } from "~/data/catalogue";
 import type {
+  ActiveVariantSelection,
   DiamondQuality,
   PriceBreakupDetails,
+  ProductDetail,
   ProductVariantOption,
   RingSizeOption,
+  VariantPricingResult,
 } from "~/types/product-detail";
 
 /**
@@ -80,15 +84,17 @@ export const SYNTHETIC_METAL_RATES: Record<string, { ratePerGram: number; purity
 
 /**
  * Synthetic diamond quality multipliers per carat (INR)
+ * Note: VVS-EF intentionally has no synthetic rate here (Option B Stage 2 contract).
  */
-export const SYNTHETIC_DIAMOND_RATES: Record<DiamondQuality, number> = {
+export const SYNTHETIC_DIAMOND_RATES: Partial<Record<DiamondQuality, number>> = {
   "FG-SI": 95000,
   "GH-VS": 115000,
-  "VVS": 145000,
+  VVS: 145000,
 };
 
 /**
  * Calculates deterministic synthetic price breakup based on variant and optional ring size.
+ * Rejects unrated diamond grades (such as VVS-EF) instead of falling back to ₹95,000.
  */
 export function calculatePriceBreakup(
   variant: ProductVariantOption,
@@ -101,7 +107,7 @@ export function calculatePriceBreakup(
       ? SYNTHETIC_METAL_RATES["Platinum"]
       : SYNTHETIC_METAL_RATES[variant.purity] || SYNTHETIC_METAL_RATES["18 KT"];
 
-  // Size weight adjustment (benchmark Size 12 = base weight, ~0.06g delta per size index)
+  // Size weight adjustment (benchmark Size 12 = base weight, ~0.065g delta per size index)
   let adjustedGoldWeight = variant.netGoldWeightGrams;
   if (ringSize && ringSize !== 12) {
     const sizeDelta = ringSize - 12;
@@ -111,12 +117,18 @@ export function calculatePriceBreakup(
   // Metal Value = Net Gold Weight * Rate per gram
   const metalValue = Math.round(adjustedGoldWeight * metalInfo.ratePerGram);
 
-  // Diamond Value
+  // Diamond Value (supports internal Stage 2 pricing-only fallback for rated grades only)
   let diamondValue = 0;
-  if (variant.diamondCaratWeight && variant.diamondCaratWeight > 0) {
-    const quality = variant.diamondQuality || "FG-SI";
-    const caratRate = SYNTHETIC_DIAMOND_RATES[quality] || 95000;
-    diamondValue = Math.round(variant.diamondCaratWeight * caratRate);
+  const effectiveCaratWeight = variant.diamondCaratWeight ?? variant.pricingOnlyCaratFallback;
+  if (effectiveCaratWeight && effectiveCaratWeight > 0) {
+    const quality = variant.diamondQuality;
+    const caratRate = quality ? SYNTHETIC_DIAMOND_RATES[quality] : undefined;
+    if (caratRate === undefined) {
+      throw new Error(
+        `No synthetic diamond rate is defined for quality "${quality ?? "unspecified"}".`
+      );
+    }
+    diamondValue = Math.round(effectiveCaratWeight * caratRate);
   }
 
   // Making charges: based on metal weight, with 50% promotional discount
@@ -147,6 +159,133 @@ export function calculatePriceBreakup(
     goldRatePerGram: metalInfo.ratePerGram,
     purityPct: metalInfo.purityPct,
     netGoldWeight: adjustedGoldWeight,
+  };
+}
+
+/**
+ * Narrow Option B Stage 2 pricing resolver with explicit provenance.
+ * - Uses matching CatalogueProduct.price (pre-GST) strictly for verified default VVS-EF variants.
+ * - Never invents a VVS-EF rate or falls back to ₹95,000.
+ * - Preserves existing formula pricing for rated diamond grades and non-diamond variants.
+ */
+export function resolveVariantPricing(
+  product: ProductDetail,
+  variant: ProductVariantOption | null,
+  selection?: Partial<ActiveVariantSelection>,
+  options?: { hasUnsupportedUrlParam?: boolean }
+): VariantPricingResult {
+  if (options?.hasUnsupportedUrlParam || !variant || !product.inStock || !variant.inStock) {
+    return {
+      pricingSource: "unsupported-variant",
+      isPurchasable: false,
+      isPreGst: true,
+      sellingPricePreGst: null,
+      gstAmount: null,
+      totalWithGst: null,
+      retailPrice: null,
+      breakup: null,
+      priceLabel: "Configuration Unavailable",
+      unavailableReason: "The selected configuration is not supported for this piece.",
+    };
+  }
+
+  const isExplicitVariant = product.variants.some((v) => v.id === variant.id);
+  if (!isExplicitVariant) {
+    return {
+      pricingSource: "unsupported-variant",
+      isPurchasable: false,
+      isPreGst: true,
+      sellingPricePreGst: null,
+      gstAmount: null,
+      totalWithGst: null,
+      retailPrice: null,
+      breakup: null,
+      priceLabel: "Configuration Unavailable",
+      unavailableReason: "The selected variant is not explicitly supported.",
+    };
+  }
+
+  if (variant.diamondQuality && SYNTHETIC_DIAMOND_RATES[variant.diamondQuality] === undefined) {
+    if (variant.diamondQuality !== "VVS-EF") {
+      return {
+        pricingSource: "price-unavailable",
+        isPurchasable: false,
+        isPreGst: true,
+        sellingPricePreGst: null,
+        gstAmount: null,
+        totalWithGst: null,
+        retailPrice: null,
+        breakup: null,
+        priceLabel: "Pricing Unavailable",
+        unavailableReason: `No verified pricing source is available for diamond grade ${variant.diamondQuality}.`,
+      };
+    }
+
+    // Strict 6-point verification for narrow Option B VVS-EF catalogue selling price
+    const catalogProduct = product.catalogueProductId
+      ? SYNTHETIC_CATALOGUE_PRODUCTS.find((p) => p.id === product.catalogueProductId)
+      : undefined;
+
+    const isVerifiedDefaultVvsEf =
+      Boolean(catalogProduct) &&
+      catalogProduct !== undefined &&
+      product.catalogueProductId === catalogProduct.id &&
+      product.id === catalogProduct.id &&
+      product.sku === catalogProduct.sku &&
+      product.slug === catalogProduct.slug &&
+      variant.metal === catalogProduct.metal &&
+      variant.purity === catalogProduct.purity &&
+      product.defaultMetal === catalogProduct.metal &&
+      product.defaultPurity === catalogProduct.purity &&
+      catalogProduct.diamondSpec === "VVS-EF" &&
+      product.defaultDiamondQuality === "VVS-EF" &&
+      variant.diamondQuality === "VVS-EF" &&
+      typeof catalogProduct.price === "number" &&
+      Number.isFinite(catalogProduct.price) &&
+      catalogProduct.price > 0;
+
+    if (!isVerifiedDefaultVvsEf || !catalogProduct) {
+      return {
+        pricingSource: "price-unavailable",
+        isPurchasable: false,
+        isPreGst: true,
+        sellingPricePreGst: null,
+        gstAmount: null,
+        totalWithGst: null,
+        retailPrice: null,
+        breakup: null,
+        priceLabel: "Pricing Unavailable",
+        unavailableReason:
+          "VVS-EF catalogue pricing applies only to the verified default catalogue configuration.",
+      };
+    }
+
+    const sellingPricePreGst = catalogProduct.price;
+    const gstAmount = Math.round(sellingPricePreGst * 0.03);
+    return {
+      pricingSource: "catalogue-vvs-ef-default",
+      isPurchasable: true,
+      isPreGst: true,
+      sellingPricePreGst,
+      gstAmount,
+      totalWithGst: sellingPricePreGst + gstAmount,
+      retailPrice: null,
+      breakup: null,
+      priceLabel: "Catalogue Selling Price (Pre-GST)",
+    };
+  }
+
+  const breakup = calculatePriceBreakup(variant, selection?.ringSize);
+  return {
+    pricingSource: "formula",
+    isPurchasable: true,
+    isPreGst: true,
+    sellingPricePreGst: breakup.subtotal,
+    gstAmount: breakup.gstAmount,
+    totalWithGst: breakup.totalPrice,
+    retailPrice: variant.retailPrice,
+    breakup,
+    priceLabel: "Illustrative Demo Price",
   };
 }
 
