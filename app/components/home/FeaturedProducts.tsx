@@ -10,6 +10,7 @@ import { useWishlist } from "~/context/wishlist-context";
 import { SYNTHETIC_CATALOGUE_PRODUCTS } from "~/data/catalogue";
 import { getProductDetailBySlug } from "~/data/product-detail";
 import {
+  createFeaturedProductFromCatalogue,
   FEATURED_PRODUCTS_LATEST,
   FEATURED_PRODUCTS_BESTSELLERS,
 } from "~/data/homepage";
@@ -38,6 +39,16 @@ export interface FeaturedProductsProps {
   transitionDelayMs?: number;
 }
 
+declare global {
+  interface Window {
+    __CARATCRAFT_TEST_INVALID_FEATURED__?: Array<{
+      id: string;
+      catalogueProductId: string;
+      badge?: string;
+    }>;
+  }
+}
+
 interface ResolvedCardModel {
   cardId: string;
   wishlistId: string;
@@ -58,7 +69,8 @@ interface ResolvedCardModel {
   imageAlt: string;
   rating?: number;
   reviewCount?: number;
-  catalogueProduct?: CatalogueProduct;
+  catalogueProduct: CatalogueProduct | null;
+  mappingError?: string;
 }
 
 export function getTopRatedCatalogueProducts(limit = 4): CatalogueProduct[] {
@@ -68,62 +80,33 @@ export function getTopRatedCatalogueProducts(limit = 4): CatalogueProduct[] {
     .slice(0, limit);
 }
 
-function resolveCatalogueProduct(featured: FeaturedProduct): CatalogueProduct {
-  const matched = featured.catalogueProductId
-    ? SYNTHETIC_CATALOGUE_PRODUCTS.find((p) => p.id === featured.catalogueProductId)
-    : SYNTHETIC_CATALOGUE_PRODUCTS.find(
-        (p) => p.sku === featured.sku || `/product/${p.slug}` === featured.href,
-      );
-
-  if (matched) {
-    return matched;
+/**
+ * Resolves a featured product strictly by its canonical catalogueProductId.
+ * Returns null if the mapping is missing or invalid instead of falling back.
+ */
+function resolveCatalogueProduct(featured: FeaturedProduct): CatalogueProduct | null {
+  if (!featured.catalogueProductId) {
+    return null;
   }
-
-  const baseFallback = SYNTHETIC_CATALOGUE_PRODUCTS[0];
-  return {
-    ...baseFallback,
-    id: featured.catalogueProductId ?? featured.id,
-    slug: featured.href.replace(/^\/product\//, "") || featured.id,
-    sku: featured.sku,
-    title: featured.name,
-    description: featured.subtitle,
-    weightGrams: Number.parseFloat(featured.grossWeight) || baseFallback.weightGrams,
-    diamondSpec: featured.diamondWeight,
-    price: featured.demonstrationPrice,
-    retailPrice: featured.mrp,
-    discountPercentage: featured.discountPercentage ?? 0,
-  };
+  return (
+    SYNTHETIC_CATALOGUE_PRODUCTS.find(
+      (p) => p.id === featured.catalogueProductId,
+    ) ?? null
+  );
 }
 
-function mapFeaturedToCardModel(featured: FeaturedProduct): ResolvedCardModel {
-  const match = resolveCatalogueProduct(featured);
-  return {
-    cardId: featured.id,
-    wishlistId: match.id,
-    sku: featured.sku,
-    name: featured.name,
-    subtitle: featured.subtitle,
-    category: featured.category,
-    metalPurity: featured.metalPurity,
-    grossWeight: featured.grossWeight,
-    diamondWeight: featured.diamondWeight,
-    mrp: featured.mrp,
-    demonstrationPrice: featured.demonstrationPrice,
-    discountPercentage: featured.discountPercentage,
-    badge: featured.badge,
-    href: featured.href,
-    isPocProduct: featured.isPocProduct,
-    imageSrc: match.images.primary,
-    imageAlt: match.images.altText || featured.name,
-    rating: match.rating,
-    reviewCount: match.reviewCount,
-    catalogueProduct: match,
-  };
-}
+function buildCardModelFromCatalogue(
+  product: CatalogueProduct,
+  options: { cardId: string; badge?: string },
+): ResolvedCardModel {
+  const stoneSummary =
+    product.diamondSpec ??
+    (product.gemstone && product.gemstone !== "None"
+      ? product.gemstone
+      : undefined);
 
-function mapCatalogueToCardModel(product: CatalogueProduct): ResolvedCardModel {
   return {
-    cardId: `top-${product.id}`,
+    cardId: options.cardId,
     wishlistId: product.id,
     sku: product.sku,
     name: product.title,
@@ -131,18 +114,56 @@ function mapCatalogueToCardModel(product: CatalogueProduct): ResolvedCardModel {
     category: product.category,
     metalPurity: `${product.purity} ${product.metal}`,
     grossWeight: `${product.weightGrams.toFixed(1)}g`,
-    diamondWeight: product.diamondSpec,
+    diamondWeight: stoneSummary,
     mrp: product.retailPrice,
     demonstrationPrice: product.price,
     discountPercentage: product.discountPercentage,
-    badge: product.badge ?? `Rated ${product.rating.toFixed(1)}`,
+    badge: options.badge ?? product.badge,
     href: `/product/${product.slug}`,
+    isPocProduct: false,
     imageSrc: product.images.primary,
     imageAlt: product.images.altText,
     rating: product.rating,
     reviewCount: product.reviewCount,
     catalogueProduct: product,
   };
+}
+
+function mapFeaturedToCardModel(featured: FeaturedProduct): ResolvedCardModel {
+  const match = resolveCatalogueProduct(featured);
+  if (!match) {
+    return {
+      cardId: featured.id,
+      wishlistId: "",
+      sku: "",
+      name: featured.name || "Unavailable Featured Creation",
+      subtitle: "Canonical catalogue record missing or invalid.",
+      category: featured.category || "jewellery",
+      metalPurity: "",
+      grossWeight: "",
+      mrp: 0,
+      demonstrationPrice: 0,
+      href: "#",
+      imageSrc: "",
+      imageAlt: featured.name || "Unavailable Featured Creation",
+      catalogueProduct: null,
+      mappingError: featured.catalogueProductId
+        ? `Canonical product "${featured.catalogueProductId}" could not be found in the catalogue.`
+        : `Missing canonical catalogueProductId for featured card "${featured.id}".`,
+    };
+  }
+
+  return buildCardModelFromCatalogue(match, {
+    cardId: featured.id,
+    badge: featured.badge,
+  });
+}
+
+function mapCatalogueToCardModel(product: CatalogueProduct): ResolvedCardModel {
+  return buildCardModelFromCatalogue(product, {
+    cardId: `top-${product.id}`,
+    badge: product.badge ?? `Rated ${product.rating.toFixed(1)}`,
+  });
 }
 
 function resolveDefaultConfiguration(product: CatalogueProduct): SelectedConfiguration {
@@ -193,11 +214,25 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
   const [wishlistNotice, setWishlistNotice] = React.useState<string | null>(null);
   const [quickViewItem, setQuickViewItem] = React.useState<ResolvedCardModel | null>(null);
   const [quickViewImageIndex, setQuickViewImageIndex] = React.useState<number>(0);
+  const [testInvalidOverrides, setTestInvalidOverrides] = React.useState<
+    FeaturedProduct[] | null
+  >(null);
   const fetchTimerRef = React.useRef<number | null>(null);
   const { isWishlisted, toggleWishlist, wishlistCount } = useWishlist();
   const { isComparing, toggleCompare, compareCount, openCompareModal } = useCompare();
   const { addToCart } = useCart();
   const { openMiniCart } = useCartUI();
+
+  React.useEffect(() => {
+    if (__CARATCRAFT_TEST_TELEMETRY__ && typeof window !== "undefined") {
+      const entries = window.__CARATCRAFT_TEST_INVALID_FEATURED__;
+      if (Array.isArray(entries) && entries.length > 0) {
+        setTestInvalidOverrides(
+          entries.map((entry) => createFeaturedProductFromCatalogue(entry)),
+        );
+      }
+    }
+  }, []);
 
   React.useEffect(() => {
     return () => {
@@ -250,8 +285,11 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
     if (activeTab === "bestsellers") {
       return FEATURED_PRODUCTS_BESTSELLERS.map(mapFeaturedToCardModel);
     }
-    return FEATURED_PRODUCTS_LATEST.map(mapFeaturedToCardModel);
-  }, [activeTab, resolvedTopRated]);
+    const latestSource = testInvalidOverrides
+      ? [...FEATURED_PRODUCTS_LATEST, ...testInvalidOverrides]
+      : FEATURED_PRODUCTS_LATEST;
+    return latestSource.map(mapFeaturedToCardModel);
+  }, [activeTab, resolvedTopRated, testInvalidOverrides]);
 
   const isPriceFilterActive =
     selectedBrackets.length > 0 ||
@@ -260,6 +298,9 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
 
   const filteredCards = React.useMemo<ResolvedCardModel[]>(() => {
     return cards.filter((item) => {
+      if (item.mappingError || !item.catalogueProduct) {
+        return !isPriceFilterActive;
+      }
       const price = item.demonstrationPrice;
       const withinMin = minPriceLimit <= SLIDER_MIN_PRICE || price >= minPriceLimit;
       const withinMax = maxPriceLimit >= SLIDER_MAX_PRICE || price <= maxPriceLimit;
@@ -275,7 +316,7 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
         return price >= bracket.min && price <= bracket.max;
       });
     });
-  }, [cards, minPriceLimit, maxPriceLimit, selectedBrackets]);
+  }, [cards, isPriceFilterActive, minPriceLimit, maxPriceLimit, selectedBrackets]);
 
   const handleToggleBracket = React.useCallback((key: string) => {
     const bracketKey = key as PriceBracketKey;
@@ -304,6 +345,7 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
   }, []);
 
   const handleOpenQuickView = React.useCallback((item: ResolvedCardModel) => {
+    if (!item.catalogueProduct) return;
     setQuickViewItem(item);
     setQuickViewImageIndex(0);
   }, []);
@@ -315,7 +357,7 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
 
   const handleAddToCart = React.useCallback(
     (item: ResolvedCardModel) => {
-      const catProduct = item.catalogueProduct ?? SYNTHETIC_CATALOGUE_PRODUCTS[0];
+      const catProduct = item.catalogueProduct;
       if (!catProduct) return;
 
       const config = resolveDefaultConfiguration(catProduct);
@@ -334,7 +376,7 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
 
   const handleToggleFavorite = React.useCallback(
     (item: ResolvedCardModel, currentlySaved: boolean) => {
-      const catProduct = item.catalogueProduct ?? SYNTHETIC_CATALOGUE_PRODUCTS[0];
+      const catProduct = item.catalogueProduct;
       if (!catProduct) return;
 
       const preferredConfig = resolveDefaultConfiguration(catProduct);
@@ -350,7 +392,7 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
 
   const handleToggleCompare = React.useCallback(
     (item: ResolvedCardModel) => {
-      const catProduct = item.catalogueProduct ?? SYNTHETIC_CATALOGUE_PRODUCTS[0];
+      const catProduct = item.catalogueProduct;
       if (!catProduct) return;
       toggleCompare(catProduct);
     },
@@ -520,10 +562,26 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
         >
           {filteredCards.map((item) => {
+            if (!item.catalogueProduct || item.mappingError) {
+              return (
+                <article
+                  key={item.cardId}
+                  role="alert"
+                  className="flex flex-col justify-center rounded-xl border border-red-200 bg-red-50/70 p-5 text-center shadow-xs"
+                  data-testid={`featured-mapping-error-${item.cardId}`}
+                >
+                  <p className="font-serif text-base font-bold text-red-900">
+                    Product Unavailable
+                  </p>
+                  <p className="mt-1.5 text-xs text-red-800">
+                    {item.mappingError ?? "Canonical catalogue record unavailable."}
+                  </p>
+                </article>
+              );
+            }
+
             const saved = isWishlisted(item.wishlistId);
-            const comparing = isComparing(
-              item.catalogueProduct?.id ?? item.wishlistId,
-            );
+            const comparing = isComparing(item.catalogueProduct.id);
             const isBroken = Boolean(failedImages[item.cardId]);
             const isImageLoaded = Boolean(loadedImages[item.cardId]);
             const isAdded = Boolean(recentlyAdded[item.cardId]);

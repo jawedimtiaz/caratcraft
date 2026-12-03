@@ -1,3 +1,4 @@
+import { SYNTHETIC_CATALOGUE_PRODUCTS } from "~/data/catalogue";
 import type {
   HeroSlide,
   BrandPillar,
@@ -243,135 +244,102 @@ export const CURATED_COLLECTIONS: CuratedCollection[] = [
   },
 ];
 
+export function createFeaturedProductFromCatalogue(config: {
+  id: string;
+  catalogueProductId: string;
+  badge?: string;
+}): FeaturedProduct {
+  const canonical = SYNTHETIC_CATALOGUE_PRODUCTS.find(
+    (product) => product.id === config.catalogueProductId,
+  );
+  if (!canonical) {
+    return {
+      id: config.id,
+      catalogueProductId: config.catalogueProductId,
+      sku: "",
+      name: "Unavailable Featured Creation",
+      subtitle: "Canonical catalogue record missing or invalid.",
+      category: "",
+      metalPurity: "",
+      grossWeight: "",
+      mrp: 0,
+      demonstrationPrice: 0,
+      href: "#",
+      isPocProduct: false,
+    };
+  }
+
+  const categoryLabel =
+    canonical.category.charAt(0).toUpperCase() + canonical.category.slice(1);
+  const stoneSummary =
+    canonical.diamondSpec ??
+    (canonical.gemstone && canonical.gemstone !== "None"
+      ? canonical.gemstone
+      : undefined);
+
+  return {
+    id: config.id,
+    catalogueProductId: canonical.id,
+    sku: canonical.sku,
+    name: canonical.title,
+    subtitle: canonical.description,
+    category: categoryLabel,
+    metalPurity: `${canonical.purity} ${canonical.metal}`,
+    grossWeight: `${canonical.weightGrams.toFixed(1)}g`,
+    diamondWeight: stoneSummary,
+    mrp: canonical.retailPrice,
+    demonstrationPrice: canonical.price,
+    discountPercentage: canonical.discountPercentage,
+    badge: config.badge ?? canonical.badge,
+    href: `/product/${canonical.slug}`,
+    isPocProduct: false,
+  };
+}
+
 export const FEATURED_PRODUCTS_LATEST: FeaturedProduct[] = [
-  {
+  createFeaturedProductFromCatalogue({
     id: "prod-noor-band",
     catalogueProductId: "prod-r01",
-    sku: "JJ-RNG-042",
-    name: "Noor Diamond Eternity Band",
-    subtitle: "Signature 18KT Yellow Gold Diamond Band",
-    category: "Rings",
-    metalPurity: "18KT Yellow Gold",
-    grossWeight: "4.32g",
-    diamondWeight: "0.35 ct (VVS-VS)",
-    mrp: 79500,
-    demonstrationPrice: 73619,
-    discountPercentage: 7,
-    badge: "Active POC Route",
-    href: "/poc/product",
-    isPocProduct: true,
-  },
-  {
+    badge: "Bestseller",
+  }),
+  createFeaturedProductFromCatalogue({
     id: "prod-gulmohar-earrings",
     catalogueProductId: "prod-e03",
-    sku: "JJ-ER-203",
-    name: "Iris Emerald Drop Earrings",
-    subtitle: "Artisan 18KT Gold with Natural Zambian Emeralds",
-    category: "Earrings",
-    metalPurity: "18KT Yellow Gold",
-    grossWeight: "5.20g",
-    diamondWeight: "0.32 ct",
-    mrp: 69500,
-    demonstrationPrice: 62400,
-    discountPercentage: 10,
     badge: "New Creation",
-    href: "/product/iris-emerald-drop-earrings",
-  },
-  {
+  }),
+  createFeaturedProductFromCatalogue({
     id: "prod-mayur-choker",
     catalogueProductId: "prod-n01",
-    sku: "JJ-NK-301",
-    name: "Rani Sahiba Heritage Polki Choker",
-    subtitle: "Royal 22KT Gold Polki with Pearl Accents",
-    category: "Necklaces",
-    metalPurity: "22KT Heritage Gold",
-    grossWeight: "18.40g",
-    mrp: 148000,
-    demonstrationPrice: 135000,
-    discountPercentage: 8,
     badge: "Artisan Pick",
-    href: "/product/rani-sahiba-heritage-polki-choker",
-  },
-  {
+  }),
+  createFeaturedProductFromCatalogue({
     id: "prod-roop-bracelet",
     catalogueProductId: "prod-b01",
-    sku: "JJ-BR-401",
-    name: "Noor Classic Diamond Tennis Bracelet",
-    subtitle: "Continuous Diamond Pavé in 18KT Gold",
-    category: "Bracelets",
-    metalPurity: "18KT Yellow Gold",
-    grossWeight: "7.10g",
-    diamondWeight: "1.10 ct",
-    mrp: 96000,
-    demonstrationPrice: 84500,
-    discountPercentage: 12,
     badge: "Bestseller Concept",
-    href: "/product/noor-classic-diamond-tennis-bracelet",
-  },
+  }),
 ];
 
 export const FEATURED_PRODUCTS_BESTSELLERS: FeaturedProduct[] = [
-  {
+  createFeaturedProductFromCatalogue({
     id: "prod-aarya-solitaire",
     catalogueProductId: "prod-s01",
-    sku: "JJ-SL-501",
-    name: "Empress Round Solitaire Ring",
-    subtitle: "Six-Prong Diamond Solitaire in 18KT White Gold",
-    category: "Solitaires",
-    metalPurity: "18KT White Gold",
-    grossWeight: "3.20g",
-    diamondWeight: "0.50 ct (EF-VVS)",
-    mrp: 125000,
-    demonstrationPrice: 112500,
-    discountPercentage: 10,
     badge: "Timeless Classic",
-    href: "/product/empress-round-solitaire-ring",
-  },
-  {
+  }),
+  createFeaturedProductFromCatalogue({
     id: "prod-chandrakor-jhumka",
     catalogueProductId: "prod-e06",
-    sku: "JJ-ER-206",
-    name: "Virasat Antique Jhumkas",
-    subtitle: "Filigree Crescent Bells in Pure 22KT Gold",
-    category: "Earrings",
-    metalPurity: "22KT Yellow Gold",
-    grossWeight: "8.60g",
-    mrp: 58000,
-    demonstrationPrice: 52500,
-    discountPercentage: 9,
     badge: "Festive Favourite",
-    href: "/product/virasat-antique-jhumkas",
-  },
-  {
+  }),
+  createFeaturedProductFromCatalogue({
     id: "prod-sultana-rani-haar",
     catalogueProductId: "prod-n05",
-    sku: "JJ-NK-305",
-    name: "Virasat Temple Gold Haram",
-    subtitle: "Heritage Multi-Tier Temple Necklace in 22KT Gold",
-    category: "Necklaces",
-    metalPurity: "22KT Heritage Gold",
-    grossWeight: "32.50g",
-    mrp: 235000,
-    demonstrationPrice: 210000,
-    discountPercentage: 10,
     badge: "Bridal Masterpiece",
-    href: "/product/virasat-temple-gold-haram",
-  },
-  {
+  }),
+  createFeaturedProductFromCatalogue({
     id: "prod-kada-heritage",
     catalogueProductId: "prod-bg01",
-    sku: "JJ-BG-601",
-    name: "Virasat Antique Gold Bangles Pair",
-    subtitle: "Carved Antique Heritage Bangles in Solid 22KT",
-    category: "Bangles",
-    metalPurity: "22KT Yellow Gold",
-    grossWeight: "21.00g",
-    mrp: 158000,
-    demonstrationPrice: 142000,
-    discountPercentage: 10,
     badge: "Heritage Kada",
-    href: "/product/virasat-antique-gold-bangles-pair",
-  },
+  }),
 ];
 
 export const SHOWROOM_SERVICES: ShowroomService[] = [

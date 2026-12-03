@@ -714,4 +714,265 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
       expect(overflow.scrollWidth, `${vp.label} horizontal overflow`).toBeLessThanOrEqual(overflow.clientWidth + 1);
     }
   });
+
+  test("25. DEF-002 Regression: All eight featured products align card, Details, Quick View, Compare, Wishlist, and Bag with canonical catalogue identity", async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem("caratcraft_newsletter_modal_seen", "1");
+    });
+
+    const expectedCards = [
+      {
+        tab: "latest" as const,
+        cardId: "prod-noor-band",
+        canonicalId: "prod-r01",
+        sku: "JJ-RG-101",
+        title: "Noor Celestial Diamond Band",
+        slug: "noor-celestial-diamond-band",
+        priceText: "₹38,400",
+        basePrice: 38400,
+      },
+      {
+        tab: "latest" as const,
+        cardId: "prod-gulmohar-earrings",
+        canonicalId: "prod-e03",
+        sku: "JJ-ER-203",
+        title: "Iris Emerald Drop Earrings",
+        slug: "iris-emerald-drop-earrings",
+        priceText: "₹64,000",
+        basePrice: 64000,
+      },
+      {
+        tab: "latest" as const,
+        cardId: "prod-mayur-choker",
+        canonicalId: "prod-n01",
+        sku: "JJ-NK-301",
+        title: "Rani Sahiba Heritage Polki Choker",
+        slug: "rani-sahiba-heritage-polki-choker",
+        priceText: "₹2,45,000",
+        basePrice: 245000,
+      },
+      {
+        tab: "latest" as const,
+        cardId: "prod-roop-bracelet",
+        canonicalId: "prod-b01",
+        sku: "JJ-BR-401",
+        title: "Noor Classic Diamond Tennis Bracelet",
+        slug: "noor-classic-diamond-tennis-bracelet",
+        priceText: "₹1,45,000",
+        basePrice: 145000,
+      },
+      {
+        tab: "bestsellers" as const,
+        cardId: "prod-aarya-solitaire",
+        canonicalId: "prod-s01",
+        sku: "JJ-SL-501",
+        title: "Empress Round Solitaire Ring",
+        slug: "empress-round-solitaire-ring",
+        priceText: "₹1,75,000",
+        basePrice: 175000,
+      },
+      {
+        tab: "bestsellers" as const,
+        cardId: "prod-chandrakor-jhumka",
+        canonicalId: "prod-e06",
+        sku: "JJ-ER-206",
+        title: "Virasat Antique Jhumkas",
+        slug: "virasat-antique-jhumkas",
+        priceText: "₹89,000",
+        basePrice: 89000,
+      },
+      {
+        tab: "bestsellers" as const,
+        cardId: "prod-sultana-rani-haar",
+        canonicalId: "prod-n05",
+        sku: "JJ-NK-305",
+        title: "Virasat Temple Gold Haram",
+        slug: "virasat-temple-gold-haram",
+        priceText: "₹2,10,000",
+        basePrice: 210000,
+      },
+      {
+        tab: "bestsellers" as const,
+        cardId: "prod-kada-heritage",
+        canonicalId: "prod-bg01",
+        sku: "JJ-BN-601",
+        title: "Virasat Antique Gold Bangles Pair",
+        slug: "virasat-antique-gold-bangles-pair",
+        priceText: "₹1,82,000",
+        basePrice: 182000,
+      },
+    ];
+
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.evaluate(() => {
+      window.localStorage.removeItem("caratcraft_cart_v1");
+      window.localStorage.removeItem("caratcraft_wishlist_v1");
+      window.localStorage.removeItem("caratcraft_compare_v1");
+    });
+    await page.reload({ waitUntil: "networkidle" });
+
+    let activeTab: "latest" | "bestsellers" = "latest";
+
+    for (const item of expectedCards) {
+      if (item.tab !== activeTab) {
+        await page.getByTestId("tab-timeless-bestsellers").click();
+        activeTab = item.tab;
+      }
+
+      const card = page.getByTestId(`product-card-${item.cardId}`);
+      await expect(card).toBeVisible();
+
+      // 1. Card title, price, and canonical Details URL
+      await expect(card.locator("h3")).toHaveText(item.title);
+      await expect(page.getByTestId(`product-price-${item.cardId}`)).toContainText(
+        item.priceText,
+      );
+      const detailsLink = page.getByTestId(`link-product-details-${item.cardId}`);
+      await expect(detailsLink).toHaveText("Details");
+      await expect(detailsLink).toHaveAttribute("href", withBase(`/product/${item.slug}`));
+
+      // 2. Quick View product identity, SKU, price, and link
+      await page.getByTestId(`btn-quick-view-${item.cardId}`).click();
+      const quickView = page.getByTestId("featured-quick-view-modal");
+      await expect(quickView).toBeVisible();
+      await expect(page.getByRole("dialog", { name: item.title })).toBeVisible();
+      await expect(page.getByRole("dialog", { name: item.title })).toContainText(
+        `SKU: ${item.sku}`,
+      );
+      await expect(page.getByTestId("quick-view-price")).toContainText(item.priceText);
+      await expect(page.getByTestId("quick-view-full-details-link")).toHaveAttribute(
+        "href",
+        withBase(`/product/${item.slug}`),
+      );
+      await page.keyboard.press("Escape");
+      await expect(quickView).not.toBeVisible();
+
+      // 3. Compare product identity, SKU, and price
+      await page.getByTestId(`btn-compare-${item.cardId}`).click();
+      const compareIds = await page.evaluate(() =>
+        JSON.parse(window.localStorage.getItem("caratcraft_compare_v1") || "[]"),
+      );
+      expect(compareIds).toEqual([item.canonicalId]);
+
+      await page.getByTestId("compare-open-modal-btn").click();
+      const compareModal = page.getByTestId("compare-modal");
+      await expect(compareModal).toBeVisible();
+      await expect(compareModal).toContainText(item.title);
+      await expect(compareModal).toContainText(item.sku);
+      await expect(compareModal).toContainText(item.priceText);
+      await page.keyboard.press("Escape");
+      await expect(compareModal).not.toBeVisible();
+      await page.getByTestId("compare-clear-all").click();
+
+      // 4. Wishlist product identity
+      const wishlistBtn = page.getByTestId(`btn-wishlist-${item.cardId}`);
+      await wishlistBtn.click();
+      const wishlistStored = await page.evaluate(() =>
+        JSON.parse(window.localStorage.getItem("caratcraft_wishlist_v1") || "{}"),
+      );
+      expect(wishlistStored.items).toHaveLength(1);
+      expect(wishlistStored.items[0]).toMatchObject({
+        productId: item.canonicalId,
+        productSlug: item.slug,
+        title: item.title,
+        basePrice: item.basePrice,
+      });
+      await wishlistBtn.click();
+
+      // 5. Bag product identity and SKU
+      await page.getByTestId(`btn-add-to-cart-${item.cardId}`).click();
+      const miniCart = page.getByTestId("mini-cart-drawer");
+      await expect(miniCart).toBeVisible();
+      await expect(miniCart).toContainText(item.title);
+      await expect(miniCart).toContainText(`SKU: ${item.sku}`);
+
+      const cartStored = await page.evaluate(() =>
+        JSON.parse(window.localStorage.getItem("caratcraft_cart_v1") || "{}"),
+      );
+      expect(cartStored.items).toHaveLength(1);
+      expect(cartStored.items[0]).toMatchObject({
+        productId: item.canonicalId,
+        productSlug: item.slug,
+        title: item.title,
+      });
+      expect(cartStored.items[0].sku).toContain(item.sku);
+
+      // Remove line item and close mini-cart before next card
+      await page
+        .getByTestId(`cart-item-remove-${cartStored.items[0].lineItemKey}`)
+        .click();
+      await page.keyboard.press("Escape");
+      await expect(miniCart).not.toBeVisible();
+    }
+  });
+
+  test("26. DEF-002 Regression: Invalid featured catalogue mapping renders accessible unavailable state without crashing or exposing actions", async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    const consoleErrors: string[] = [];
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
+    });
+
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem("caratcraft_newsletter_modal_seen", "1");
+      (
+        window as unknown as {
+          __CARATCRAFT_TEST_INVALID_FEATURED__?: Array<{
+            id: string;
+            catalogueProductId: string;
+          }>;
+        }
+      ).__CARATCRAFT_TEST_INVALID_FEATURED__ = [
+        {
+          id: "prod-invalid-test",
+          catalogueProductId: "prod-nonexistent-999",
+        },
+      ];
+    });
+
+    const response = await page.goto("/", { waitUntil: "networkidle" });
+    expect(response?.status()).toBe(200);
+
+    // Valid featured cards still render normally
+    await expect(page.getByTestId("product-card-prod-noor-band")).toBeVisible();
+
+    // Invalid entry renders visible accessible unavailable alert card
+    const errorCard = page.getByTestId("featured-mapping-error-prod-invalid-test");
+    await expect(errorCard).toBeVisible();
+    await expect(errorCard).toHaveAttribute("role", "alert");
+    await expect(errorCard).toContainText("Product Unavailable");
+    await expect(errorCard).toContainText(
+      'Canonical product "prod-nonexistent-999" could not be found in the catalogue.',
+    );
+
+    // Zero interactive commerce or navigation actions are exposed on the invalid card
+    await expect(errorCard.locator("a")).toHaveCount(0);
+    await expect(errorCard.locator("button")).toHaveCount(0);
+    await expect(
+      page.getByTestId("link-product-details-prod-invalid-test"),
+    ).toHaveCount(0);
+    await expect(
+      page.getByTestId("btn-quick-view-prod-invalid-test"),
+    ).toHaveCount(0);
+    await expect(page.getByTestId("btn-compare-prod-invalid-test")).toHaveCount(0);
+    await expect(page.getByTestId("btn-wishlist-prod-invalid-test")).toHaveCount(0);
+    await expect(
+      page.getByTestId("btn-add-to-cart-prod-invalid-test"),
+    ).toHaveCount(0);
+
+    // Price filter must not treat an unavailable sentinel (price 0) as a valid under-75k product
+    await page.getByTestId("price-checkbox-label-under-75k").click();
+    await expect(errorCard).toHaveCount(0);
+    await page.getByTestId("btn-reset-price-filter").click();
+    await expect(errorCard).toBeVisible();
+
+    expect(pageErrors).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+  });
 });
