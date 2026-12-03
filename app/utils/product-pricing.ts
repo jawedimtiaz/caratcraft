@@ -16,6 +16,7 @@ import type {
   RingSizeOption,
   VariantPricingResult,
 } from "~/types/product-detail";
+import { isSupportedRingSize } from "~/utils/product-url-state";
 
 /**
  * Reconciled Indian Standard Ring Sizing Table (Sizes 5 through 25).
@@ -162,6 +163,27 @@ export function calculatePriceBreakup(
   };
 }
 
+function createUnavailablePricingResult(
+  pricingSource: "unsupported-variant" | "price-unavailable",
+  unavailableReason: string
+): VariantPricingResult {
+  return {
+    pricingSource,
+    isPurchasable: false,
+    isPreGst: true,
+    sellingPricePreGst: null,
+    gstAmount: null,
+    totalWithGst: null,
+    retailPrice: null,
+    breakup: null,
+    priceLabel:
+      pricingSource === "unsupported-variant"
+        ? "Configuration Unavailable"
+        : "Pricing Unavailable",
+    unavailableReason,
+  };
+}
+
 /**
  * Narrow Option B Stage 2 pricing resolver with explicit provenance.
  * - Uses matching CatalogueProduct.price (pre-GST) strictly for verified default VVS-EF variants.
@@ -175,56 +197,97 @@ export function resolveVariantPricing(
   options?: { hasUnsupportedUrlParam?: boolean }
 ): VariantPricingResult {
   if (options?.hasUnsupportedUrlParam || !variant || !product.inStock || !variant.inStock) {
-    return {
-      pricingSource: "unsupported-variant",
-      isPurchasable: false,
-      isPreGst: true,
-      sellingPricePreGst: null,
-      gstAmount: null,
-      totalWithGst: null,
-      retailPrice: null,
-      breakup: null,
-      priceLabel: "Configuration Unavailable",
-      unavailableReason: "The selected configuration is not supported for this piece.",
-    };
+    return createUnavailablePricingResult(
+      "unsupported-variant",
+      "The selected configuration is not supported for this piece."
+    );
   }
 
-  const isExplicitVariant = product.variants.some((v) => v.id === variant.id);
+  const isExplicitVariant = product.variants.some(
+    (v) =>
+      v.id === variant.id &&
+      v.sku === variant.sku &&
+      v.metal === variant.metal &&
+      v.purity === variant.purity &&
+      v.diamondQuality === variant.diamondQuality
+  );
   if (!isExplicitVariant) {
-    return {
-      pricingSource: "unsupported-variant",
-      isPurchasable: false,
-      isPreGst: true,
-      sellingPricePreGst: null,
-      gstAmount: null,
-      totalWithGst: null,
-      retailPrice: null,
-      breakup: null,
-      priceLabel: "Configuration Unavailable",
-      unavailableReason: "The selected variant is not explicitly supported.",
-    };
+    return createUnavailablePricingResult(
+      "unsupported-variant",
+      "The selected variant is not explicitly supported."
+    );
+  }
+
+  if (
+    product.isRing &&
+    selection?.ringSize !== undefined &&
+    !isSupportedRingSize(product, selection.ringSize, variant.supportedSizes)
+  ) {
+    return createUnavailablePricingResult(
+      "unsupported-variant",
+      "The selected ring size is not supported for this piece."
+    );
+  }
+
+  if (selection !== undefined) {
+    const hasConfigAxes =
+      selection.metal !== undefined ||
+      selection.purity !== undefined ||
+      selection.diamondQuality !== undefined;
+
+    if (hasConfigAxes) {
+      const selectionMatchesVariant =
+        selection.metal === variant.metal &&
+        selection.purity === variant.purity &&
+        (variant.diamondQuality !== undefined
+          ? selection.diamondQuality === variant.diamondQuality
+          : selection.diamondQuality === undefined);
+
+      if (!selectionMatchesVariant) {
+        return createUnavailablePricingResult(
+          "unsupported-variant",
+          "The selected configuration does not match the resolved variant."
+        );
+      }
+    } else if (!(product.isRing && selection.ringSize !== undefined)) {
+      return createUnavailablePricingResult(
+        "unsupported-variant",
+        "The selected configuration is incomplete."
+      );
+    }
   }
 
   if (variant.diamondQuality && SYNTHETIC_DIAMOND_RATES[variant.diamondQuality] === undefined) {
     if (variant.diamondQuality !== "VVS-EF") {
-      return {
-        pricingSource: "price-unavailable",
-        isPurchasable: false,
-        isPreGst: true,
-        sellingPricePreGst: null,
-        gstAmount: null,
-        totalWithGst: null,
-        retailPrice: null,
-        breakup: null,
-        priceLabel: "Pricing Unavailable",
-        unavailableReason: `No verified pricing source is available for diamond grade ${variant.diamondQuality}.`,
-      };
+      return createUnavailablePricingResult(
+        "price-unavailable",
+        `No verified pricing source is available for diamond grade ${variant.diamondQuality}.`
+      );
     }
 
-    // Strict 6-point verification for narrow Option B VVS-EF catalogue selling price
+    // Strict canonical identity, variant SKU, and selection verification for narrow Option B VVS-EF pricing
     const catalogProduct = product.catalogueProductId
       ? SYNTHETIC_CATALOGUE_PRODUCTS.find((p) => p.id === product.catalogueProductId)
       : undefined;
+
+    const expectedDefaultVariantId = catalogProduct
+      ? `var-${catalogProduct.id}-default`
+      : undefined;
+    const expectedDefaultVariantSku = catalogProduct
+      ? `${catalogProduct.sku}-DEF`
+      : undefined;
+
+    const selectionMatchesVvsEfDefault =
+      selection === undefined ||
+      (product.isRing &&
+        selection.metal === undefined &&
+        selection.purity === undefined &&
+        selection.diamondQuality === undefined &&
+        selection.ringSize !== undefined) ||
+      (catalogProduct !== undefined &&
+        selection.metal === catalogProduct.metal &&
+        selection.purity === catalogProduct.purity &&
+        selection.diamondQuality === "VVS-EF");
 
     const isVerifiedDefaultVvsEf =
       Boolean(catalogProduct) &&
@@ -233,31 +296,27 @@ export function resolveVariantPricing(
       product.id === catalogProduct.id &&
       product.sku === catalogProduct.sku &&
       product.slug === catalogProduct.slug &&
-      variant.metal === catalogProduct.metal &&
-      variant.purity === catalogProduct.purity &&
+      product.diamondSpec === "VVS-EF" &&
       product.defaultMetal === catalogProduct.metal &&
       product.defaultPurity === catalogProduct.purity &&
-      catalogProduct.diamondSpec === "VVS-EF" &&
       product.defaultDiamondQuality === "VVS-EF" &&
+      catalogProduct.diamondSpec === "VVS-EF" &&
+      variant.id === expectedDefaultVariantId &&
+      variant.sku === expectedDefaultVariantSku &&
+      variant.metal === catalogProduct.metal &&
+      variant.purity === catalogProduct.purity &&
       variant.diamondQuality === "VVS-EF" &&
+      (variant.diamondSpec === undefined || variant.diamondSpec === "VVS-EF") &&
+      selectionMatchesVvsEfDefault &&
       typeof catalogProduct.price === "number" &&
       Number.isFinite(catalogProduct.price) &&
       catalogProduct.price > 0;
 
     if (!isVerifiedDefaultVvsEf || !catalogProduct) {
-      return {
-        pricingSource: "price-unavailable",
-        isPurchasable: false,
-        isPreGst: true,
-        sellingPricePreGst: null,
-        gstAmount: null,
-        totalWithGst: null,
-        retailPrice: null,
-        breakup: null,
-        priceLabel: "Pricing Unavailable",
-        unavailableReason:
-          "VVS-EF catalogue pricing applies only to the verified default catalogue configuration.",
-      };
+      return createUnavailablePricingResult(
+        "price-unavailable",
+        "VVS-EF catalogue pricing applies only to the verified default catalogue configuration."
+      );
     }
 
     const sellingPricePreGst = catalogProduct.price;

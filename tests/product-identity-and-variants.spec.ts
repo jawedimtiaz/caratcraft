@@ -750,4 +750,174 @@ test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integr
       await expect(page.getByTestId("compare-modal")).toHaveCount(0);
     }
   });
+
+  test("12. Hardened VVS-EF pricing resolver validates selection defaults and canonical variant identity/SKU", () => {
+    const studDetail = getProductDetailBySlug("noor-solitaire-stud-earrings")!;
+    const ringDetail = getProductDetailBySlug("starlight-three-stone-platinum-ring")!;
+    const defaultStudSelection = {
+      metal: "Yellow Gold" as const,
+      purity: "18 KT" as const,
+      diamondQuality: "VVS-EF" as const,
+    };
+
+    // 1. Valid default VVS-EF selections remain purchasable with exact pre-GST & single 3% GST
+    const studValid = resolveVariantPricing(
+      studDetail,
+      studDetail.variants[0],
+      defaultStudSelection
+    );
+    expect(studValid.pricingSource).toBe("catalogue-vvs-ef-default");
+    expect(studValid.isPurchasable).toBe(true);
+    expect(studValid.isPreGst).toBe(true);
+    expect(studValid.sellingPricePreGst).toBe(48500);
+    expect(studValid.gstAmount).toBe(Math.round(48500 * 0.03));
+    expect(studValid.totalWithGst).toBe(48500 + Math.round(48500 * 0.03));
+    expect(studValid.retailPrice).toBeNull();
+    expect(studValid.breakup).toBeNull();
+
+    const ringValid = resolveVariantPricing(ringDetail, ringDetail.variants[0], {
+      metal: "Platinum",
+      purity: "18 KT",
+      diamondQuality: "VVS-EF",
+      ringSize: 14,
+    });
+    expect(ringValid.pricingSource).toBe("catalogue-vvs-ef-default");
+    expect(ringValid.isPurchasable).toBe(true);
+    expect(ringValid.sellingPricePreGst).toBe(118000);
+    expect(ringValid.gstAmount).toBe(Math.round(118000 * 0.03));
+    expect(ringValid.totalWithGst).toBe(118000 + Math.round(118000 * 0.03));
+
+    const vvsEfProducts = SYNTHETIC_CATALOGUE_PRODUCTS.filter((p) => p.diamondSpec === "VVS-EF");
+    expect(vvsEfProducts.length).toBeGreaterThan(0);
+    for (const cat of vvsEfProducts) {
+      const detail = getProductDetailBySlug(cat.slug)!;
+      const res = resolveVariantPricing(detail, detail.variants[0], {
+        metal: cat.metal,
+        purity: cat.purity,
+        diamondQuality: "VVS-EF",
+        ringSize: detail.isRing ? detail.defaultRingSize : undefined,
+      });
+      expect(res.pricingSource).toBe("catalogue-vvs-ef-default");
+      expect(res.isPurchasable).toBe(true);
+      expect(res.sellingPricePreGst).toBe(cat.price);
+      expect(res.gstAmount).toBe(Math.round(cat.price * 0.03));
+      expect(res.totalWithGst).toBe(cat.price + Math.round(cat.price * 0.03));
+      expect(res.retailPrice).toBeNull();
+      expect(res.breakup).toBeNull();
+    }
+
+    const expectRejected = (res: ReturnType<typeof resolveVariantPricing>) => {
+      expect(["price-unavailable", "unsupported-variant"]).toContain(res.pricingSource);
+      expect(res.isPurchasable).toBe(false);
+      expect(res.sellingPricePreGst).toBeNull();
+      expect(res.gstAmount).toBeNull();
+      expect(res.totalWithGst).toBeNull();
+      expect(res.retailPrice).toBeNull();
+      expect(res.breakup).toBeNull();
+    };
+
+    // 2. Mismatched metal selection is rejected
+    expectRejected(
+      resolveVariantPricing(studDetail, studDetail.variants[0], {
+        ...defaultStudSelection,
+        metal: "Rose Gold",
+      })
+    );
+
+    // 3. Mismatched purity selection is rejected
+    expectRejected(
+      resolveVariantPricing(studDetail, studDetail.variants[0], {
+        ...defaultStudSelection,
+        purity: "14 KT",
+      })
+    );
+
+    // 4. Mismatched or incomplete diamond grade selection (and invalid ring size) is rejected
+    expectRejected(
+      resolveVariantPricing(studDetail, studDetail.variants[0], {
+        ...defaultStudSelection,
+        diamondQuality: "VVS",
+      })
+    );
+    expectRejected(
+      resolveVariantPricing(studDetail, studDetail.variants[0], {
+        ...defaultStudSelection,
+        diamondQuality: "FG-SI",
+      })
+    );
+    expectRejected(
+      resolveVariantPricing(studDetail, studDetail.variants[0], {
+        metal: "Yellow Gold",
+        purity: "18 KT",
+      })
+    );
+    expectRejected(resolveVariantPricing(studDetail, studDetail.variants[0], {}));
+    expectRejected(
+      resolveVariantPricing(ringDetail, ringDetail.variants[0], {
+        metal: "Platinum",
+        purity: "18 KT",
+        diamondQuality: "VVS-EF",
+        ringSize: 99,
+      })
+    );
+
+    // 5. Alternate variant with identical metal/purity/grade but different identity or SKU is rejected
+    const altVariantDiffBoth = {
+      ...studDetail.variants[0],
+      id: "var-prod-e01-alt",
+      sku: "JJ-ER-201-ALT",
+    };
+    const productWithAlt = {
+      ...studDetail,
+      variants: [...studDetail.variants, altVariantDiffBoth],
+    };
+
+    // Canonical default variant in the same product remains purchasable
+    const canonicalFromMulti = resolveVariantPricing(
+      productWithAlt,
+      studDetail.variants[0],
+      defaultStudSelection
+    );
+    expect(canonicalFromMulti.pricingSource).toBe("catalogue-vvs-ef-default");
+    expect(canonicalFromMulti.isPurchasable).toBe(true);
+
+    // Alternate variant with different id & sku is rejected (with or without explicit selection)
+    const altRejectedNoSel = resolveVariantPricing(productWithAlt, altVariantDiffBoth);
+    expect(altRejectedNoSel.pricingSource).toBe("price-unavailable");
+    expectRejected(altRejectedNoSel);
+
+    const altRejectedWithSel = resolveVariantPricing(
+      productWithAlt,
+      altVariantDiffBoth,
+      defaultStudSelection
+    );
+    expect(altRejectedWithSel.pricingSource).toBe("price-unavailable");
+    expectRejected(altRejectedWithSel);
+
+    // Alternate variant with different id only (same SKU) is rejected
+    const altVariantDiffId = {
+      ...studDetail.variants[0],
+      id: "var-prod-e01-alt-id",
+    };
+    const altDiffIdRes = resolveVariantPricing(
+      { ...studDetail, variants: [altVariantDiffId] },
+      altVariantDiffId,
+      defaultStudSelection
+    );
+    expect(altDiffIdRes.pricingSource).toBe("price-unavailable");
+    expectRejected(altDiffIdRes);
+
+    // Alternate variant with different SKU only (same id) is rejected
+    const altVariantDiffSku = {
+      ...studDetail.variants[0],
+      sku: "JJ-ER-201-ALT-SKU",
+    };
+    const altDiffSkuRes = resolveVariantPricing(
+      { ...studDetail, variants: [altVariantDiffSku] },
+      altVariantDiffSku,
+      defaultStudSelection
+    );
+    expect(altDiffSkuRes.pricingSource).toBe("price-unavailable");
+    expectRejected(altDiffSkuRes);
+  });
 });
