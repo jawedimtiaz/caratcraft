@@ -14,6 +14,13 @@ import {
   parseVariantUrlState,
   resolveProductVariant,
 } from "~/utils/product-url-state";
+import {
+  createHistoricalOrderLineItem,
+  PREVIOUS_PURCHASE_ORDERS,
+  resolveExactCatalogueProductById,
+  resolveOrderItemDefaultConfiguration,
+} from "~/components/home/MyOrdersSection";
+import { SAMPLE_ORDERS } from "~/components/home/TrackOrderSection";
 
 test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integrity & VVS-EF Option B", () => {
   const DECOLLIDED_SLUGS = [
@@ -634,8 +641,8 @@ test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integr
     await expect(forgedVvsCard).not.toContainText("48,500");
     await expect(forgedVvsCard).not.toContainText("52,000");
 
-    await page.getByTestId("wishlist-add-to-bag-btn-prod-e01").click();
-    await expect(page.getByTestId("wishlist-feedback-prod-e01")).toContainText("unavailable");
+    await expect(page.getByTestId("wishlist-add-to-bag-btn-prod-e01")).toBeDisabled();
+    await expect(page.getByTestId("wishlist-add-to-bag-btn-prod-e01")).toContainText("Unavailable");
 
     const forgedBandCard = page.getByTestId("wishlist-card-prod-r01");
     await expect(page.getByTestId("wishlist-price-prod-r01")).toHaveText("Price Unavailable");
@@ -643,8 +650,8 @@ test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integr
     await expect(forgedBandCard).not.toContainText("38,400");
     await expect(forgedBandCard).not.toContainText("42,000");
 
-    await page.getByTestId("wishlist-add-to-bag-btn-prod-r01").click();
-    await expect(page.getByTestId("wishlist-feedback-prod-r01")).toContainText("unavailable");
+    await expect(page.getByTestId("wishlist-add-to-bag-btn-prod-r01")).toBeDisabled();
+    await expect(page.getByTestId("wishlist-add-to-bag-btn-prod-r01")).toContainText("Unavailable");
 
     const cartAfterForged = await page.evaluate(() =>
       JSON.parse(window.localStorage.getItem("caratcraft_cart_v1") || "{}")
@@ -667,11 +674,20 @@ test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integr
       }
     }
 
-    // 2. resolveDefaultProductConfiguration succeeds strictly for every in-stock catalogue item and rejects out-of-stock
+    // 2. resolveDefaultProductConfiguration succeeds strictly for price-eligible in-stock items,
+    // blocks prod-r02 / unpriced non-diamond gemstone items (incl. Sapphire + VVS-EF), and rejects out-of-stock
     for (const product of SYNTHETIC_CATALOGUE_PRODUCTS) {
       const res = resolveDefaultProductConfiguration(product);
       expect(res.isAvailable).toBe(true);
-      expect(res.isPurchasable).toBe(true);
+
+      const expectedPurchasable =
+        !product.gemstone ||
+        product.gemstone === "None" ||
+        (product.gemstone === "Diamond" && Boolean(product.diamondSpec));
+
+      expect(res.isPurchasable, `Default purchasability for ${product.id}`).toBe(
+        expectedPurchasable
+      );
       expect(res.configuration).toMatchObject({
         metal: product.metal,
         purity: product.purity,
@@ -727,7 +743,7 @@ test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integr
       );
       expect(canScrollHorizontally).toBe(true);
 
-      // Verify real pointer click on both 1st and 2nd compared product Add to Bag buttons
+      // Verify real pointer click on 1st compared product Add to Bag button
       const addButtons = page.locator('[data-testid^="compare-table-add-to-bag-"]');
       await expect(addButtons).toHaveCount(2);
       await expect(addButtons.nth(0)).toBeEnabled();
@@ -736,15 +752,26 @@ test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integr
       await page.getByLabel("Close drawer").click();
       await expect(page.getByTestId("mini-cart-drawer")).toHaveCount(0);
 
-      // Scroll horizontally to 2nd column and verify real pointer click succeeds without sticky obstruction
+      // Scroll horizontally to 2nd column (prod-r02): Add to Bag is disabled & shown as Unavailable,
+      // while real pointer interaction on its wishlist button succeeds without sticky obstruction
       await scrollContainer.evaluate((el) => {
         el.scrollLeft = el.scrollWidth;
       });
-      await expect(addButtons.nth(1)).toBeEnabled();
-      await addButtons.nth(1).click();
-      await expect(page.getByTestId("mini-cart-drawer")).toBeVisible();
-      await page.getByLabel("Close drawer").click();
-      await expect(page.getByTestId("mini-cart-drawer")).toHaveCount(0);
+      const secondAddButton = addButtons.nth(1);
+      await expect(secondAddButton).toBeVisible();
+      await expect(secondAddButton).toHaveAttribute(
+        "data-testid",
+        "compare-table-add-to-bag-prod-r02"
+      );
+      await expect(secondAddButton).toBeDisabled();
+      await expect(secondAddButton).toContainText("Unavailable");
+
+      const secondWishlistBtn = page.getByTestId("compare-table-wishlist-prod-r02");
+      await expect(secondWishlistBtn).toBeEnabled();
+      await secondWishlistBtn.click();
+      await expect(secondWishlistBtn).toHaveAttribute("aria-pressed", "true");
+      await secondWishlistBtn.click();
+      await expect(secondWishlistBtn).toHaveAttribute("aria-pressed", "false");
 
       await page.getByTestId("compare-modal-clear-all").click();
       await expect(page.getByTestId("compare-modal")).toHaveCount(0);
@@ -788,8 +815,15 @@ test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integr
     expect(ringValid.totalWithGst).toBe(118000 + Math.round(118000 * 0.03));
 
     const vvsEfProducts = SYNTHETIC_CATALOGUE_PRODUCTS.filter((p) => p.diamondSpec === "VVS-EF");
-    expect(vvsEfProducts.length).toBeGreaterThan(0);
-    for (const cat of vvsEfProducts) {
+    const pureDiamondVvsEfProducts = vvsEfProducts.filter(
+      (p) => !p.gemstone || p.gemstone === "None" || p.gemstone === "Diamond"
+    );
+    const mixedGemstoneVvsEfProducts = vvsEfProducts.filter(
+      (p) => p.gemstone && p.gemstone !== "None" && p.gemstone !== "Diamond"
+    );
+
+    expect(pureDiamondVvsEfProducts.length).toBeGreaterThan(0);
+    for (const cat of pureDiamondVvsEfProducts) {
       const detail = getProductDetailBySlug(cat.slug)!;
       const res = resolveVariantPricing(detail, detail.variants[0], {
         metal: cat.metal,
@@ -797,11 +831,32 @@ test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integr
         diamondQuality: "VVS-EF",
         ringSize: detail.isRing ? detail.defaultRingSize : undefined,
       });
-      expect(res.pricingSource).toBe("catalogue-vvs-ef-default");
+      expect(res.pricingSource, `Pure-diamond VVS-EF adapter for ${cat.id}`).toBe(
+        "catalogue-vvs-ef-default"
+      );
       expect(res.isPurchasable).toBe(true);
       expect(res.sellingPricePreGst).toBe(cat.price);
       expect(res.gstAmount).toBe(Math.round(cat.price * 0.03));
       expect(res.totalWithGst).toBe(cat.price + Math.round(cat.price * 0.03));
+      expect(res.retailPrice).toBeNull();
+      expect(res.breakup).toBeNull();
+    }
+
+    // Mixed Sapphire + VVS-EF products remain blocked (price-unavailable, non-purchasable)
+    expect(mixedGemstoneVvsEfProducts.map((p) => p.id).sort()).toEqual(["prod-b05", "prod-e07"]);
+    for (const cat of mixedGemstoneVvsEfProducts) {
+      const detail = getProductDetailBySlug(cat.slug)!;
+      const res = resolveVariantPricing(detail, detail.variants[0], {
+        metal: cat.metal,
+        purity: cat.purity,
+        diamondQuality: "VVS-EF",
+        ringSize: detail.isRing ? detail.defaultRingSize : undefined,
+      });
+      expect(res.pricingSource, `Mixed-gemstone VVS-EF item ${cat.id}`).toBe("price-unavailable");
+      expect(res.isPurchasable).toBe(false);
+      expect(res.sellingPricePreGst).toBeNull();
+      expect(res.gstAmount).toBeNull();
+      expect(res.totalWithGst).toBeNull();
       expect(res.retailPrice).toBeNull();
       expect(res.breakup).toBeNull();
     }
@@ -919,5 +974,621 @@ test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integr
     );
     expect(altDiffSkuRes.pricingSource).toBe("price-unavailable");
     expectRejected(altDiffSkuRes);
+  });
+
+  test("13. Stage 3D-0: Gemstone eligibility & prod-r02 block unpriced gemstone/Polki items while preserving pure-diamond & plain-gold pricing", async ({
+    page,
+  }) => {
+    // 1. Direct resolver checks: prod-r02 (Polki Diamond without spec), prod-e07/prod-b05 (Sapphire + VVS-EF),
+    //    and non-diamond gemstone items (Ruby, Emerald, Pearl) must be price-unavailable
+    const blockedSlugs = [
+      "rani-sahiba-heritage-polki-ring", // prod-r02
+      "sapphire-twinkle-earrings", // prod-e07 (Sapphire + VVS-EF)
+      "iris-sapphire-accent-bracelet", // prod-b05 (Sapphire + VVS-EF)
+      "virasat-classic-kundan-band", // prod-r03 (Ruby)
+      "iris-emerald-drop-earrings", // prod-e03 (Emerald + FG-SI)
+      "rani-sahiba-heritage-polki-choker", // prod-n01 (Pearl)
+      "rani-sahiba-emerald-choker", // prod-n09 (Emerald standalone)
+    ];
+
+    for (const slug of blockedSlugs) {
+      const detail = getProductDetailBySlug(slug)!;
+      expect(detail).toBeDefined();
+      const pricing = resolveVariantPricing(detail, detail.variants[0]);
+      expect(pricing.pricingSource, slug).toBe("price-unavailable");
+      expect(pricing.isPurchasable, slug).toBe(false);
+      expect(pricing.sellingPricePreGst, slug).toBeNull();
+      expect(pricing.totalWithGst, slug).toBeNull();
+    }
+
+    // Pure-diamond VVS-EF (prod-e01) and plain gold (prod-r06) remain purchasable
+    const studDetail = getProductDetailBySlug("noor-solitaire-stud-earrings")!;
+    const studPricing = resolveVariantPricing(studDetail, studDetail.variants[0]);
+    expect(studPricing.pricingSource).toBe("catalogue-vvs-ef-default");
+    expect(studPricing.isPurchasable).toBe(true);
+    expect(studPricing.sellingPricePreGst).toBe(48500);
+
+    const plainGoldDetail = getProductDetailBySlug("daily-grace-minimalist-gold-band")!;
+    const plainGoldPricing = resolveVariantPricing(
+      plainGoldDetail,
+      plainGoldDetail.variants[0],
+      { metal: "Yellow Gold", purity: "14 KT", ringSize: 12 }
+    );
+    expect(plainGoldPricing.pricingSource).toBe("formula");
+    expect(plainGoldPricing.isPurchasable).toBe(true);
+
+    // Invalid negative, non-finite, or omitted gemstone valuation must throw in calculatePriceBreakup
+    expect(() => calculatePriceBreakup(plainGoldDetail.variants[0], 12, -100)).toThrow(
+      /Invalid synthetic gemstone value/
+    );
+    expect(() => calculatePriceBreakup(plainGoldDetail.variants[0], 12, Number.NaN)).toThrow(
+      /Invalid synthetic gemstone value/
+    );
+    expect(() => calculatePriceBreakup(plainGoldDetail.variants[0], 12)).toThrow(
+      /Gemstone valuation was omitted/
+    );
+
+    const emeraldDetail = getProductDetailBySlug("rani-sahiba-emerald-choker")!;
+    const polkiDetail = getProductDetailBySlug("rani-sahiba-heritage-polki-ring")!;
+    const ratedDiamondDetail = getProductDetailBySlug("noor-celestial-diamond-band")!;
+
+    expect(() => calculatePriceBreakup(emeraldDetail.variants[0])).toThrow(
+      /Gemstone valuation was omitted/
+    );
+    expect(() =>
+      calculatePriceBreakup(emeraldDetail.variants[0], undefined, { gemstone: "Emerald" })
+    ).toThrow(/Gemstone valuation is required for Emerald/);
+    expect(() =>
+      calculatePriceBreakup(emeraldDetail.variants[0], undefined, {
+        gemstone: "Emerald",
+        gemstoneValue: 0,
+      })
+    ).toThrow(/Verified non-zero gemstone valuation is required for Emerald/);
+    expect(() =>
+      calculatePriceBreakup(polkiDetail.variants[0], 12, { gemstone: "Diamond" })
+    ).toThrow(/Verified diamond grade and carat weight are required/);
+
+    // Explicit non-gemstone ("None") and rated "Diamond" classifications succeed with gemstoneValue 0
+    const noneBreakup = calculatePriceBreakup(plainGoldDetail.variants[0], 12, {
+      gemstone: "None",
+    });
+    expect(noneBreakup.gemstoneValue).toBe(0);
+    expect(noneBreakup.subtotal).toBeGreaterThan(0);
+
+    const diamondBreakup = calculatePriceBreakup(ratedDiamondDetail.variants[0], 12, {
+      gemstone: "Diamond",
+    });
+    expect(diamondBreakup.gemstoneValue).toBe(0);
+    expect(diamondBreakup.diamondValue).toBeGreaterThan(0);
+
+    // Unclassified product (gemstone: undefined) is rejected by resolveVariantPricing
+    const unclassifiedPricing = resolveVariantPricing(
+      { ...plainGoldDetail, gemstone: undefined },
+      plainGoldDetail.variants[0],
+      { metal: "Yellow Gold", purity: "14 KT", ringSize: 12 }
+    );
+    expect(unclassifiedPricing.pricingSource).toBe("price-unavailable");
+    expect(unclassifiedPricing.isPurchasable).toBe(false);
+
+    // 2. PDP & Cart boundary checks for prod-r02 and prod-e07
+    await page.goto("/product/rani-sahiba-heritage-polki-ring");
+    await expect(page.getByTestId("pdp-selling-price")).toHaveText("Pricing Unavailable");
+    await expect(page.getByTestId("pdp-add-to-bag-button")).toBeDisabled();
+    await expect(page.getByTestId("pdp-wishlist-button")).toBeEnabled();
+
+    await page.goto("/product/sapphire-twinkle-earrings");
+    await expect(page.getByTestId("pdp-selling-price")).toHaveText("Pricing Unavailable");
+    await expect(page.getByTestId("pdp-add-to-bag-button")).toBeDisabled();
+
+    await page.waitForFunction(() => window.__CARATCRAFT_CART__?.isHydrated);
+    const prodR02 = SYNTHETIC_CATALOGUE_PRODUCTS.find((p) => p.id === "prod-r02")!;
+    const prodE07 = SYNTHETIC_CATALOGUE_PRODUCTS.find((p) => p.id === "prod-e07")!;
+    const prodB05 = SYNTHETIC_CATALOGUE_PRODUCTS.find((p) => p.id === "prod-b05")!;
+
+    const cartResults = await page.evaluate(
+      ({ r02, e07, b05 }) => ({
+        r02: window.__CARATCRAFT_CART__?.addToCart(
+          r02,
+          { metal: "Yellow Gold", purity: "22 KT", ringSize: 12 },
+          1
+        ),
+        e07: window.__CARATCRAFT_CART__?.addToCart(
+          e07,
+          { metal: "Platinum", purity: "18 KT", diamondQuality: "VVS-EF" },
+          1
+        ),
+        b05: window.__CARATCRAFT_CART__?.addToCart(
+          b05,
+          { metal: "Platinum", purity: "18 KT", diamondQuality: "VVS-EF" },
+          1
+        ),
+      }),
+      { r02: prodR02, e07: prodE07, b05: prodB05 }
+    );
+
+    expect(cartResults.r02?.success).toBe(false);
+    expect(cartResults.e07?.success).toBe(false);
+    expect(cartResults.b05?.success).toBe(false);
+  });
+
+  test("14. Stage 3D-0: Unavailable/unpriced products remain in Wishlist with 'Price Unavailable' and disabled Bag transfer", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.evaluate(() => {
+      window.localStorage.removeItem("caratcraft_wishlist_v1");
+      window.localStorage.removeItem("caratcraft_cart_v1");
+    });
+
+    // Save prod-r02 and prod-e07 to Wishlist from their PDPs
+    await page.goto("/product/rani-sahiba-heritage-polki-ring");
+    await page.getByTestId("pdp-wishlist-button").click();
+    await page.getByTestId("feedback-modal-close-button").click();
+
+    await page.goto("/product/sapphire-twinkle-earrings");
+    await page.getByTestId("pdp-wishlist-button").click();
+    await page.getByTestId("feedback-modal-close-button").click();
+
+    await page.goto("/wishlist");
+    await expect(page.getByTestId("wishlist-grid").locator("article")).toHaveCount(2);
+
+    // Both remain in wishlist, display "Price Unavailable", and disable Add to Bag
+    await expect(page.getByTestId("wishlist-card-prod-r02")).toBeVisible();
+    await expect(page.getByTestId("wishlist-price-prod-r02")).toHaveText("Price Unavailable");
+    await expect(page.getByTestId("wishlist-add-to-bag-btn-prod-r02")).toBeDisabled();
+    await expect(page.getByTestId("wishlist-add-to-bag-btn-prod-r02")).toContainText("Unavailable");
+
+    await expect(page.getByTestId("wishlist-card-prod-e07")).toBeVisible();
+    await expect(page.getByTestId("wishlist-price-prod-e07")).toHaveText("Price Unavailable");
+    await expect(page.getByTestId("wishlist-add-to-bag-btn-prod-e07")).toBeDisabled();
+    await expect(page.getByTestId("wishlist-add-to-bag-btn-prod-e07")).toContainText("Unavailable");
+  });
+
+  test("15. Stage 3D-0: JJ-ORD-2940 preserves ₹1,15,200 total with 'Not recorded' line prices and reorder blocks ineligible items", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem("caratcraft_newsletter_modal_seen", "1");
+    });
+
+    // 1. Homepage MyOrdersSection preserves ₹1,15,200 total and shows "Not recorded" for JJ-ORD-2940 items
+    await page.goto("/");
+    await page.evaluate(() => window.localStorage.removeItem("caratcraft_cart_v1"));
+
+    await expect(page.getByTestId("my-orders-total-JJ-ORD-2940")).toContainText("₹1,15,200");
+    await expect(page.getByTestId("my-orders-items-JJ-ORD-2940")).toContainText("Not recorded");
+    await expect(page.getByTestId("my-orders-items-JJ-ORD-2940")).not.toContainText("₹48,500");
+    await expect(page.getByTestId("my-orders-items-JJ-ORD-2940")).not.toContainText("₹2,45,000");
+
+    // Expand JJ-ORD-2940 details
+    await page.getByTestId("my-orders-toggle-JJ-ORD-2940").click();
+    await expect(page.getByTestId("my-orders-expanded-subtotal-JJ-ORD-2940-prod-e01")).toHaveText(
+      "Not recorded"
+    );
+    await expect(page.getByTestId("my-orders-expanded-subtotal-JJ-ORD-2940-prod-n01")).toHaveText(
+      "Not recorded"
+    );
+
+    // JJ-ORD-2089 (prod-r02 + prod-r04) & JJ-ORD-3115 (prod-r03 only) reorder gating
+    await expect(page.getByTestId("my-orders-reorder-JJ-ORD-3115")).toBeDisabled();
+    await expect(page.getByTestId("my-orders-reorder-JJ-ORD-3115")).toContainText("Unavailable");
+
+    await page.getByTestId("my-orders-toggle-JJ-ORD-2089").click();
+    await expect(page.getByTestId("my-orders-expanded-add-JJ-ORD-2089-prod-r02")).toBeDisabled();
+    await expect(page.getByTestId("my-orders-expanded-add-JJ-ORD-2089-prod-r02")).toContainText(
+      "Unavailable"
+    );
+
+    // Partial order reorder on JJ-ORD-1042 (prod-r01 eligible + prod-e02 Pearl blocked) adds ONLY prod-r01
+    await page.getByTestId("my-orders-reorder-JJ-ORD-1042").click();
+    const cartAfterPartialReorder = await page.evaluate(() =>
+      JSON.parse(window.localStorage.getItem("caratcraft_cart_v1") || "{}")
+    );
+    expect(cartAfterPartialReorder.items).toHaveLength(1);
+    expect(cartAfterPartialReorder.items[0].productId).toBe("prod-r01");
+
+    // 2. /orders route shows ₹1,15,200 total and "Not recorded" for JJ-ORD-2940 items
+    await page.goto("/orders");
+    const ord2940Block = page.locator("div.p-6", { hasText: "JJ-ORD-2940" });
+    await expect(ord2940Block).toContainText("₹1,15,200");
+    await ord2940Block.getByRole("button", { name: /View 2 Items/i }).click();
+    await expect(ord2940Block).toContainText("Not recorded");
+
+    // 3. Homepage /#track-order section preserves ₹1,15,200 for JJ-ORD-2940
+    await page.goto("/?order=JJ-ORD-2940#track-order");
+    await expect(page.getByTestId("track-order-result")).toContainText("JJ-ORD-2940");
+    await expect(page.getByTestId("track-order-result")).toContainText("₹1,15,200");
+  });
+
+  test("16. Stage 3D-0: Stored blocked/tampered cart items hard-disable checkout until removed and totals recalculate", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.waitForFunction(() => window.__CARATCRAFT_CART__?.isHydrated);
+
+    // Seed localStorage cart with 1 valid item (prod-r01) + 1 newly blocked item (prod-r02) + 1 forged productId item
+    await page.evaluate(() => {
+      const envelope = {
+        schemaVersion: 1,
+        updatedAt: new Date().toISOString(),
+        items: [
+          {
+            lineItemKey: "prod-r01__yellow-gold__18-kt__fg-si__12",
+            productId: "prod-r01",
+            productSlug: "noor-celestial-diamond-band",
+            sku: "JJ-RG-101-18KY-FGSI",
+            variantId: "var-yg-18k-fgsi",
+            title: "Noor Celestial Diamond Band",
+            category: "rings",
+            primaryImage: "/jawedjeweller/assets/products/prod-r01-pedestal.webp",
+            configuration: {
+              metal: "Yellow Gold",
+              purity: "18 KT",
+              diamondQuality: "FG-SI",
+              ringSize: 12,
+            },
+            unitPriceSnapshot: 47460,
+            retailPriceSnapshot: 42000,
+            quantity: 1,
+            addedAt: new Date().toISOString(),
+          },
+          {
+            lineItemKey: "prod-r02__yellow-gold__22-kt__none__12",
+            productId: "prod-r02",
+            productSlug: "rani-sahiba-heritage-polki-ring",
+            sku: "JJ-RG-102-DEF",
+            variantId: "var-prod-r02-default",
+            title: "Rani Sahiba Heritage Polki Ring",
+            category: "rings",
+            primaryImage: "/jawedjeweller/assets/products/prod-r02-pedestal.webp",
+            configuration: {
+              metal: "Yellow Gold",
+              purity: "22 KT",
+              ringSize: 12,
+            },
+            unitPriceSnapshot: 73704,
+            retailPriceSnapshot: 85000,
+            quantity: 1,
+            addedAt: new Date().toISOString(),
+          },
+          {
+            lineItemKey: "prod-forged__yellow-gold__18-kt__fg-si__12",
+            productId: "prod-forged-mismatch",
+            productSlug: "noor-celestial-diamond-band",
+            title: "Forged Identity Band",
+            category: "rings",
+            primaryImage: "/jawedjeweller/assets/products/prod-r01-pedestal.webp",
+            configuration: {
+              metal: "Yellow Gold",
+              purity: "18 KT",
+              diamondQuality: "FG-SI",
+              ringSize: 12,
+            },
+            unitPriceSnapshot: 1000,
+            retailPriceSnapshot: 1000,
+            quantity: 1,
+            addedAt: new Date().toISOString(),
+          },
+        ],
+      };
+      window.localStorage.setItem("caratcraft_cart_v1", JSON.stringify(envelope));
+    });
+
+    await page.goto("/bag");
+    await expect(page.getByTestId("bag-items-list")).toBeVisible();
+
+    // Unavailable items show alert, disabled steppers, and hard-disable checkout
+    await expect(page.getByTestId("item-unavailable-alert")).toHaveCount(2);
+    await expect(page.getByTestId("qty-increase-prod-r02__yellow-gold__22-kt__none__12")).toBeDisabled();
+    await expect(page.getByTestId("qty-decrease-prod-r02__yellow-gold__22-kt__none__12")).toBeDisabled();
+    await expect(page.getByTestId("bag-unavailable-checkout-notice")).toBeVisible();
+    await expect(page.getByTestId("btn-proceed-checkout")).toBeDisabled();
+
+    // Summary subtotal includes only valid prod-r01 (₹47,460)
+    await expect(page.getByTestId("summary-subtotal")).toHaveText("₹47,460");
+
+    // Remove first unavailable item -> checkout STILL disabled while second unavailable item remains
+    await page.getByTestId("cart-item-remove-prod-r02__yellow-gold__22-kt__none__12").click();
+    await expect(page.getByTestId("btn-proceed-checkout")).toBeDisabled();
+
+    // Remove second unavailable item -> checkout re-enables and totals recalculate cleanly
+    await page.getByTestId("cart-item-remove-prod-forged__yellow-gold__18-kt__fg-si__12").click();
+    await expect(page.getByTestId("bag-unavailable-checkout-notice")).toHaveCount(0);
+    await expect(page.getByTestId("summary-subtotal")).toHaveText("₹47,460");
+    await expect(page.getByTestId("btn-proceed-checkout")).toBeEnabled();
+
+    await page.getByTestId("btn-proceed-checkout").click();
+    await expect(page.getByTestId("demo-checkout-dialog")).toBeVisible();
+  });
+
+  test("17. Stage 3D-2A: Historical order snapshots stay isolated from catalogue mutations and missing IDs", () => {
+    // 1. All 5 historical orders preserve expected totals & JJ-ORD-2718 matches authoritative owner decision
+    const byOrder = Object.fromEntries(
+      PREVIOUS_PURCHASE_ORDERS.map((o) => [o.orderNumber, o])
+    );
+
+    expect(byOrder["JJ-ORD-1042"].totalAmount).toBe(138419);
+    expect(byOrder["JJ-ORD-2089"].totalAmount).toBe(138500);
+    expect(byOrder["JJ-ORD-3115"].totalAmount).toBe(99600);
+    expect(byOrder["JJ-ORD-2940"].totalAmount).toBe(115200);
+    expect(byOrder["JJ-ORD-2940"].items.map((i) => i.unitPrice)).toEqual([null, null]);
+
+    expect(byOrder["JJ-ORD-2718"].totalAmount).toBe(148200);
+    expect(byOrder["JJ-ORD-2718"].items).toHaveLength(2);
+    expect(byOrder["JJ-ORD-2718"].items[0]).toMatchObject({
+      productId: "prod-b01",
+      title: "Noor Classic Diamond Tennis Bracelet",
+      sku: "JJ-BR-401",
+      specification: "18 KT White Gold · Diamond · 8.5g",
+      huidCode: "HUID-19W5C7",
+      unitPrice: 94600,
+    });
+    expect(byOrder["JJ-ORD-2718"].items[1]).toMatchObject({
+      productId: "prod-e03",
+      title: "Iris Emerald Drop Earrings",
+      sku: "JJ-ER-203",
+      specification: "18 KT Rose Gold · Emerald · 4.8g",
+      huidCode: "HUID-19W5C9",
+      unitPrice: 53600,
+    });
+
+    // TrackOrderSection alignment for JJ-ORD-2718 without altering other SAMPLE_ORDERS
+    expect(SAMPLE_ORDERS["JJ-ORD-2718"].amountFormatted).toBe("₹1,48,200");
+    expect(SAMPLE_ORDERS["JJ-ORD-2718"].itemName).toContain("Noor Classic Diamond Tennis Bracelet");
+    expect(SAMPLE_ORDERS["JJ-ORD-2718"].itemName).toContain("Iris Emerald Drop Earrings");
+    expect(SAMPLE_ORDERS["JJ-ORD-2718"].itemSpec).toContain("HUID-19W5C7");
+    expect(SAMPLE_ORDERS["JJ-ORD-2718"].itemSpec).toContain("HUID-19W5C9");
+    expect(SAMPLE_ORDERS["JJ-ORD-2718"].itemSpec).not.toContain("22KT");
+    expect(SAMPLE_ORDERS["JJ-ORD-2940"].amountFormatted).toBe("₹1,15,200");
+    expect(SAMPLE_ORDERS["JJ-ORD-1042"].amountFormatted).toBe("₹73,619");
+    expect(SAMPLE_ORDERS["JJ-ORD-3115"].amountFormatted).toBe("₹49,800");
+
+    // 2. Snapshot creation preserves frozen display fields even when live catalogue is mutated or missing IDs
+    const mutatedCatalogue = SYNTHETIC_CATALOGUE_PRODUCTS.filter(
+      (p) => p.id !== "prod-e03"
+    ).map((p) =>
+      p.id === "prod-b01"
+        ? {
+            ...p,
+            title: "Mutated Live Bracelet Title",
+            sku: "MUTATED-SKU-999",
+            metal: "Yellow Gold" as const,
+            purity: "22 KT" as const,
+            weightGrams: 99.9,
+            price: 999999,
+          }
+        : p
+    );
+
+    const frozenB01 = createHistoricalOrderLineItem(
+      {
+        productId: "prod-b01",
+        slug: "noor-classic-diamond-tennis-bracelet",
+        title: "Noor Classic Diamond Tennis Bracelet",
+        sku: "JJ-BR-401",
+        specification: "18 KT White Gold · Diamond · 8.5g",
+        huidCode: "HUID-19W5C7",
+        quantity: 1,
+        unitPrice: 94600,
+        imageSrc: "/jawedjeweller/assets/products/prod-b01.webp",
+        imageAlt: "Noor Classic Diamond Tennis Bracelet in 18KT White Gold",
+      },
+      mutatedCatalogue
+    );
+
+    expect(frozenB01.title).toBe("Noor Classic Diamond Tennis Bracelet");
+    expect(frozenB01.sku).toBe("JJ-BR-401");
+    expect(frozenB01.specification).toBe("18 KT White Gold · Diamond · 8.5g");
+    expect(frozenB01.unitPrice).toBe(94600);
+    expect(frozenB01.catalogueProduct?.id).toBe("prod-b01");
+
+    const frozenMissingE03 = createHistoricalOrderLineItem(
+      {
+        productId: "prod-e03",
+        slug: "iris-emerald-drop-earrings",
+        title: "Iris Emerald Drop Earrings",
+        sku: "JJ-ER-203",
+        specification: "18 KT Rose Gold · Emerald · 4.8g",
+        huidCode: "HUID-19W5C9",
+        quantity: 1,
+        unitPrice: 53600,
+        imageSrc: "/jawedjeweller/assets/products/prod-e03.webp",
+        imageAlt: "Iris Emerald Drop Earrings in 18KT Rose Gold",
+      },
+      mutatedCatalogue
+    );
+
+    expect(frozenMissingE03.title).toBe("Iris Emerald Drop Earrings");
+    expect(frozenMissingE03.sku).toBe("JJ-ER-203");
+    expect(frozenMissingE03.specification).toBe("18 KT Rose Gold · Emerald · 4.8g");
+    expect(frozenMissingE03.unitPrice).toBe(53600);
+    expect(frozenMissingE03.catalogueProduct).toBeUndefined();
+    expect(resolveExactCatalogueProductById("prod-e03", mutatedCatalogue)).toBeUndefined();
+
+    const missingReorderConfig = resolveOrderItemDefaultConfiguration(
+      frozenMissingE03,
+      mutatedCatalogue
+    );
+    expect(missingReorderConfig.isAvailable).toBe(false);
+    expect(missingReorderConfig.isPurchasable).toBe(false);
+
+    // 3. Existing cached catalogueProduct association on a historical item must NOT override supplied current catalogue
+    const cachedR01 = createHistoricalOrderLineItem({
+      productId: "prod-r01",
+      slug: "noor-celestial-diamond-band",
+      title: "Noor Celestial Diamond Band",
+      sku: "JJ-RG-101",
+      specification: "18 KT Yellow Gold · Diamond · 3.2g",
+      huidCode: "HUID-84K9M2",
+      quantity: 1,
+      unitPrice: 73619,
+      imageSrc: "/jawedjeweller/assets/products/prod-r01.webp",
+      imageAlt: "Noor Celestial Diamond Band in 18KT Yellow Gold",
+    });
+    expect(cachedR01.catalogueProduct?.id).toBe("prod-r01");
+    expect(cachedR01.catalogueProduct?.inStock).toBe(true);
+
+    const updatedCatalogueWithChangedProdR01 = SYNTHETIC_CATALOGUE_PRODUCTS.map((p) =>
+      p.id === "prod-r01"
+        ? {
+            ...p,
+            slug: "daily-grace-minimalist-gold-band",
+            title: "Updated Plain Band",
+            purity: "14 KT" as const,
+            gemstone: "None" as const,
+            diamondSpec: undefined,
+          }
+        : p
+    );
+    const resolvedFromCurrentCatalogue = resolveOrderItemDefaultConfiguration(
+      cachedR01,
+      updatedCatalogueWithChangedProdR01
+    );
+    expect(resolvedFromCurrentCatalogue.isAvailable).toBe(true);
+    expect(resolvedFromCurrentCatalogue.isPurchasable).toBe(true);
+    expect(resolvedFromCurrentCatalogue.detail?.slug).toBe("daily-grace-minimalist-gold-band");
+    expect(resolvedFromCurrentCatalogue.configuration?.purity).toBe("14 KT");
+    expect(resolvedFromCurrentCatalogue.configuration?.diamondQuality).toBeUndefined();
+
+    const catalogueWithOutOfStockProdR01 = SYNTHETIC_CATALOGUE_PRODUCTS.map((p) =>
+      p.id === "prod-r01" ? { ...p, inStock: false } : p
+    );
+    const outOfStockReorderConfig = resolveOrderItemDefaultConfiguration(
+      cachedR01,
+      catalogueWithOutOfStockProdR01
+    );
+    expect(outOfStockReorderConfig.isAvailable).toBe(false);
+    expect(outOfStockReorderConfig.isPurchasable).toBe(false);
+
+    const catalogueMissingProdR01 = SYNTHETIC_CATALOGUE_PRODUCTS.filter(
+      (p) => p.id !== "prod-r01"
+    );
+    const missingCachedReorderConfig = resolveOrderItemDefaultConfiguration(
+      cachedR01,
+      catalogueMissingProdR01
+    );
+    expect(missingCachedReorderConfig.isAvailable).toBe(false);
+    expect(missingCachedReorderConfig.isPurchasable).toBe(false);
+  });
+
+  test("18. Stage 3D-2A: JJ-ORD-2718 aligns across orders & tracking, preserves unchanged orders, and reorders prod-b01 at canonical ₹1,45,000", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem("caratcraft_newsletter_modal_seen", "1");
+    });
+
+    // 1. Homepage MyOrdersSection: JJ-ORD-2718 + preserved JJ-ORD-2940, JJ-ORD-1042, JJ-ORD-3115
+    await page.goto("/");
+    await page.evaluate(() => window.localStorage.removeItem("caratcraft_cart_v1"));
+
+    await expect(page.getByTestId("my-orders-total-JJ-ORD-2718")).toContainText("₹1,48,200");
+    await expect(page.getByTestId("my-orders-items-JJ-ORD-2718")).toContainText(
+      "Noor Classic Diamond Tennis Bracelet"
+    );
+    await expect(page.getByTestId("my-orders-items-JJ-ORD-2718")).toContainText("₹94,600");
+    await expect(page.getByTestId("my-orders-items-JJ-ORD-2718")).toContainText(
+      "Iris Emerald Drop Earrings"
+    );
+    await expect(page.getByTestId("my-orders-items-JJ-ORD-2718")).toContainText("₹53,600");
+
+    await expect(page.getByTestId("my-orders-total-JJ-ORD-2940")).toContainText("₹1,15,200");
+    await expect(page.getByTestId("my-orders-items-JJ-ORD-2940")).toContainText("Not recorded");
+    await expect(page.getByTestId("my-orders-total-JJ-ORD-1042")).toContainText("₹1,38,419");
+    await expect(page.getByTestId("my-orders-total-JJ-ORD-3115")).toContainText("₹99,600");
+
+    // Expand JJ-ORD-2718 breakdown
+    await page.getByTestId("my-orders-toggle-JJ-ORD-2718").click();
+    await expect(page.getByTestId("my-orders-expanded-item-JJ-ORD-2718-prod-b01")).toContainText(
+      "JJ-BR-401"
+    );
+    await expect(page.getByTestId("my-orders-expanded-item-JJ-ORD-2718-prod-b01")).toContainText(
+      "HUID-19W5C7"
+    );
+    await expect(
+      page.getByTestId("my-orders-expanded-subtotal-JJ-ORD-2718-prod-b01")
+    ).toHaveText("₹94,600");
+
+    await expect(page.getByTestId("my-orders-expanded-item-JJ-ORD-2718-prod-e03")).toContainText(
+      "JJ-ER-203"
+    );
+    await expect(page.getByTestId("my-orders-expanded-item-JJ-ORD-2718-prod-e03")).toContainText(
+      "HUID-19W5C9"
+    );
+    await expect(
+      page.getByTestId("my-orders-expanded-subtotal-JJ-ORD-2718-prod-e03")
+    ).toHaveText("₹53,600");
+
+    // Reorder gating: prod-e03 (Emerald) unavailable; prod-b01 adds ONLY prod-b01 at canonical ₹1,45,000
+    await expect(page.getByTestId("my-orders-expanded-add-JJ-ORD-2718-prod-e03")).toBeDisabled();
+    await expect(page.getByTestId("my-orders-expanded-add-JJ-ORD-2718-prod-e03")).toContainText(
+      "Unavailable"
+    );
+    await expect(page.getByTestId("my-orders-expanded-add-JJ-ORD-2718-prod-b01")).toBeEnabled();
+
+    await page.getByTestId("my-orders-reorder-JJ-ORD-2718").click();
+    const cartAfterHomeReorder = await page.evaluate(() =>
+      JSON.parse(window.localStorage.getItem("caratcraft_cart_v1") || "{}")
+    );
+    expect(cartAfterHomeReorder.items).toHaveLength(1);
+    expect(cartAfterHomeReorder.items[0].productId).toBe("prod-b01");
+    expect(cartAfterHomeReorder.items[0].unitPriceSnapshot).toBe(145000);
+    expect(cartAfterHomeReorder.items[0].unitPriceSnapshot).not.toBe(94600);
+    expect(cartAfterHomeReorder.items[0].unitPriceSnapshot).not.toBe(53600);
+
+    // 2. /orders route: verify JJ-ORD-2718 display and item reorder canonical pricing
+    await page.goto("/orders");
+    await page.evaluate(() => window.localStorage.removeItem("caratcraft_cart_v1"));
+    const ord2718Block = page.locator("div.divide-y > div.p-6", { hasText: "JJ-ORD-2718" });
+    await expect(ord2718Block).toContainText("₹1,48,200");
+    await ord2718Block.getByRole("button", { name: /View 2 Items/i }).click();
+    await expect(ord2718Block).toContainText("Noor Classic Diamond Tennis Bracelet");
+    await expect(ord2718Block).toContainText("JJ-BR-401");
+    await expect(ord2718Block).toContainText("HUID-19W5C7");
+    await expect(ord2718Block).toContainText("₹94,600");
+    await expect(ord2718Block).toContainText("Iris Emerald Drop Earrings");
+    await expect(ord2718Block).toContainText("JJ-ER-203");
+    await expect(ord2718Block).toContainText("HUID-19W5C9");
+    await expect(ord2718Block).toContainText("₹53,600");
+    await expect(ord2718Block.getByRole("button", { name: "Unavailable" })).toBeDisabled();
+    await ord2718Block.getByRole("button", { name: "Reorder Item" }).click();
+
+    const cartAfterOrdersReorder = await page.evaluate(() =>
+      JSON.parse(window.localStorage.getItem("caratcraft_cart_v1") || "{}")
+    );
+    expect(cartAfterOrdersReorder.items).toHaveLength(1);
+    expect(cartAfterOrdersReorder.items[0].productId).toBe("prod-b01");
+    expect(cartAfterOrdersReorder.items[0].unitPriceSnapshot).toBe(145000);
+
+    // 3. Homepage /?order=JJ-ORD-2718#track-order aligns with JJ-ORD-2718
+    await page.goto("/?order=JJ-ORD-2718#track-order");
+    const trackResult = page.getByTestId("track-order-result");
+    await expect(trackResult).toContainText("JJ-ORD-2718");
+    await expect(trackResult).toContainText("Noor Classic Diamond Tennis Bracelet");
+    await expect(trackResult).toContainText("Iris Emerald Drop Earrings");
+    await expect(trackResult).toContainText("₹1,48,200");
+    await expect(trackResult).toContainText("HUID-19W5C7");
+    await expect(trackResult).toContainText("HUID-19W5C9");
+    await expect(trackResult).not.toContainText("22KT");
+    await expect(trackResult).not.toContainText("₹94,600");
+
+    // 4. Dedicated /track-order?order=JJ-ORD-2718 aligns with JJ-ORD-2718
+    await page.goto("/track-order?order=JJ-ORD-2718");
+    await expect(page.locator("main")).toContainText("JJ-ORD-2718");
+    await expect(page.locator("main")).toContainText(
+      "Noor Classic Diamond Tennis Bracelet & Iris Emerald Drop Earrings"
+    );
+    await expect(page.locator("main")).toContainText("HUID-19W5C7");
+    await expect(page.locator("main")).toContainText("HUID-19W5C9");
+    await expect(page.locator("main")).not.toContainText("22KT");
+
+    // 5. Preserved tracking entries remain unchanged
+    await page.goto("/?order=JJ-ORD-1042#track-order");
+    await expect(trackResult).toContainText("Noor Celestial Diamond Band");
+    await expect(trackResult).toContainText("₹73,619");
+
+    await page.goto("/?order=JJ-ORD-3115#track-order");
+    await expect(trackResult).toContainText("Virasat Classic Kundan Band");
+    await expect(trackResult).toContainText("₹49,800");
   });
 });

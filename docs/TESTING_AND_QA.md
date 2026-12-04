@@ -531,6 +531,36 @@ Executed on 29 November 2026 via Playwright against the local Cloudflare Workers
   - `npm run build`: PASSED (clean production build).
   - Playwright Regression Suite: 416 passed, 18 skipped, 0 failed.
 
+---
+
+## 14. Live Functional Audit Summary (2026-12-03)
+
+Executed a read-only, evidence-based functional audit against the deployed demonstration site at `https://lab.jawed.co.in/jawedjeweller/` across Desktop (`1440×900`, `1366×768`), Tablet (`768×1024`), and Mobile (`390×844`, `375×812`) viewports. Full defect register, reproduction steps, console/network logs, and screenshot evidence are documented in `docs/LIVE_FUNCTIONAL_AUDIT.md`.
+
+### Audit Coverage & Results Summary
+
+| Module | Attempted | Pass | Fail | Blocked | Not Tested |
+|---|---:|---:|---:|---:|---:|
+| **A. Global Navigation** | 15 | 13 | 2 | 0 | 0 |
+| **B. Homepage** | 14 | 10 | 4 | 0 | 0 |
+| **C. Catalogue** | 12 | 10 | 1 | 0 | 1 |
+| **D. Product Detail Pages** | 12 | 9 | 3 | 0 | 0 |
+| **E. Wishlist & Shopping Bag** | 10 | 8 | 2 | 0 | 0 |
+| **F. Customer-Facing Pages** | 8 | 5 | 3 | 0 | 0 |
+| **G. Business Hub** | 11 | 2 | 9 | 0 | 0 |
+| **H. Technical & Responsive** | 12 | 6 | 6 | 0 | 0 |
+| **Total** | **94** | **63** | **30** | **0** | **1** |
+
+- **Severity Breakdown:** **0 P0** | **4 P1** | **8 P2** | **5 P3** (**17 unique defects**).
+- **Key P1 Findings:**
+  1. `DEF-001` (P1): Uncaught `Minified React error #418` hydration mismatch across all HTML routes (`entry.client-CTgrq-pr.js:8`).
+  2. `DEF-002` (P1): Homepage Featured Products `Compare` & `Add to Cart` bind mismatched SKUs/prices vs card display.
+  3. `DEF-003` (P1): Catalogue/Wishlist card prices and default diamond grades (`VVS-EF`) diverge from Quick Customisation, PDP, and Shopping Bag (`FG-SI`).
+  4. `DEF-004` (P1): Business Hub `Catalogue`, `Enquiries`, `Appointments`, `Showrooms`, and `Reports` tabs are inert `<span>` placeholders, and `Customers`, `Follow-ups`, and `Orders` modules are absent (`/business-hub/*` returns `404`).
+- **Key P2/P3 Findings:** Client prefetch `503` responses & CSP `beacon.min.js` block (`DEF-005`), mobile `375×812` Bag/Mini-Cart `+` stepper clipping (`DEF-006`), tablet `768×1024` wrapped `342px` header (`DEF-007`), non-sticky header (`DEF-008`), Earrings/Necklaces PDPs showing Rings in Related Products (`DEF-009`), PDP unavailable variant price fallback & static Technical Specs (`DEF-010`), `/track-order/:orderNumber` ignoring path params (`DEF-011`), Business Hub KPI mismatch (`DEF-012`), floating `Chat with Us` / `Back to Top` overlap & mobile header truncation (`DEF-013`, `DEF-014`), `/orders` & `/track-order` copy/badge polish (`DEF-015`), non-persisted loyalty redemption balance (`DEF-016`), and duplicate `<h1>` on `/design-system` (`DEF-017`).
+- **Scope Compliance:** Audit-only execution; zero application source code, dependencies, or configurations modified; zero external enquiries or persistent business mutations submitted.
+
+
 
 
 

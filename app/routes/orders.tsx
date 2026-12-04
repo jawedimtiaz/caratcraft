@@ -7,6 +7,8 @@ import { Footer } from "~/components/layout/Footer";
 import { SeoHead } from "~/components/layout/SeoHead";
 import {
   PREVIOUS_PURCHASE_ORDERS,
+  resolveExactCatalogueProductById,
+  resolveOrderItemDefaultConfiguration,
   type PreviousPurchaseOrder,
   type OrderedJewelleryLineItem,
   type OrderStatusFilter,
@@ -17,7 +19,6 @@ import { LoyaltyTierBadge } from "~/components/home/LoyaltyTierBadge";
 import { LoyaltyTierProgressBar } from "~/components/home/LoyaltyTierProgressBar";
 import { useCart } from "~/context/cart-context";
 import { useCartUI } from "~/context/cart-ui-context";
-import { resolveDefaultProductConfiguration } from "~/data/product-detail";
 
 type SortField = "date" | "total" | "orderNumber";
 type SortDirection = "asc" | "desc";
@@ -109,12 +110,16 @@ export default function OrderHistoryRoute({ loaderData }: { loaderData: { canoni
 
   const handleReorderItem = (order: PreviousPurchaseOrder, item: OrderedJewelleryLineItem) => {
     const key = `${order.orderNumber}-${item.productId}`;
-    const resolvedDefault = resolveDefaultProductConfiguration(item.catalogueProduct);
-    if (!resolvedDefault.isPurchasable || !resolvedDefault.configuration) {
+    const exactProduct = resolveExactCatalogueProductById(item.productId);
+    const resolvedDefault = resolveOrderItemDefaultConfiguration(item);
+    if (!exactProduct || !resolvedDefault.isPurchasable || !resolvedDefault.configuration) {
       return;
     }
 
-    addToCart(item.catalogueProduct, resolvedDefault.configuration, 1);
+    const res = addToCart(exactProduct, resolvedDefault.configuration, 1);
+    if (!res.success) {
+      return;
+    }
     setReorderedItemKeys((prev) => ({ ...prev, [key]: true }));
     openMiniCart();
 
@@ -432,18 +437,20 @@ export default function OrderHistoryRoute({ loaderData }: { loaderData: { canoni
                                   <div className="flex items-center justify-between sm:justify-end gap-6 pt-3 sm:pt-0 border-t sm:border-t-0 border-neutral-100">
                                     <div className="text-right">
                                       <span className="font-mono font-semibold text-sm text-[#0F172A] block">
-                                        ₹{(item.unitPrice * item.quantity).toLocaleString("en-IN")}
+                                        {item.unitPrice !== null
+                                          ? `₹${(item.unitPrice * item.quantity).toLocaleString("en-IN")}`
+                                          : "Not recorded"}
                                       </span>
                                       <span className="text-[11px] text-neutral-500">
-                                        ₹{item.unitPrice.toLocaleString("en-IN")} each
+                                        {item.unitPrice !== null
+                                          ? `₹${item.unitPrice.toLocaleString("en-IN")} each`
+                                          : "Not recorded"}
                                       </span>
                                     </div>
 
                                     {(() => {
                                       const isItemPurchasable =
-                                        resolveDefaultProductConfiguration(
-                                          item.catalogueProduct,
-                                        ).isPurchasable;
+                                        resolveOrderItemDefaultConfiguration(item).isPurchasable;
                                       return (
                                         <button
                                           type="button"

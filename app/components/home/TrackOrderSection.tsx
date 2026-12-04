@@ -346,9 +346,10 @@ export const SAMPLE_ORDERS: Record<string, DemonstrationOrderRecord> = {
     placedDate: "19 Oct 2026",
     statusLabel: "Delivered & Signed",
     statusTone: "slate",
-    itemName: "22KT Heritage Gold Bracelet / Bangle",
-    itemSpec: "22KT Yellow Gold · BIS Hallmarked HUID-19W5C7",
-    amountFormatted: "₹94,600",
+    itemName: "Noor Classic Diamond Tennis Bracelet & Iris Emerald Drop Earrings",
+    itemSpec:
+      "18 KT White Gold · Diamond · 8.5g (JJ-BR-401, HUID-19W5C7) & 18 KT Rose Gold · Emerald · 4.8g (JJ-ER-203, HUID-19W5C9)",
+    amountFormatted: "₹1,48,200",
     originAtelier: "South Mumbai Flagship Showroom",
     destinationCity: "South Mumbai Flagship Pickup",
     estimatedDeliveryDate: "Collected on 22 Oct 2026 at 16:00 IST",
@@ -371,7 +372,8 @@ export const SAMPLE_ORDERS: Record<string, DemonstrationOrderRecord> = {
         title: "BIS Hallmark & Gemological Assay",
         timestamp: "20 Oct 2026, 17:45 IST",
         location: "Mumbai Assay Centre",
-        detail: "22KT purity verified and laser hallmarked.",
+        detail:
+          "18KT White & Rose Gold purity verified; dual BIS HUIDs (HUID-19W5C7 / HUID-19W5C9) laser hallmarked.",
         state: "completed",
       },
       {
@@ -405,7 +407,8 @@ export const SAMPLE_ORDERS: Record<string, DemonstrationOrderRecord> = {
         timestamp: "20 Oct 2026 · 17:45 IST",
         location: "Mumbai Assay Centre",
         eventTitle: "BIS Hallmarking Completed",
-        custodyNote: "HUID-19W5C7 laser-etched and verified.",
+        custodyNote:
+          "HUID-19W5C7 (JJ-BR-401) and HUID-19W5C9 (JJ-ER-203) laser-etched and verified.",
       },
     ],
   },

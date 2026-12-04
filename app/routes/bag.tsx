@@ -30,6 +30,13 @@ export default function ShoppingBagRoute() {
     useCart();
 
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = React.useState(false);
+  const isCheckoutBlocked = summary.hasUnavailableItems || summary.subtotal <= 0;
+
+  React.useEffect(() => {
+    if (isCheckoutBlocked && isCheckoutModalOpen) {
+      setIsCheckoutModalOpen(false);
+    }
+  }, [isCheckoutBlocked, isCheckoutModalOpen]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FCFBF9] text-[#0F172A] antialiased">
@@ -145,14 +152,37 @@ export default function ShoppingBagRoute() {
                 onClearCart={clearCart}
                 showClearCart={true}
                 primaryAction={
-                  <button
-                    type="button"
-                    onClick={() => setIsCheckoutModalOpen(true)}
-                    data-testid="btn-proceed-checkout"
-                    className="w-full min-h-[48px] py-3 px-6 rounded-xl bg-[#064E3B] hover:bg-[#064E3B]/90 text-white font-semibold text-xs sm:text-sm shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-[#B45309]"
-                  >
-                    Proceed to Demonstration Checkout &rarr;
-                  </button>
+                  <div className="flex flex-col gap-2.5">
+                    {summary.hasUnavailableItems && (
+                      <div
+                        role="alert"
+                        data-testid="bag-unavailable-checkout-notice"
+                        className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-[11px] font-medium text-[#DC2626] leading-relaxed"
+                      >
+                        Checkout is disabled while unavailable items remain in your bag. Remove all unavailable items to recalculate totals and proceed.
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      disabled={isCheckoutBlocked}
+                      aria-disabled={isCheckoutBlocked}
+                      onClick={() => {
+                        if (!isCheckoutBlocked) {
+                          setIsCheckoutModalOpen(true);
+                        }
+                      }}
+                      data-testid="btn-proceed-checkout"
+                      className={`w-full min-h-[48px] py-3 px-6 rounded-xl font-semibold text-xs sm:text-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#B45309] ${
+                        isCheckoutBlocked
+                          ? "bg-neutral-300 text-neutral-600 cursor-not-allowed shadow-none"
+                          : "bg-[#064E3B] hover:bg-[#064E3B]/90 text-white shadow-md cursor-pointer"
+                      }`}
+                    >
+                      {summary.hasUnavailableItems
+                        ? "Remove Unavailable Items to Checkout"
+                        : "Proceed to Demonstration Checkout \u2192"}
+                    </button>
+                  </div>
                 }
               />
             </div>

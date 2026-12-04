@@ -7,6 +7,7 @@
  */
 
 import { SYNTHETIC_CATALOGUE_PRODUCTS } from "~/data/catalogue";
+import type { GemstoneType } from "~/types/catalogue";
 import type {
   ActiveVariantSelection,
   DiamondQuality,
@@ -93,14 +94,84 @@ export const SYNTHETIC_DIAMOND_RATES: Partial<Record<DiamondQuality, number>> = 
   VVS: 145000,
 };
 
+export interface CalculatePriceBreakupOptions {
+  gemstone?: GemstoneType;
+  gemstoneValue?: number;
+}
+
+function resolveBreakupGemstoneValue(
+  variant: ProductVariantOption,
+  effectiveCaratWeight: number | undefined,
+  gemstoneInput?: number | CalculatePriceBreakupOptions
+): number {
+  const rawGemstoneValue =
+    typeof gemstoneInput === "number"
+      ? gemstoneInput
+      : gemstoneInput?.gemstoneValue;
+  const gemstone =
+    typeof gemstoneInput === "object" && gemstoneInput !== null
+      ? gemstoneInput.gemstone
+      : undefined;
+
+  if (rawGemstoneValue !== undefined) {
+    if (
+      typeof rawGemstoneValue !== "number" ||
+      !Number.isFinite(rawGemstoneValue) ||
+      rawGemstoneValue < 0
+    ) {
+      throw new Error(`Invalid synthetic gemstone value "${rawGemstoneValue}".`);
+    }
+    if (
+      gemstone !== undefined &&
+      gemstone !== "None" &&
+      gemstone !== "Diamond" &&
+      rawGemstoneValue <= 0
+    ) {
+      throw new Error(
+        `Verified non-zero gemstone valuation is required for ${gemstone} pieces.`
+      );
+    }
+    return rawGemstoneValue;
+  }
+
+  if (gemstone === "None") {
+    return 0;
+  }
+
+  if (gemstone === "Diamond") {
+    if (
+      !variant.diamondQuality ||
+      SYNTHETIC_DIAMOND_RATES[variant.diamondQuality] === undefined ||
+      !effectiveCaratWeight ||
+      effectiveCaratWeight <= 0
+    ) {
+      throw new Error(
+        "Verified diamond grade and carat weight are required for Diamond pieces."
+      );
+    }
+    return 0;
+  }
+
+  if (gemstone !== undefined) {
+    throw new Error(
+      `Gemstone valuation is required for ${gemstone} pieces and cannot be omitted.`
+    );
+  }
+
+  throw new Error(
+    "Gemstone valuation was omitted; explicit gemstoneValue or non-gemstone classification is required."
+  );
+}
+
 /**
  * Calculates deterministic synthetic price breakup based on variant and optional ring size.
- * Rejects unrated diamond grades (such as VVS-EF) instead of falling back to ₹95,000.
+ * Rejects unrated diamond grades (such as VVS-EF) instead of falling back to ₹95,000,
+ * and rejects omitted or unverified gemstone valuations instead of defaulting to ₹0.
  */
 export function calculatePriceBreakup(
   variant: ProductVariantOption,
   ringSize?: number,
-  gemstoneValue: number = 0
+  gemstoneInput?: number | CalculatePriceBreakupOptions
 ): PriceBreakupDetails {
   // Purity & metal info
   const metalInfo =
@@ -137,6 +208,13 @@ export function calculatePriceBreakup(
   const makingChargesGross = Math.round(adjustedGoldWeight * grossMakingChargePerGram);
   const makingChargesDiscount = Math.round(makingChargesGross * 0.5); // 50% promotional offer
   const makingChargesNet = makingChargesGross - makingChargesDiscount;
+
+  // Gemstone value validation (never silently defaults omitted gemstone valuation to 0)
+  const gemstoneValue = resolveBreakupGemstoneValue(
+    variant,
+    effectiveCaratWeight,
+    gemstoneInput
+  );
 
   // Subtotal before taxes
   const subtotal = metalValue + diamondValue + gemstoneValue + makingChargesNet;
@@ -257,6 +335,42 @@ export function resolveVariantPricing(
     }
   }
 
+  // Stage 3D-0: Require explicit gemstone classification and block non-diamond gemstone items
+  // (including mixed Sapphire + VVS-EF items such as prod-e07 / prod-b05) until verified gemstone valuation is established.
+  if (!product.gemstone) {
+    return createUnavailablePricingResult(
+      "price-unavailable",
+      "Verified gemstone classification is currently unavailable for this piece."
+    );
+  }
+
+  if (product.gemstone !== "None" && product.gemstone !== "Diamond") {
+    return createUnavailablePricingResult(
+      "price-unavailable",
+      `Verified ${product.gemstone.toLowerCase()} gemstone pricing is currently unavailable for this piece.`
+    );
+  }
+
+  // Stage 3D-0: Block Diamond-designated items lacking a diamond grade or carat weight
+  // (e.g., prod-r02 Polki ring without diamondSpec/carat input) so diamondValue never defaults to 0.
+  if (product.gemstone === "Diamond") {
+    if (!variant.diamondQuality) {
+      return createUnavailablePricingResult(
+        "price-unavailable",
+        "Verified diamond grade and valuation are currently unavailable for this piece."
+      );
+    }
+    if (SYNTHETIC_DIAMOND_RATES[variant.diamondQuality] !== undefined) {
+      const effectiveCaratWeight = variant.diamondCaratWeight ?? variant.pricingOnlyCaratFallback;
+      if (!effectiveCaratWeight || effectiveCaratWeight <= 0) {
+        return createUnavailablePricingResult(
+          "price-unavailable",
+          "Verified diamond carat weight is currently unavailable for this piece."
+        );
+      }
+    }
+  }
+
   if (variant.diamondQuality && SYNTHETIC_DIAMOND_RATES[variant.diamondQuality] === undefined) {
     if (variant.diamondQuality !== "VVS-EF") {
       return createUnavailablePricingResult(
@@ -292,6 +406,7 @@ export function resolveVariantPricing(
     const isVerifiedDefaultVvsEf =
       Boolean(catalogProduct) &&
       catalogProduct !== undefined &&
+      (catalogProduct.gemstone === "None" || catalogProduct.gemstone === "Diamond") &&
       product.catalogueProductId === catalogProduct.id &&
       product.id === catalogProduct.id &&
       product.sku === catalogProduct.sku &&
@@ -334,7 +449,9 @@ export function resolveVariantPricing(
     };
   }
 
-  const breakup = calculatePriceBreakup(variant, selection?.ringSize);
+  const breakup = calculatePriceBreakup(variant, selection?.ringSize, {
+    gemstone: product.gemstone,
+  });
   return {
     pricingSource: "formula",
     isPurchasable: true,

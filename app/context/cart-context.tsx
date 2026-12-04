@@ -44,7 +44,7 @@ export interface CartProviderProps {
  */
 function evaluateCanonicalItem(stored: StoredCartItem): CartItem {
   const detail = getProductDetailBySlug(stored.productSlug);
-  if (!detail || !detail.inStock) {
+  if (!detail || !detail.inStock || stored.productId !== detail.id) {
     return {
       ...stored,
       canonicalUnitPrice: stored.unitPriceSnapshot,
@@ -344,6 +344,14 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
           );
           saveCartToStorage(updated);
           return updated;
+        }
+
+        if (!prevItems[existingIndex].isAvailable) {
+          resultStatus = {
+            success: false,
+            error: "Unavailable items cannot be updated. Please remove them from your bag.",
+          };
+          return prevItems;
         }
 
         const clampedQty = Math.min(

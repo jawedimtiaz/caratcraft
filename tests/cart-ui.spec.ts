@@ -376,9 +376,11 @@ test.describe("CaratCraft Phase 6.5.5 — Mini-Cart Drawer & Shopping Bag UI", (
     const unavailableAlert = page.getByTestId("item-unavailable-alert");
     await expect(unavailableAlert).toBeVisible();
 
-    // Subtotal should be 0 because unavailable item is excluded
+    // Subtotal should be 0 because unavailable item is excluded, and checkout must be hard-disabled
     const subtotal = page.getByTestId("summary-subtotal");
     await expect(subtotal).toHaveText("₹0");
+    await expect(page.getByTestId("bag-unavailable-checkout-notice")).toBeVisible();
+    await expect(page.getByTestId("btn-proceed-checkout")).toBeDisabled();
   });
 
   // T20: Full PDP to Bag user journey

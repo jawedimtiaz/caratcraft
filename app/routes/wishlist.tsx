@@ -98,7 +98,11 @@ export default function WishlistRoute() {
       (detail ? detail.inStock === false : false);
 
     let pricingSource: "catalogue-vvs-ef-default" | "standard" | "price-unavailable" =
-      "standard";
+      isUnavailable || !detail ? "price-unavailable" : "standard";
+    if (isUnavailable || !detail) {
+      price = null;
+      retailPrice = null;
+    }
     if (!isUnavailable && detail) {
       const cardSelection = item.preferredConfiguration
         ? {
@@ -195,10 +199,20 @@ export default function WishlistRoute() {
       const canonical = resolveCanonical(item);
 
       // 1. Availability check
-      if (canonical.isUnavailable || !canonical.detail) {
+      if (
+        canonical.isUnavailable ||
+        !canonical.detail ||
+        canonical.pricingSource === "price-unavailable"
+      ) {
         setFeedbackMap((prev) => ({
           ...prev,
-          [item.productId]: { type: "error", message: "This creation is currently unavailable." },
+          [item.productId]: {
+            type: "error",
+            message:
+              canonical.pricingSource === "price-unavailable" && !canonical.isUnavailable
+                ? "Pricing is currently unavailable for this creation."
+                : "This creation is currently unavailable.",
+          },
         }));
         return;
       }
@@ -422,6 +436,7 @@ export default function WishlistRoute() {
               const isPriceUnavailable =
                 canonical.pricingSource === "price-unavailable" ||
                 canonical.price === null;
+              const isTransferDisabled = canonical.isUnavailable || isPriceUnavailable;
               const hasDiscount =
                 !isVvsEfCatalogue &&
                 !isPriceUnavailable &&
@@ -574,23 +589,23 @@ export default function WishlistRoute() {
                     <div className="flex flex-col gap-2 mt-auto pt-2">
                       <button
                         type="button"
-                        disabled={canonical.isUnavailable || isTransferring}
+                        disabled={isTransferDisabled || isTransferring}
                         onClick={() => handleTransferToBag(item)}
                         aria-label={
-                          canonical.isUnavailable
+                          isTransferDisabled
                             ? `${canonical.title} is currently unavailable`
                             : `Add ${canonical.title} to Shopping Bag`
                         }
                         data-testid={`wishlist-add-to-bag-btn-${item.productId}`}
                         className={`w-full min-h-[44px] px-3 py-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#B45309] ${
-                          canonical.isUnavailable
+                          isTransferDisabled
                             ? "bg-neutral-100 text-neutral-400 border border-neutral-200 cursor-not-allowed"
                             : feedback?.type === "success"
                             ? "bg-emerald-700 text-white shadow-sm"
                             : "bg-[#064E3B] hover:bg-[#064E3B]/90 text-white shadow-sm cursor-pointer"
                         }`}
                       >
-                        {canonical.isUnavailable ? (
+                        {isTransferDisabled ? (
                           <span>Unavailable</span>
                         ) : feedback?.type === "success" ? (
                           <span>Added to Bag ✓</span>

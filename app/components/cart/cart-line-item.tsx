@@ -186,22 +186,33 @@ export const CartLineItem: React.FC<CartLineItemProps> = ({
         <div className="flex items-end justify-between gap-2 mt-3 pt-2.5 border-t border-[#F1F5F9]">
           {/* Price Column */}
           <div className="flex flex-col">
-            <div className="flex items-baseline gap-1.5">
+            {item.isAvailable ? (
+              <>
+                <div className="flex items-baseline gap-1.5">
+                  <span
+                    data-testid={`line-total-${item.lineItemKey}`}
+                    className="font-bold text-sm sm:text-base text-[#0F172A]"
+                  >
+                    {formatCurrencyINR(lineTotal)}
+                  </span>
+                  {hasDiscount && (
+                    <span className="text-[11px] text-[#94A3B8] line-through">
+                      {formatCurrencyINR(item.retailPriceSnapshot * item.quantity)}
+                    </span>
+                  )}
+                </div>
+                {item.quantity > 1 && (
+                  <span className="text-[11px] text-[#64748B]">
+                    {formatCurrencyINR(item.canonicalUnitPrice)} each
+                  </span>
+                )}
+              </>
+            ) : (
               <span
                 data-testid={`line-total-${item.lineItemKey}`}
-                className="font-bold text-sm sm:text-base text-[#0F172A]"
+                className="font-bold text-sm sm:text-base text-[#DC2626]"
               >
-                {formatCurrencyINR(lineTotal)}
-              </span>
-              {hasDiscount && (
-                <span className="text-[11px] text-[#94A3B8] line-through">
-                  {formatCurrencyINR(item.retailPriceSnapshot * item.quantity)}
-                </span>
-              )}
-            </div>
-            {item.quantity > 1 && (
-              <span className="text-[11px] text-[#64748B]">
-                {formatCurrencyINR(item.canonicalUnitPrice)} each
+                Unavailable
               </span>
             )}
           </div>
@@ -210,10 +221,16 @@ export const CartLineItem: React.FC<CartLineItemProps> = ({
           <div className="flex items-center border border-[#CBD5E1] rounded-lg overflow-hidden bg-white shadow-2xs">
             <button
               type="button"
+              disabled={!item.isAvailable}
               onClick={() => onUpdateQuantity(item.lineItemKey, item.quantity - 1)}
               aria-label={`Decrease quantity of ${item.title}`}
+              aria-disabled={!item.isAvailable}
               data-testid={`qty-decrease-${item.lineItemKey}`}
-              className="cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center text-neutral-600 hover:text-[#064E3B] hover:bg-neutral-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]"
+              className={`min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] ${
+                !item.isAvailable
+                  ? "opacity-30 cursor-not-allowed text-neutral-400 bg-neutral-50"
+                  : "cursor-pointer text-neutral-600 hover:text-[#064E3B] hover:bg-neutral-50"
+              }`}
             >
               <span className="text-base font-bold leading-none">&minus;</span>
             </button>
@@ -227,14 +244,20 @@ export const CartLineItem: React.FC<CartLineItemProps> = ({
 
             <button
               type="button"
-              disabled={isMaxQuantity}
+              disabled={!item.isAvailable || isMaxQuantity}
               onClick={() => onUpdateQuantity(item.lineItemKey, item.quantity + 1)}
               aria-label={`Increase quantity of ${item.title}`}
-              aria-disabled={isMaxQuantity}
-              title={isMaxQuantity ? "Maximum limit of 5 units reached" : undefined}
+              aria-disabled={!item.isAvailable || isMaxQuantity}
+              title={
+                !item.isAvailable
+                  ? "Unavailable item cannot be updated"
+                  : isMaxQuantity
+                  ? "Maximum limit of 5 units reached"
+                  : undefined
+              }
               data-testid={`qty-increase-${item.lineItemKey}`}
               className={`min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] ${
-                isMaxQuantity
+                !item.isAvailable || isMaxQuantity
                   ? "opacity-30 cursor-not-allowed text-neutral-400 bg-neutral-50"
                   : "cursor-pointer text-neutral-600 hover:text-[#064E3B] hover:bg-neutral-50"
               }`}

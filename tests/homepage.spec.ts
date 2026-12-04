@@ -733,6 +733,7 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
         slug: "noor-celestial-diamond-band",
         priceText: "₹38,400",
         basePrice: 38400,
+        isPurchasable: true,
       },
       {
         tab: "latest" as const,
@@ -743,6 +744,7 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
         slug: "iris-emerald-drop-earrings",
         priceText: "₹64,000",
         basePrice: 64000,
+        isPurchasable: false,
       },
       {
         tab: "latest" as const,
@@ -753,6 +755,7 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
         slug: "rani-sahiba-heritage-polki-choker",
         priceText: "₹2,45,000",
         basePrice: 245000,
+        isPurchasable: false,
       },
       {
         tab: "latest" as const,
@@ -763,6 +766,7 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
         slug: "noor-classic-diamond-tennis-bracelet",
         priceText: "₹1,45,000",
         basePrice: 145000,
+        isPurchasable: true,
       },
       {
         tab: "bestsellers" as const,
@@ -773,6 +777,7 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
         slug: "empress-round-solitaire-ring",
         priceText: "₹1,75,000",
         basePrice: 175000,
+        isPurchasable: true,
       },
       {
         tab: "bestsellers" as const,
@@ -783,6 +788,7 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
         slug: "virasat-antique-jhumkas",
         priceText: "₹89,000",
         basePrice: 89000,
+        isPurchasable: false,
       },
       {
         tab: "bestsellers" as const,
@@ -793,6 +799,7 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
         slug: "virasat-temple-gold-haram",
         priceText: "₹2,10,000",
         basePrice: 210000,
+        isPurchasable: false,
       },
       {
         tab: "bestsellers" as const,
@@ -803,6 +810,7 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
         slug: "virasat-antique-gold-bangles-pair",
         priceText: "₹1,82,000",
         basePrice: 182000,
+        isPurchasable: false,
       },
     ];
 
@@ -882,30 +890,36 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
       });
       await wishlistBtn.click();
 
-      // 5. Bag product identity and SKU
-      await page.getByTestId(`btn-add-to-cart-${item.cardId}`).click();
-      const miniCart = page.getByTestId("mini-cart-drawer");
-      await expect(miniCart).toBeVisible();
-      await expect(miniCart).toContainText(item.title);
-      await expect(miniCart).toContainText(`SKU: ${item.sku}`);
+      // 5. Bag product identity and SKU (or blocked Unavailable state for unpriced gemstone items)
+      const addToCartBtn = page.getByTestId(`btn-add-to-cart-${item.cardId}`);
+      if (!item.isPurchasable) {
+        await expect(addToCartBtn).toBeDisabled();
+        await expect(addToCartBtn).toContainText("Unavailable");
+      } else {
+        await addToCartBtn.click();
+        const miniCart = page.getByTestId("mini-cart-drawer");
+        await expect(miniCart).toBeVisible();
+        await expect(miniCart).toContainText(item.title);
+        await expect(miniCart).toContainText(`SKU: ${item.sku}`);
 
-      const cartStored = await page.evaluate(() =>
-        JSON.parse(window.localStorage.getItem("caratcraft_cart_v1") || "{}"),
-      );
-      expect(cartStored.items).toHaveLength(1);
-      expect(cartStored.items[0]).toMatchObject({
-        productId: item.canonicalId,
-        productSlug: item.slug,
-        title: item.title,
-      });
-      expect(cartStored.items[0].sku).toContain(item.sku);
+        const cartStored = await page.evaluate(() =>
+          JSON.parse(window.localStorage.getItem("caratcraft_cart_v1") || "{}"),
+        );
+        expect(cartStored.items).toHaveLength(1);
+        expect(cartStored.items[0]).toMatchObject({
+          productId: item.canonicalId,
+          productSlug: item.slug,
+          title: item.title,
+        });
+        expect(cartStored.items[0].sku).toContain(item.sku);
 
-      // Remove line item and close mini-cart before next card
-      await page
-        .getByTestId(`cart-item-remove-${cartStored.items[0].lineItemKey}`)
-        .click();
-      await page.keyboard.press("Escape");
-      await expect(miniCart).not.toBeVisible();
+        // Remove line item and close mini-cart before next card
+        await page
+          .getByTestId(`cart-item-remove-${cartStored.items[0].lineItemKey}`)
+          .click();
+        await page.keyboard.press("Escape");
+        await expect(miniCart).not.toBeVisible();
+      }
     }
   });
 

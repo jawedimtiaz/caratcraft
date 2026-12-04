@@ -9,7 +9,7 @@ import type { CatalogueProduct } from "~/types/catalogue";
 
 export type OrderStatusFilter = "all" | "delivered" | "in-transit" | "crafting";
 
-export interface OrderedJewelleryLineItem {
+export interface HistoricalOrderLineItemSnapshot {
   productId: string;
   slug: string;
   title: string;
@@ -17,10 +17,13 @@ export interface OrderedJewelleryLineItem {
   specification: string;
   huidCode: string;
   quantity: number;
-  unitPrice: number;
+  unitPrice: number | null;
   imageSrc: string;
   imageAlt: string;
-  catalogueProduct: CatalogueProduct;
+}
+
+export interface OrderedJewelleryLineItem extends HistoricalOrderLineItemSnapshot {
+  catalogueProduct?: CatalogueProduct;
 }
 
 export interface PreviousPurchaseOrder {
@@ -36,41 +39,44 @@ export interface PreviousPurchaseOrder {
   items: OrderedJewelleryLineItem[];
 }
 
-function resolveCatalogueProductById(id: string, fallbackIndex = 0): CatalogueProduct {
-  return (
-    SYNTHETIC_CATALOGUE_PRODUCTS.find((p) => p.id === id) ??
-    SYNTHETIC_CATALOGUE_PRODUCTS[fallbackIndex] ??
-    SYNTHETIC_CATALOGUE_PRODUCTS[0]
-  );
+export function resolveExactCatalogueProductById(
+  productId: string,
+  catalogueProducts: readonly CatalogueProduct[] = SYNTHETIC_CATALOGUE_PRODUCTS,
+): CatalogueProduct | undefined {
+  return catalogueProducts.find((p) => p.id === productId);
 }
 
-function buildLineItem(
-  productId: string,
-  fallbackIndex: number,
-  quantity: number,
-  huidCode: string,
-  customPrice?: number,
+export function createHistoricalOrderLineItem(
+  snapshot: HistoricalOrderLineItemSnapshot,
+  catalogueProducts: readonly CatalogueProduct[] = SYNTHETIC_CATALOGUE_PRODUCTS,
 ): OrderedJewelleryLineItem {
-  const product = resolveCatalogueProductById(productId, fallbackIndex);
-  const specParts = [
-    `${product.purity} ${product.metal}`,
-    product.gemstone && product.gemstone !== "None" ? product.gemstone : null,
-    `${product.weightGrams.toFixed(1)}g`,
-  ].filter(Boolean);
-
   return {
-    productId: product.id,
-    slug: product.slug,
-    title: product.title,
-    sku: product.sku,
-    specification: specParts.join(" · "),
-    huidCode,
-    quantity,
-    unitPrice: customPrice ?? product.price,
-    imageSrc: product.images.primary,
-    imageAlt: product.images.altText || product.title,
-    catalogueProduct: product,
+    ...snapshot,
+    catalogueProduct: resolveExactCatalogueProductById(
+      snapshot.productId,
+      catalogueProducts,
+    ),
   };
+}
+
+export function resolveOrderItemDefaultConfiguration(
+  item: Pick<OrderedJewelleryLineItem, "productId">,
+  catalogueProducts: readonly CatalogueProduct[] = SYNTHETIC_CATALOGUE_PRODUCTS,
+) {
+  const exactProduct = resolveExactCatalogueProductById(
+    item.productId,
+    catalogueProducts,
+  );
+
+  if (!exactProduct) {
+    return {
+      isAvailable: false,
+      isPurchasable: false,
+      unavailableReason: "This historical item is no longer in the active catalogue.",
+    } as const;
+  }
+
+  return resolveDefaultProductConfiguration(exactProduct);
 }
 
 export const PREVIOUS_PURCHASE_ORDERS: PreviousPurchaseOrder[] = [
@@ -85,8 +91,30 @@ export const PREVIOUS_PURCHASE_ORDERS: PreviousPurchaseOrder[] = [
     shippingCity: "Defence Colony, New Delhi",
     totalAmount: 138419,
     items: [
-      buildLineItem("prod-r01", 0, 1, "HUID-84K9M2", 73619),
-      buildLineItem("prod-e02", 17, 2, "HUID-84K9M5", 32400),
+      createHistoricalOrderLineItem({
+        productId: "prod-r01",
+        slug: "noor-celestial-diamond-band",
+        title: "Noor Celestial Diamond Band",
+        sku: "JJ-RG-101",
+        specification: "18 KT Yellow Gold · Diamond · 3.2g",
+        huidCode: "HUID-84K9M2",
+        quantity: 1,
+        unitPrice: 73619,
+        imageSrc: "/jawedjeweller/assets/products/prod-r01.webp",
+        imageAlt: "Noor Celestial Diamond Band in 18KT Yellow Gold",
+      }),
+      createHistoricalOrderLineItem({
+        productId: "prod-e02",
+        slug: "rani-sahiba-chandbalis",
+        title: "Rani Sahiba Regal Chandbalis",
+        sku: "JJ-ER-202",
+        specification: "22 KT Yellow Gold · Pearl · 14.2g",
+        huidCode: "HUID-84K9M5",
+        quantity: 2,
+        unitPrice: 32400,
+        imageSrc: "/jawedjeweller/assets/products/prod-e02.webp",
+        imageAlt: "Rani Sahiba Regal Chandbalis in 22KT Gold with Pearls",
+      }),
     ],
   },
   {
@@ -100,8 +128,30 @@ export const PREVIOUS_PURCHASE_ORDERS: PreviousPurchaseOrder[] = [
     shippingCity: "Indiranagar, Bengaluru",
     totalAmount: 138500,
     items: [
-      buildLineItem("prod-r02", 1, 1, "HUID-91P4L8", 76500),
-      buildLineItem("prod-r04", 3, 1, "HUID-91P4L9", 62000),
+      createHistoricalOrderLineItem({
+        productId: "prod-r02",
+        slug: "rani-sahiba-heritage-polki-ring",
+        title: "Rani Sahiba Heritage Polki Ring",
+        sku: "JJ-RG-102",
+        specification: "22 KT Yellow Gold · Diamond · 7.4g",
+        huidCode: "HUID-91P4L8",
+        quantity: 1,
+        unitPrice: 76500,
+        imageSrc: "/jawedjeweller/assets/products/prod-r02.webp",
+        imageAlt: "Rani Sahiba Heritage Polki Ring in 22KT Gold",
+      }),
+      createHistoricalOrderLineItem({
+        productId: "prod-r04",
+        slug: "falak-solitaire-open-ring",
+        title: "Falak Solitaire Open Ring",
+        sku: "JJ-RG-104",
+        specification: "18 KT Rose Gold · Diamond · 2.8g",
+        huidCode: "HUID-91P4L9",
+        quantity: 1,
+        unitPrice: 62000,
+        imageSrc: "/jawedjeweller/assets/products/prod-r04.webp",
+        imageAlt: "Falak Solitaire Open Ring in 18KT Rose Gold",
+      }),
     ],
   },
   {
@@ -114,7 +164,20 @@ export const PREVIOUS_PURCHASE_ORDERS: PreviousPurchaseOrder[] = [
     paymentMethod: "UPI / NetBanking",
     shippingCity: "Bandra West, Mumbai",
     totalAmount: 99600,
-    items: [buildLineItem("prod-r03", 2, 2, "HUID-62T7V1", 49800)],
+    items: [
+      createHistoricalOrderLineItem({
+        productId: "prod-r03",
+        slug: "virasat-classic-kundan-band",
+        title: "Virasat Classic Kundan Band",
+        sku: "JJ-RG-103",
+        specification: "22 KT Yellow Gold · Ruby · 5.1g",
+        huidCode: "HUID-62T7V1",
+        quantity: 2,
+        unitPrice: 49800,
+        imageSrc: "/jawedjeweller/assets/products/prod-r03.webp",
+        imageAlt: "Virasat Classic Kundan Band in 22KT Yellow Gold",
+      }),
+    ],
   },
   {
     orderNumber: "JJ-ORD-2940",
@@ -127,8 +190,30 @@ export const PREVIOUS_PURCHASE_ORDERS: PreviousPurchaseOrder[] = [
     shippingCity: "Jubilee Hills, Hyderabad",
     totalAmount: 115200,
     items: [
-      buildLineItem("prod-e01", 16, 1, "HUID-33N8Q4"),
-      buildLineItem("prod-n01", 32, 1, "HUID-33N8Q5"),
+      createHistoricalOrderLineItem({
+        productId: "prod-e01",
+        slug: "noor-solitaire-stud-earrings",
+        title: "Noor Solitaire Stud Earrings",
+        sku: "JJ-ER-201",
+        specification: "18 KT Yellow Gold · Diamond · 2.1g",
+        huidCode: "HUID-33N8Q4",
+        quantity: 1,
+        unitPrice: null,
+        imageSrc: "/jawedjeweller/assets/products/prod-e01.webp",
+        imageAlt: "Noor Solitaire Stud Earrings in 18KT Yellow Gold",
+      }),
+      createHistoricalOrderLineItem({
+        productId: "prod-n01",
+        slug: "rani-sahiba-heritage-polki-choker",
+        title: "Rani Sahiba Heritage Polki Choker",
+        sku: "JJ-NK-301",
+        specification: "22 KT Yellow Gold · Pearl · 32.5g",
+        huidCode: "HUID-33N8Q5",
+        quantity: 1,
+        unitPrice: null,
+        imageSrc: "/jawedjeweller/assets/products/prod-n01.webp",
+        imageAlt: "Rani Sahiba Heritage Polki Choker in 22KT Pure Gold",
+      }),
     ],
   },
   {
@@ -142,8 +227,30 @@ export const PREVIOUS_PURCHASE_ORDERS: PreviousPurchaseOrder[] = [
     shippingCity: "South Mumbai Flagship",
     totalAmount: 148200,
     items: [
-      buildLineItem("prod-b01", 48, 1, "HUID-19W5C7", 94600),
-      buildLineItem("prod-e03", 18, 1, "HUID-19W5C9", 53600),
+      createHistoricalOrderLineItem({
+        productId: "prod-b01",
+        slug: "noor-classic-diamond-tennis-bracelet",
+        title: "Noor Classic Diamond Tennis Bracelet",
+        sku: "JJ-BR-401",
+        specification: "18 KT White Gold · Diamond · 8.5g",
+        huidCode: "HUID-19W5C7",
+        quantity: 1,
+        unitPrice: 94600,
+        imageSrc: "/jawedjeweller/assets/products/prod-b01.webp",
+        imageAlt: "Noor Classic Diamond Tennis Bracelet in 18KT White Gold",
+      }),
+      createHistoricalOrderLineItem({
+        productId: "prod-e03",
+        slug: "iris-emerald-drop-earrings",
+        title: "Iris Emerald Drop Earrings",
+        sku: "JJ-ER-203",
+        specification: "18 KT Rose Gold · Emerald · 4.8g",
+        huidCode: "HUID-19W5C9",
+        quantity: 1,
+        unitPrice: 53600,
+        imageSrc: "/jawedjeweller/assets/products/prod-e03.webp",
+        imageAlt: "Iris Emerald Drop Earrings in 18KT Rose Gold",
+      }),
     ],
   },
 ];
@@ -198,14 +305,17 @@ export const MyOrdersSection: React.FC = () => {
   const handleReorderOrder = (order: PreviousPurchaseOrder) => {
     let addedAny = false;
     for (const lineItem of order.items) {
-      const resolvedDefault = resolveDefaultProductConfiguration(
-        lineItem.catalogueProduct,
-      );
-      if (!resolvedDefault.isPurchasable || !resolvedDefault.configuration) {
+      const exactProduct = resolveExactCatalogueProductById(lineItem.productId);
+      const resolvedDefault = resolveOrderItemDefaultConfiguration(lineItem);
+      if (
+        !exactProduct ||
+        !resolvedDefault.isPurchasable ||
+        !resolvedDefault.configuration
+      ) {
         continue;
       }
       const res = addToCart(
-        lineItem.catalogueProduct,
+        exactProduct,
         resolvedDefault.configuration,
         lineItem.quantity,
       );
@@ -227,14 +337,17 @@ export const MyOrdersSection: React.FC = () => {
     orderNumber: string,
     lineItem: OrderedJewelleryLineItem,
   ) => {
-    const resolvedDefault = resolveDefaultProductConfiguration(
-      lineItem.catalogueProduct,
-    );
-    if (!resolvedDefault.isPurchasable || !resolvedDefault.configuration) {
+    const exactProduct = resolveExactCatalogueProductById(lineItem.productId);
+    const resolvedDefault = resolveOrderItemDefaultConfiguration(lineItem);
+    if (
+      !exactProduct ||
+      !resolvedDefault.isPurchasable ||
+      !resolvedDefault.configuration
+    ) {
       return;
     }
     const res = addToCart(
-      lineItem.catalogueProduct,
+      exactProduct,
       resolvedDefault.configuration,
       lineItem.quantity,
     );
@@ -285,9 +398,7 @@ export const MyOrdersSection: React.FC = () => {
   const totalSpent = React.useMemo(
     () =>
       PREVIOUS_PURCHASE_ORDERS.reduce(
-        (acc, ord) =>
-          acc +
-          ord.items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0),
+        (acc, ord) => acc + ord.totalAmount,
         0,
       ),
     [],
@@ -481,10 +592,7 @@ export const MyOrdersSection: React.FC = () => {
                   filteredOrders.map((order) => {
                     const isExpanded = Boolean(expandedOrders[order.orderNumber]);
                     const isReordered = Boolean(reorderedIds[order.orderNumber]);
-                    const computedTotal = order.items.reduce(
-                      (sum, item) => sum + item.unitPrice * item.quantity,
-                      0,
-                    );
+                    const computedTotal = order.totalAmount;
                     const totalOrderQuantity = order.items.reduce(
                       (sum, item) => sum + item.quantity,
                       0,
@@ -587,7 +695,9 @@ export const MyOrdersSection: React.FC = () => {
                                         </span>
                                         <span aria-hidden="true">·</span>
                                         <span className="font-mono tabular-nums text-neutral-700">
-                                          ₹{item.unitPrice.toLocaleString("en-IN")}
+                                          {item.unitPrice !== null
+                                            ? `₹${item.unitPrice.toLocaleString("en-IN")}`
+                                            : "Not recorded"}
                                         </span>
                                       </div>
                                     </div>
@@ -667,9 +777,8 @@ export const MyOrdersSection: React.FC = () => {
                               {(() => {
                                 const hasPurchasableOrderItem = order.items.some(
                                   (it) =>
-                                    resolveDefaultProductConfiguration(
-                                      it.catalogueProduct,
-                                    ).isPurchasable,
+                                    resolveOrderItemDefaultConfiguration(it)
+                                      .isPurchasable,
                                 );
                                 return (
                                   <button
@@ -747,7 +856,8 @@ export const MyOrdersSection: React.FC = () => {
                                     failedImages[imgKey] ||
                                       failedImages[`${order.orderNumber}-${item.productId}`],
                                   );
-                                  const lineSubtotal = item.unitPrice * item.quantity;
+                                  const lineSubtotal =
+                                    item.unitPrice !== null ? item.unitPrice * item.quantity : null;
                                   const singleReorderKey = `${order.orderNumber}-${item.productId}`;
                                   const isItemReordered = Boolean(
                                     reorderedItemKeys[singleReorderKey],
@@ -841,11 +951,14 @@ export const MyOrdersSection: React.FC = () => {
                                             data-testid={`my-orders-expanded-subtotal-${order.orderNumber}-${item.productId}`}
                                             className="text-sm font-bold text-[#064e3b]"
                                           >
-                                            ₹{lineSubtotal.toLocaleString("en-IN")}
+                                            {lineSubtotal !== null
+                                              ? `₹${lineSubtotal.toLocaleString("en-IN")}`
+                                              : "Not recorded"}
                                           </div>
                                           <div className="text-[11px] text-neutral-500 mt-0.5">
-                                            ₹{item.unitPrice.toLocaleString("en-IN")} ×{" "}
-                                            {item.quantity}
+                                            {item.unitPrice !== null
+                                              ? `₹${item.unitPrice.toLocaleString("en-IN")} × ${item.quantity}`
+                                              : "Not recorded"}
                                           </div>
                                         </div>
 
@@ -859,8 +972,8 @@ export const MyOrdersSection: React.FC = () => {
                                           </Link>
                                           {(() => {
                                             const isItemPurchasable =
-                                              resolveDefaultProductConfiguration(
-                                                item.catalogueProduct,
+                                              resolveOrderItemDefaultConfiguration(
+                                                item,
                                               ).isPurchasable;
                                             return (
                                               <button
