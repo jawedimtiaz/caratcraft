@@ -155,3 +155,16 @@ This document tracks execution status, evidence, and acceptance gating across al
 | **F-17** | Full E2E regression suite (`tests/phase-6-5-7-regression.spec.ts`) | **DONE** | 416 passed, 18 skipped, 0 failed across all 11 spec files. |
 
 
+
+
+---
+
+## Release Preparation Record — 30 November 2026
+
+- GitHub default/release branch confirmed as `main`.
+- CI workflow PR #1 is merged into `main` (merge commit `210750dedf02129008cc925a470fa3db806e22f3`). The workflow contains typecheck, lint, production build and Playwright gates; no deploy step.
+- `feat/gais-design-iterations` was fast-forwarded to the current `main` commit before documentation changes. It is the designated GAIS export integration branch.
+- README and release handover/runbook documentation are being reconciled on that feature branch.
+- Source review confirms the subpath Worker configuration exists in `main`; this does not constitute a local runtime test or deployment.
+- No local tests/build, Cloudflare deployment, route activation or public URL verification was executed in this continuation.
+- Next: fresh CI verification, local Wrangler preview and asset/path smoke checks, Cloudflare conflict review, owner approval, then isolated Worker deployment.
