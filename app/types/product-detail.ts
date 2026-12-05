@@ -125,6 +125,8 @@ export interface ParsedVariantUrlState {
 
 export type VariantPricingSource =
   | "formula"
+  | "catalogue-default"
+  | "variant-explicit"
   | "catalogue-vvs-ef-default"
   | "unsupported-variant"
   | "price-unavailable";

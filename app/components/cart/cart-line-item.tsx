@@ -104,6 +104,14 @@ export const CartLineItem: React.FC<CartLineItemProps> = ({
                   SKU: {item.sku}
                 </p>
               )}
+              {item.isAvailable && (
+                <p
+                  data-testid={`cart-pre-gst-label-${item.lineItemKey}`}
+                  className="text-[10px] font-medium text-[#64748B] mt-0.5"
+                >
+                  Pre-GST Demo Price
+                </p>
+              )}
             </div>
 
             {/* Remove Action Button */}
@@ -156,7 +164,7 @@ export const CartLineItem: React.FC<CartLineItemProps> = ({
               className="mt-2 p-1.5 px-2 bg-amber-50 border border-amber-200 rounded text-[11px] font-medium text-amber-900"
             >
               Price revised from {formatCurrencyINR(item.unitPriceSnapshot)} to{" "}
-              {formatCurrencyINR(item.canonicalUnitPrice)} based on updated gold rates.
+              {formatCurrencyINR(item.canonicalUnitPrice)} as the current demo price.
             </div>
           )}
 

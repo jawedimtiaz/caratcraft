@@ -8,6 +8,7 @@
 
 import * as React from "react";
 import { Link } from "react-router";
+import type { VariantPricingSource } from "~/types/product-detail";
 import { QuickConfigModal } from "~/components/catalogue/quick-config-modal";
 import { FooterFoundation } from "~/components/layout/footer-foundation";
 import { GlobalHeader } from "~/components/navigation/global-header";
@@ -97,8 +98,7 @@ export default function WishlistRoute() {
       sourceProduct.inStock === false ||
       (detail ? detail.inStock === false : false);
 
-    let pricingSource: "catalogue-vvs-ef-default" | "standard" | "price-unavailable" =
-      isUnavailable || !detail ? "price-unavailable" : "standard";
+    let pricingSource: VariantPricingSource = "price-unavailable";
     if (isUnavailable || !detail) {
       price = null;
       retailPrice = null;
@@ -118,10 +118,6 @@ export default function WishlistRoute() {
             ringSize: detail.isRing ? detail.defaultRingSize : undefined,
           };
 
-      const isVvsEfConfiguration =
-        item.preferredConfiguration?.diamondQuality === "VVS-EF" ||
-        detail.defaultDiamondQuality === "VVS-EF";
-
       const variantResolution = resolveProductVariant(detail, cardSelection, {
         requireRingSize: false,
       });
@@ -132,21 +128,17 @@ export default function WishlistRoute() {
       );
 
       if (
-        pricingResult.pricingSource === "catalogue-vvs-ef-default" &&
-        pricingResult.sellingPricePreGst !== null
-      ) {
-        pricingSource = "catalogue-vvs-ef-default";
-        price = pricingResult.sellingPricePreGst;
-        retailPrice = pricingResult.sellingPricePreGst;
-      } else if (
         !variantResolution.isAvailable ||
         !pricingResult.isPurchasable ||
-        pricingResult.sellingPricePreGst === null ||
-        isVvsEfConfiguration
+        pricingResult.sellingPricePreGst === null
       ) {
         pricingSource = "price-unavailable";
         price = null;
         retailPrice = null;
+      } else {
+        pricingSource = pricingResult.pricingSource;
+        price = pricingResult.sellingPricePreGst;
+        retailPrice = pricingResult.retailPrice;
       }
     }
 
@@ -431,14 +423,11 @@ export default function WishlistRoute() {
           >
             {items.map((item) => {
               const canonical = resolveCanonical(item);
-              const isVvsEfCatalogue =
-                canonical.pricingSource === "catalogue-vvs-ef-default";
               const isPriceUnavailable =
                 canonical.pricingSource === "price-unavailable" ||
                 canonical.price === null;
               const isTransferDisabled = canonical.isUnavailable || isPriceUnavailable;
               const hasDiscount =
-                !isVvsEfCatalogue &&
                 !isPriceUnavailable &&
                 canonical.retailPrice !== null &&
                 canonical.price !== null &&
@@ -523,19 +512,21 @@ export default function WishlistRoute() {
                             >
                               {formatCurrencyINR(canonical.price!)}
                             </span>
-                            {isVvsEfCatalogue ? (
+                            {canonical.price !== null ? (
                               <span
                                 data-testid={`wishlist-pre-gst-label-${item.productId}`}
                                 className="text-[11px] font-medium text-[#64748B] font-sans"
                               >
-                                Pre-GST (Catalogue Price)
+                                Pre-GST Demo Price
                               </span>
-                            ) : (
-                              hasDiscount && (
-                                <span className="text-xs text-[#94A3B8] line-through font-sans">
-                                  {formatCurrencyINR(canonical.retailPrice!)}
-                                </span>
-                              )
+                            ) : null}
+                            {hasDiscount && (
+                              <span
+                                data-testid={`wishlist-retail-price-${item.productId}`}
+                                className="text-xs text-[#94A3B8] line-through font-sans"
+                              >
+                                {formatCurrencyINR(canonical.retailPrice!)}
+                              </span>
                             )}
                           </>
                         )}

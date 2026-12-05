@@ -19,25 +19,37 @@ const SPECIFICATION_ROWS: SpecRowDefinition[] = [
   {
     id: "price",
     label: "Price & Savings",
-    getComparableValue: (p) => `${p.price}-${p.discountPercentage}`,
-    renderCell: (p) => (
-      <div className="space-y-1 font-mono tabular-nums">
-        <div className="text-base font-bold text-[#064e3b]">
-          ₹{p.price.toLocaleString("en-IN")}
+    getComparableValue: (p) => {
+      const resolution = resolveDefaultProductConfiguration(p);
+      const pricing = resolution.pricing;
+      return resolution.isPurchasable && pricing?.sellingPricePreGst !== null && pricing
+        ? `${pricing.sellingPricePreGst}-${pricing.retailPrice ?? "no-mrp"}`
+        : "price-unavailable";
+    },
+    renderCell: (p) => {
+      const resolution = resolveDefaultProductConfiguration(p);
+      const pricing = resolution.pricing;
+      const sellingPrice = resolution.isPurchasable ? pricing?.sellingPricePreGst ?? null : null;
+      const retailPrice = resolution.isPurchasable ? pricing?.retailPrice ?? null : null;
+      return (
+        <div className="space-y-1 font-mono tabular-nums">
+          {sellingPrice === null ? (
+            <div className="text-sm font-semibold text-neutral-500">Price unavailable</div>
+          ) : (
+            <>
+              <div className="text-base font-bold text-[#064e3b]">
+                ₹{sellingPrice.toLocaleString("en-IN")}
+              </div>
+              {retailPrice !== null && retailPrice > sellingPrice && (
+                <div className="text-xs text-neutral-400 line-through">
+                  MRP ₹{retailPrice.toLocaleString("en-IN")}
+                </div>
+              )}
+            </>
+          )}
         </div>
-        {p.retailPrice > p.price && (
-          <div className="text-xs text-neutral-400 line-through">
-            MRP ₹{p.retailPrice.toLocaleString("en-IN")}
-          </div>
-        )}
-        {p.discountPercentage > 0 && (
-          <div className="text-[11px] font-sans font-semibold text-[#b45309]">
-            Save {p.discountPercentage}%{" "}
-            {p.makingChargeOffer ? `· ${p.makingChargeOffer}` : ""}
-          </div>
-        )}
-      </div>
-    ),
+      );
+    },
   },
   {
     id: "category",
@@ -323,8 +335,17 @@ export const ProductCompareDrawer: React.FC = () => {
                     <p className="text-xs font-medium text-white truncate">
                       {item.title}
                     </p>
-                    <p className="text-[10px] font-mono tabular-nums text-amber-300">
-                      ₹{item.price.toLocaleString("en-IN")}
+                    <p
+                      data-testid={`compare-tray-price-${item.id}`}
+                      className="text-[10px] font-mono tabular-nums text-amber-300"
+                    >
+                      {(() => {
+                        const resolution = resolveDefaultProductConfiguration(item);
+                        const price = resolution.pricing?.sellingPricePreGst;
+                        return resolution.isPurchasable && price !== null && price !== undefined
+                          ? `₹${price.toLocaleString("en-IN")}`
+                          : "Price unavailable";
+                      })()}
                     </p>
                   </div>
                   <button

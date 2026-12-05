@@ -49,6 +49,8 @@ export const INDIAN_RING_SIZES: RingSizeOption[] = [
   { size: 25, circumferenceMm: 64.7, diameterMm: 20.6, inStock: false, status: "made-to-order" },
 ];
 
+export const DEMO_GST_RATE = 0.03;
+
 /**
  * International Ring Size Conversion Reference
  */
@@ -220,7 +222,7 @@ export function calculatePriceBreakup(
   const subtotal = metalValue + diamondValue + gemstoneValue + makingChargesNet;
 
   // Simulated GST (3% illustrative demonstration rate modeling fine jewellery)
-  const gstAmount = Math.round(subtotal * 0.03);
+  const gstAmount = Math.round(subtotal * DEMO_GST_RATE);
 
   // Final all-inclusive selling price
   const totalPrice = subtotal + gstAmount;
@@ -257,8 +259,33 @@ function createUnavailablePricingResult(
     priceLabel:
       pricingSource === "unsupported-variant"
         ? "Configuration Unavailable"
-        : "Pricing Unavailable",
+        : "Price unavailable",
     unavailableReason,
+  };
+}
+
+function createPreGstPricingResult(
+  pricingSource:
+    | "catalogue-default"
+    | "variant-explicit"
+    | "catalogue-vvs-ef-default",
+  sellingPricePreGst: number,
+  retailPrice: number | null
+): VariantPricingResult {
+  const gstAmount = Math.round(sellingPricePreGst * DEMO_GST_RATE);
+  return {
+    pricingSource,
+    isPurchasable: true,
+    isPreGst: true,
+    sellingPricePreGst,
+    gstAmount,
+    totalWithGst: sellingPricePreGst + gstAmount,
+    retailPrice:
+      retailPrice !== null && Number.isFinite(retailPrice) && retailPrice > sellingPricePreGst
+        ? retailPrice
+        : null,
+    breakup: null,
+    priceLabel: "Pre-GST Demo Price",
   };
 }
 
@@ -281,20 +308,24 @@ export function resolveVariantPricing(
     );
   }
 
-  const isExplicitVariant = product.variants.some(
-    (v) =>
-      v.id === variant.id &&
-      v.sku === variant.sku &&
-      v.metal === variant.metal &&
-      v.purity === variant.purity &&
-      v.diamondQuality === variant.diamondQuality
+  const requestedVariant = variant;
+  const canonicalVariant = product.variants.find(
+    (storedVariant) =>
+      storedVariant.id === requestedVariant.id &&
+      storedVariant.sku === requestedVariant.sku &&
+      storedVariant.metal === requestedVariant.metal &&
+      storedVariant.purity === requestedVariant.purity &&
+      storedVariant.diamondQuality === requestedVariant.diamondQuality
   );
-  if (!isExplicitVariant) {
+  if (!canonicalVariant) {
     return createUnavailablePricingResult(
       "unsupported-variant",
       "The selected variant is not explicitly supported."
     );
   }
+
+  // Price and eligibility inputs always come from the product's stored variant record.
+  variant = canonicalVariant;
 
   if (
     product.isRing &&
@@ -435,7 +466,7 @@ export function resolveVariantPricing(
     }
 
     const sellingPricePreGst = catalogProduct.price;
-    const gstAmount = Math.round(sellingPricePreGst * 0.03);
+    const gstAmount = Math.round(sellingPricePreGst * DEMO_GST_RATE);
     return {
       pricingSource: "catalogue-vvs-ef-default",
       isPurchasable: true,
@@ -445,24 +476,99 @@ export function resolveVariantPricing(
       totalWithGst: sellingPricePreGst + gstAmount,
       retailPrice: null,
       breakup: null,
-      priceLabel: "Catalogue Selling Price (Pre-GST)",
+      priceLabel: "Pre-GST Demo Price",
     };
   }
 
-  const breakup = calculatePriceBreakup(variant, selection?.ringSize, {
-    gemstone: product.gemstone,
-  });
-  return {
-    pricingSource: "formula",
-    isPurchasable: true,
-    isPreGst: true,
-    sellingPricePreGst: breakup.subtotal,
-    gstAmount: breakup.gstAmount,
-    totalWithGst: breakup.totalPrice,
-    retailPrice: variant.retailPrice,
-    breakup,
-    priceLabel: "Illustrative Demo Price",
-  };
+  const defaultVariant = product.variants.find(
+    (candidate) =>
+      candidate.metal === product.defaultMetal &&
+      candidate.purity === product.defaultPurity &&
+      candidate.diamondQuality === product.defaultDiamondQuality
+  );
+  const selectionMatchesDefault =
+    selection === undefined ||
+    ((selection.metal === undefined || selection.metal === product.defaultMetal) &&
+      (selection.purity === undefined || selection.purity === product.defaultPurity) &&
+      (selection.diamondQuality === undefined ||
+        selection.diamondQuality === product.defaultDiamondQuality));
+  const isDefaultVariant =
+    defaultVariant?.id === variant.id && selectionMatchesDefault;
+
+  if (isDefaultVariant && product.catalogueProductId) {
+    const catalogueProduct = SYNTHETIC_CATALOGUE_PRODUCTS.find(
+      (candidate) => candidate.id === product.catalogueProductId
+    );
+    const hasCanonicalIdentity =
+      catalogueProduct !== undefined &&
+      product.id === catalogueProduct.id &&
+      product.sku === catalogueProduct.sku &&
+      product.slug === catalogueProduct.slug &&
+      product.metal === catalogueProduct.metal &&
+      product.purity === catalogueProduct.purity &&
+      typeof catalogueProduct.price === "number" &&
+      Number.isFinite(catalogueProduct.price) &&
+      catalogueProduct.price > 0;
+
+    if (!hasCanonicalIdentity || !catalogueProduct) {
+      return createUnavailablePricingResult(
+        "price-unavailable",
+        "Canonical catalogue pricing is unavailable for this default configuration."
+      );
+    }
+
+    return createPreGstPricingResult(
+      "catalogue-default",
+      catalogueProduct.price,
+      catalogueProduct.retailPrice > catalogueProduct.price
+        ? catalogueProduct.retailPrice
+        : null
+    );
+  }
+
+  if (
+    typeof variant.basePrice === "number" &&
+    Number.isFinite(variant.basePrice) &&
+    variant.basePrice > 0
+  ) {
+    return createPreGstPricingResult(
+      "variant-explicit",
+      variant.basePrice,
+      variant.retailPrice
+    );
+  }
+
+  // Retain the existing approved deterministic calculation for explicitly
+  // supported variants whose required pricing inputs passed the safeguards above.
+  try {
+    const breakup = calculatePriceBreakup(variant, selection?.ringSize, {
+      gemstone: product.gemstone,
+    });
+    return {
+      pricingSource: "formula",
+      isPurchasable: true,
+      isPreGst: true,
+      sellingPricePreGst: breakup.subtotal,
+      gstAmount: breakup.gstAmount,
+      totalWithGst: breakup.totalPrice,
+      retailPrice:
+        variant.retailPrice !== undefined &&
+        Number.isFinite(variant.retailPrice) &&
+        variant.retailPrice > breakup.subtotal
+          ? variant.retailPrice
+          : null,
+      breakup,
+      priceLabel: "Pre-GST Demo Price",
+    };
+  } catch (error) {
+    return createUnavailablePricingResult(
+      "price-unavailable",
+      error instanceof Error
+        ? error.message
+        : "No valid demo price is available for this configuration."
+    );
+  }
+
 }
 
 /**

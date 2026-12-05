@@ -244,9 +244,15 @@ test.describe("CaratCraft Phase 6.4 — Premium Product Detail Page (PDP)", () =
     await expect(page.getByTestId("pdp-metal-selector")).toBeVisible();
   });
 
-  // Test 18: Price breakdown
-  test("18. Transparent price breakup displays itemized Gold, Diamond, Making, and GST", async ({ page }) => {
+  // Test 18: Default catalogue price and tax summary
+  test("18. Default catalogue price summary shows pre-GST price and separate GST", async ({ page }) => {
     await page.goto(`/product/${FLAGSHIP_SLUG}`);
+
+    await expect(page.getByTestId("pdp-selling-price")).toHaveText("₹38,400");
+    await expect(page.getByTestId("pdp-catalogue-price-label")).toHaveText("Pre-GST Demo Price");
+    const gstSummary = page.getByTestId("pdp-catalogue-gst-summary");
+    await expect(gstSummary).toContainText("₹1,152");
+    await expect(gstSummary).toContainText("₹39,552");
 
     // Click price breakup button
     const breakupBtn = page.getByTestId("price-breakup-button");
@@ -254,9 +260,13 @@ test.describe("CaratCraft Phase 6.4 — Premium Product Detail Page (PDP)", () =
 
     const table = page.getByTestId("price-breakdown-table");
     await expect(table).toBeVisible();
-    await expect(table).toContainText("Precious Metal");
-    await expect(table).toContainText("Making Charges");
+    await expect(table).toContainText("Demo Selling Price (Pre-GST)");
+    await expect(table).toContainText("₹38,400");
     await expect(table).toContainText("Simulated 3% GST");
+    await expect(table).toContainText("₹1,152");
+    await expect(table).toContainText("₹39,552");
+    await expect(table).not.toContainText("Precious Metal");
+    await expect(table).not.toContainText("Making Charges");
   });
 
   // Test 19: Synthetic pricing disclosure

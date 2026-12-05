@@ -6,6 +6,12 @@ import type {
   ProductCategory,
   SortOptionKey,
 } from "~/types/catalogue";
+import { resolveDefaultProductConfiguration } from "~/data/product-detail";
+
+function getAvailableCataloguePrice(product: CatalogueProduct): number | null {
+  const resolution = resolveDefaultProductConfiguration(product);
+  return resolution.isPurchasable ? resolution.pricing?.sellingPricePreGst ?? null : null;
+}
 
 export const PRICE_BRACKETS: { value: PriceBracket; label: string; min: number; max: number }[] = [
   { value: "under-15000", label: "Under ₹15,000", min: 0, max: 14999 },
@@ -79,10 +85,12 @@ export function filterProducts(
 
     // 2. Price Ranges (P0) - OR within priceRanges
     if (state.priceRanges.length > 0) {
+      const availablePrice = getAvailableCataloguePrice(prod);
+      if (availablePrice === null) return false;
       const matchesPrice = state.priceRanges.some((rangeKey) => {
         const bracket = PRICE_BRACKETS.find((b) => b.value === rangeKey);
         if (!bracket) return false;
-        return prod.price >= bracket.min && prod.price <= bracket.max;
+        return availablePrice >= bracket.min && availablePrice <= bracket.max;
       });
       if (!matchesPrice) return false;
     }
@@ -209,7 +217,10 @@ export function buildFilterFacetGroups(
       options: PRICE_BRACKETS.map((b) => ({
         value: b.value,
         label: b.label,
-        count: countInBase((p) => p.price >= b.min && p.price <= b.max),
+        count: countInBase((p) => {
+          const availablePrice = getAvailableCataloguePrice(p);
+          return availablePrice !== null && availablePrice >= b.min && availablePrice <= b.max;
+        }),
         selected: state.priceRanges.includes(b.value),
       })),
     },

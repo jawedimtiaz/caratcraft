@@ -22,7 +22,7 @@ import {
   MAX_ITEM_QUANTITY,
   saveCartToStorage,
 } from "~/utils/cart-storage";
-import { resolveVariantPricing } from "~/utils/product-pricing";
+import { DEMO_GST_RATE, resolveVariantPricing } from "~/utils/product-pricing";
 import { resolveProductVariant } from "~/utils/product-url-state";
 import { isValidSelectedConfiguration } from "~/utils/wishlist-storage";
 
@@ -82,10 +82,7 @@ function evaluateCanonicalItem(stored: StoredCartItem): CartItem {
   }
 
   const canonicalUnitPrice = pricing.sellingPricePreGst;
-  const retailPriceSnapshot =
-    pricing.pricingSource === "catalogue-vvs-ef-default"
-      ? canonicalUnitPrice
-      : stored.retailPriceSnapshot;
+  const retailPriceSnapshot = pricing.retailPrice ?? canonicalUnitPrice;
 
   let priceChangeStatus: CartPriceChangeStatus = "unchanged";
   if (canonicalUnitPrice > stored.unitPriceSnapshot) {
@@ -137,7 +134,7 @@ function deriveCartSummary(items: CartItem[]): CartSummary {
   }
 
   // Simulated GST (3%) applied once to the aggregate cart subtotal
-  const simulatedGst = Math.round(subtotal * 0.03);
+  const simulatedGst = Math.round(subtotal * DEMO_GST_RATE);
   const finalTotal = subtotal + simulatedGst;
 
   return {

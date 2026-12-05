@@ -7,6 +7,7 @@ import {
 } from "~/data/product-detail";
 import {
   calculatePriceBreakup,
+  formatCurrencyINR,
   resolveVariantPricing,
   SYNTHETIC_DIAMOND_RATES,
 } from "~/utils/product-pricing";
@@ -57,6 +58,16 @@ test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integr
       }
     }
     expect(new Set(allVariantSkus).size).toBe(allVariantSkus.length);
+  });
+
+  test("1a. Purchasable catalogue defaults resolve to the unchanged catalogue price", () => {
+    for (const product of SYNTHETIC_CATALOGUE_PRODUCTS) {
+      const resolution = resolveDefaultProductConfiguration(product);
+      if (resolution.isPurchasable) {
+        expect(resolution.pricing?.sellingPricePreGst, product.slug).toBe(product.price);
+        expect(resolution.pricing?.isPreGst, product.slug).toBe(true);
+      }
+    }
   });
 
   test("2. Explicit catalogue-to-detail relationships and omitted synthetic fallback specs", () => {
@@ -175,6 +186,16 @@ test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integr
       productSlug: "noor-cascade-diamond-earrings",
       sku: "JJ-ER-209-18KR-FGSI",
     });
+    const transferredDetail = getProductDetailBySlug("noor-cascade-diamond-earrings")!;
+    const transferredVariant = transferredDetail.variants.find(
+      (variant) => variant.sku === storedCart.items[0].sku
+    )!;
+    const expectedTransferPrice = resolveVariantPricing(
+      transferredDetail,
+      transferredVariant,
+      storedCart.items[0].configuration
+    ).sellingPricePreGst;
+    expect(storedCart.items[0].unitPriceSnapshot).toBe(expectedTransferPrice);
   });
 
   test("6. VVS-EF has no synthetic rate, never falls back to ₹95,000, and rejects non-default or unverified pricing", () => {
@@ -224,6 +245,19 @@ test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integr
     );
     expect(detachedPricing.pricingSource).toBe("price-unavailable");
     expect(detachedPricing.isPurchasable).toBe(false);
+
+    // An explicitly supported non-default grade uses its existing variant price.
+    const band = getProductDetailBySlug("noor-celestial-diamond-band")!;
+    const ghVsVariant = band.variants.find((variant) => variant.id === "var-yg-18k-ghvs")!;
+    const ghVsPricing = resolveVariantPricing(band, ghVsVariant, {
+      metal: ghVsVariant.metal,
+      purity: ghVsVariant.purity,
+      diamondQuality: ghVsVariant.diamondQuality,
+      ringSize: 12,
+    });
+    expect(ghVsPricing.pricingSource).toBe("variant-explicit");
+    expect(ghVsPricing.sellingPricePreGst).toBe(ghVsVariant.basePrice);
+    expect(ghVsPricing.gstAmount).toBe(Math.round(ghVsVariant.basePrice! * 0.03));
   });
 
   test("7. VVS-EF default pricing & single 3% GST match across PDP, Quick Config, Mini Cart, Bag, and Wishlist", async ({
@@ -235,7 +269,7 @@ test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integr
     await expect(page.getByTestId("selected-diamond-quality-name")).toContainText("VVS-EF");
     await expect(page.getByTestId("pdp-selling-price")).toHaveText("₹48,500");
     await expect(page.getByTestId("pdp-catalogue-price-label")).toContainText(
-      "Catalogue Selling Price (Pre-GST)"
+      "Pre-GST Demo Price"
     );
     // No synthetic MRP, discount badge, or promo offer
     await expect(page.getByTestId("pdp-retail-price")).toHaveCount(0);
@@ -245,7 +279,7 @@ test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integr
     // Price breakdown shows catalogue summary (no fabricated Gold/Diamonds/Making rows)
     await page.getByTestId("price-breakup-button").click();
     const breakdownTable = page.getByTestId("price-breakdown-table");
-    await expect(breakdownTable).toContainText("Catalogue Selling Price (Pre-GST)");
+    await expect(breakdownTable).toContainText("Demo Selling Price (Pre-GST)");
     await expect(breakdownTable).toContainText("₹48,500");
     await expect(breakdownTable).toContainText("₹1,455");
     await expect(breakdownTable).toContainText("₹49,955");
@@ -269,20 +303,65 @@ test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integr
     await expect(page.getByTestId("summary-final-total")).toHaveText("₹49,955");
     await expect(page.getByTestId("summary-savings")).toHaveCount(0);
 
-    // Quick Config for prod-e01 displays ₹48,500 Catalogue Selling Price (Pre-GST)
+    // Catalogue card and Quick Config for prod-e01 use the same canonical pre-GST price.
     await page.goto("/catalogue/earrings");
+    await expect(page.getByTestId("product-price-prod-e01")).toHaveText("₹48,500");
     await page.getByTestId("add-to-bag-prod-e01").click();
     await expect(page.getByTestId("quick-config-price")).toHaveText("₹48,500");
     await expect(page.getByTestId("quick-config-catalogue-price-label")).toContainText(
-      "Catalogue Selling Price (Pre-GST)"
+      "Pre-GST Demo Price"
     );
     await page.getByTestId("close-demo-modal").click();
+
+    // Homepage featured card uses the same canonical default pre-GST price as the catalogue.
+    await page.goto("/");
+    await expect(page.getByTestId("product-price-prod-noor-band")).toContainText("₹38,400");
 
     // Platinum + VVS-EF fallback preserves Platinum (prod-r07)
     await page.goto("/product/starlight-three-stone-platinum-ring");
     await expect(page.getByTestId("selected-metal-name")).toHaveText("Platinum");
     await expect(page.getByTestId("selected-diamond-quality-name")).toContainText("VVS-EF");
     await expect(page.getByTestId("pdp-selling-price")).toHaveText("₹1,18,000");
+  });
+
+  test("7a. Non-VVS catalogue default price remains canonical through PDP, Wishlist, and Bag", async ({
+    page,
+  }) => {
+    const catalogueProduct = SYNTHETIC_CATALOGUE_PRODUCTS.find(
+      (product) => product.id === "prod-r01"
+    )!;
+    const expectedGst = Math.round(catalogueProduct.price * 0.03);
+    const expectedTotal = catalogueProduct.price + expectedGst;
+
+    // Noor Celestial Diamond Band defaults to the explicitly supported FG-SI catalogue variant.
+    await page.goto(`/product/${catalogueProduct.slug}`);
+    await expect(page.getByTestId("selected-diamond-quality-name")).toContainText("FG-SI");
+    await expect(page.getByTestId("pdp-selling-price")).toHaveText(
+      formatCurrencyINR(catalogueProduct.price)
+    );
+    const pdpGstSummary = page.getByTestId("pdp-catalogue-gst-summary");
+    await expect(pdpGstSummary).toContainText(formatCurrencyINR(expectedGst));
+    await expect(pdpGstSummary).toContainText(formatCurrencyINR(expectedTotal));
+
+    await page.getByTestId("pdp-wishlist-button").click();
+    await page.goto("/wishlist");
+    await expect(page.getByTestId("wishlist-price-prod-r01")).toHaveText(
+      formatCurrencyINR(catalogueProduct.price)
+    );
+    await expect(page.getByTestId("wishlist-pre-gst-label-prod-r01")).toContainText(
+      "Pre-GST Demo Price"
+    );
+    await page.getByTestId("wishlist-add-to-bag-btn-prod-r01").click();
+    await expect(page.getByTestId("wishlist-feedback-prod-r01")).toContainText("Added to Bag");
+
+    await page.goto("/bag");
+    await expect(page.getByTestId("summary-subtotal")).toHaveText(
+      formatCurrencyINR(catalogueProduct.price)
+    );
+    await expect(page.getByTestId("summary-gst")).toHaveText(formatCurrencyINR(expectedGst));
+    await expect(page.getByTestId("summary-final-total")).toHaveText(
+      formatCurrencyINR(expectedTotal)
+    );
   });
 
   test("8. Unsupported URL states never fall back to variants[0] and reject Cart & Wishlist", async ({
@@ -543,9 +622,12 @@ test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integr
     await expect(page.getByTestId("wishlist-item-title-prod-e09")).toHaveText(
       "Noor Cascade Diamond Earrings"
     );
+    await expect(page.getByTestId("wishlist-pre-gst-label-prod-e09")).toContainText("Pre-GST");
+    await expect(page.getByTestId("wishlist-price-prod-e09")).toHaveText("₹45,600");
     await expect(page.getByTestId("wishlist-card-prod-e09").locator(".line-through")).toHaveText(
       "₹49,000"
     );
+    await expect(page.getByTestId("wishlist-retail-price-prod-e09")).toHaveText("₹49,000");
 
     // Genuine VVS-EF catalogue item: verified catalogue price pre-GST, no strike-through MRP
     const studCard = page.getByTestId("wishlist-card-prod-e01");
@@ -976,6 +1058,49 @@ test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integr
     expectRejected(altDiffSkuRes);
   });
 
+  test("12a. Explicit variant pricing uses stored canonical price fields and rejects mismatched variants", () => {
+    const detail = getProductDetailBySlug("noor-celestial-diamond-band")!;
+    const storedVariant = detail.variants.find((variant) => variant.id === "var-yg-18k-ghvs")!;
+    const selection = {
+      metal: storedVariant.metal,
+      purity: storedVariant.purity,
+      diamondQuality: storedVariant.diamondQuality,
+      ringSize: 12,
+    };
+    const canonicalPricing = resolveVariantPricing(detail, storedVariant, selection);
+
+    expect(canonicalPricing.pricingSource).toBe("variant-explicit");
+    expect(canonicalPricing.isPurchasable).toBe(true);
+    expect(canonicalPricing.sellingPricePreGst).toBe(storedVariant.basePrice);
+    expect(canonicalPricing.retailPrice).toBe(storedVariant.retailPrice);
+
+    const tamperedPrice = {
+      ...storedVariant,
+      basePrice: storedVariant.basePrice + 12345,
+      retailPrice: storedVariant.retailPrice + 12345,
+    };
+    const tamperedPricing = resolveVariantPricing(detail, tamperedPrice, selection);
+    expect(tamperedPricing.pricingSource).toBe("variant-explicit");
+    expect(tamperedPricing.sellingPricePreGst).toBe(storedVariant.basePrice);
+    expect(tamperedPricing.retailPrice).toBe(storedVariant.retailPrice);
+
+    const mismatchedIdentityPricing = resolveVariantPricing(
+      detail,
+      { ...storedVariant, id: `${storedVariant.id}-forged` },
+      selection
+    );
+    expect(mismatchedIdentityPricing.isPurchasable).toBe(false);
+    expect(mismatchedIdentityPricing.sellingPricePreGst).toBeNull();
+
+    const mismatchedConfigurationPricing = resolveVariantPricing(
+      detail,
+      { ...storedVariant, purity: "14 KT" },
+      selection
+    );
+    expect(mismatchedConfigurationPricing.isPurchasable).toBe(false);
+    expect(mismatchedConfigurationPricing.sellingPricePreGst).toBeNull();
+  });
+
   test("13. Stage 3D-0: Gemstone eligibility & prod-r02 block unpriced gemstone/Polki items while preserving pure-diamond & plain-gold pricing", async ({
     page,
   }) => {
@@ -1014,8 +1139,9 @@ test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integr
       plainGoldDetail.variants[0],
       { metal: "Yellow Gold", purity: "14 KT", ringSize: 12 }
     );
-    expect(plainGoldPricing.pricingSource).toBe("formula");
+    expect(plainGoldPricing.pricingSource).toBe("catalogue-default");
     expect(plainGoldPricing.isPurchasable).toBe(true);
+    expect(plainGoldPricing.sellingPricePreGst).toBe(plainGoldDetail.price);
 
     // Invalid negative, non-finite, or omitted gemstone valuation must throw in calculatePriceBreakup
     expect(() => calculatePriceBreakup(plainGoldDetail.variants[0], 12, -100)).toThrow(
@@ -1072,12 +1198,12 @@ test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integr
 
     // 2. PDP & Cart boundary checks for prod-r02 and prod-e07
     await page.goto("/product/rani-sahiba-heritage-polki-ring");
-    await expect(page.getByTestId("pdp-selling-price")).toHaveText("Pricing Unavailable");
+    await expect(page.getByTestId("pdp-selling-price")).toHaveText("Price unavailable");
     await expect(page.getByTestId("pdp-add-to-bag-button")).toBeDisabled();
     await expect(page.getByTestId("pdp-wishlist-button")).toBeEnabled();
 
     await page.goto("/product/sapphire-twinkle-earrings");
-    await expect(page.getByTestId("pdp-selling-price")).toHaveText("Pricing Unavailable");
+    await expect(page.getByTestId("pdp-selling-price")).toHaveText("Price unavailable");
     await expect(page.getByTestId("pdp-add-to-bag-button")).toBeDisabled();
 
     await page.waitForFunction(() => window.__CARATCRAFT_CART__?.isHydrated);
@@ -1284,8 +1410,10 @@ test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integr
     await expect(page.getByTestId("bag-unavailable-checkout-notice")).toBeVisible();
     await expect(page.getByTestId("btn-proceed-checkout")).toBeDisabled();
 
-    // Summary subtotal includes only valid prod-r01 (₹47,460)
-    await expect(page.getByTestId("summary-subtotal")).toHaveText("₹47,460");
+    // Only valid prod-r01 contributes: ₹38,400 pre-GST plus ₹1,152 GST.
+    await expect(page.getByTestId("summary-subtotal")).toHaveText("₹38,400");
+    await expect(page.getByTestId("summary-gst")).toHaveText("₹1,152");
+    await expect(page.getByTestId("summary-final-total")).toHaveText("₹39,552");
 
     // Remove first unavailable item -> checkout STILL disabled while second unavailable item remains
     await page.getByTestId("cart-item-remove-prod-r02__yellow-gold__22-kt__none__12").click();
@@ -1294,7 +1422,9 @@ test.describe("CaratCraft DEF-003 Stage 2 — Canonical Identity, Variant Integr
     // Remove second unavailable item -> checkout re-enables and totals recalculate cleanly
     await page.getByTestId("cart-item-remove-prod-forged__yellow-gold__18-kt__fg-si__12").click();
     await expect(page.getByTestId("bag-unavailable-checkout-notice")).toHaveCount(0);
-    await expect(page.getByTestId("summary-subtotal")).toHaveText("₹47,460");
+    await expect(page.getByTestId("summary-subtotal")).toHaveText("₹38,400");
+    await expect(page.getByTestId("summary-gst")).toHaveText("₹1,152");
+    await expect(page.getByTestId("summary-final-total")).toHaveText("₹39,552");
     await expect(page.getByTestId("btn-proceed-checkout")).toBeEnabled();
 
     await page.getByTestId("btn-proceed-checkout").click();

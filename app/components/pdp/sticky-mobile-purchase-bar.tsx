@@ -9,27 +9,28 @@ import { formatCurrencyINR } from "~/utils/product-pricing";
 interface StickyMobilePurchaseBarProps {
   sellingPrice: number | null;
   retailPrice: number | null;
+  gstAmount: number | null;
+  totalWithGst: number | null;
   onAddToBag: () => void;
   onAddToWishlist: () => void;
   isWishlisted?: boolean;
   isPurchasable?: boolean;
   canWishlist?: boolean;
-  isCataloguePreGst?: boolean;
 }
 
 export const StickyMobilePurchaseBar: React.FC<StickyMobilePurchaseBarProps> = ({
   sellingPrice,
   retailPrice,
+  gstAmount,
+  totalWithGst,
   onAddToBag,
   onAddToWishlist,
   isWishlisted = false,
   isPurchasable = true,
   canWishlist = true,
-  isCataloguePreGst = false,
 }) => {
   const showPrice = isPurchasable && sellingPrice !== null;
-  const showRetail =
-    showPrice && !isCataloguePreGst && retailPrice !== null && retailPrice > sellingPrice;
+  const showRetail = showPrice && retailPrice !== null && retailPrice > sellingPrice;
 
   return (
     <div
@@ -45,11 +46,16 @@ export const StickyMobilePurchaseBar: React.FC<StickyMobilePurchaseBarProps> = (
             showPrice ? "text-[#0F172A]" : "text-[#DC2626] text-sm"
           }`}
         >
-          {showPrice ? formatCurrencyINR(sellingPrice) : "Unavailable"}
+            {showPrice ? formatCurrencyINR(sellingPrice) : "Price unavailable"}
         </span>
-        {isCataloguePreGst && showPrice && (
+        {showPrice && (
           <span className="text-[10px] font-medium text-[#064E3B]">
-            Catalogue Price (Pre-GST)
+            Pre-GST Demo Price
+          </span>
+        )}
+        {showPrice && (
+          <span data-testid="sticky-mobile-gst-summary" className="text-[9px] text-[#64748B]">
+            + {formatCurrencyINR(gstAmount ?? 0)} GST · Est. {formatCurrencyINR(totalWithGst ?? sellingPrice)}
           </span>
         )}
         {showRetail && retailPrice !== null && (

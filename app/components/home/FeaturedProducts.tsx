@@ -61,8 +61,10 @@ interface ResolvedCardModel {
   metalPurity: string;
   grossWeight: string;
   diamondWeight?: string;
-  mrp: number;
-  demonstrationPrice: number;
+  mrp: number | null;
+  demonstrationPrice: number | null;
+  gstAmount: number | null;
+  totalWithGst: number | null;
   discountPercentage?: number;
   badge?: string;
   href: string;
@@ -101,6 +103,10 @@ function buildCardModelFromCatalogue(
   product: CatalogueProduct,
   options: { cardId: string; badge?: string },
 ): ResolvedCardModel {
+  const defaultPricing = resolveDefaultProductConfiguration(product);
+  const pricing = defaultPricing.isPurchasable ? defaultPricing.pricing : undefined;
+  const demonstrationPrice = pricing?.sellingPricePreGst ?? null;
+  const mrp = pricing?.retailPrice ?? null;
   const stoneSummary =
     product.diamondSpec ??
     (product.gemstone && product.gemstone !== "None"
@@ -117,9 +123,14 @@ function buildCardModelFromCatalogue(
     metalPurity: `${product.purity} ${product.metal}`,
     grossWeight: `${product.weightGrams.toFixed(1)}g`,
     diamondWeight: stoneSummary,
-    mrp: product.retailPrice,
-    demonstrationPrice: product.price,
-    discountPercentage: product.discountPercentage,
+    mrp,
+    demonstrationPrice,
+    gstAmount: pricing?.gstAmount ?? null,
+    totalWithGst: pricing?.totalWithGst ?? null,
+    discountPercentage:
+      demonstrationPrice !== null && mrp !== null
+        ? product.discountPercentage
+        : undefined,
     badge: options.badge ?? product.badge,
     href: `/product/${product.slug}`,
     isPocProduct: false,
@@ -143,8 +154,10 @@ function mapFeaturedToCardModel(featured: FeaturedProduct): ResolvedCardModel {
       category: featured.category || "jewellery",
       metalPurity: "",
       grossWeight: "",
-      mrp: 0,
-      demonstrationPrice: 0,
+      mrp: null,
+      demonstrationPrice: null,
+      gstAmount: null,
+      totalWithGst: null,
       href: "#",
       imageSrc: "",
       imageAlt: featured.name || "Unavailable Featured Creation",
@@ -291,6 +304,7 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
         return !isPriceFilterActive;
       }
       const price = item.demonstrationPrice;
+      if (price === null) return !isPriceFilterActive;
       const withinMin = minPriceLimit <= SLIDER_MIN_PRICE || price >= minPriceLimit;
       const withinMax = maxPriceLimit >= SLIDER_MAX_PRICE || price <= maxPriceLimit;
       const withinSlider = withinMin && withinMax;
@@ -715,19 +729,28 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
                     data-testid={`product-price-${item.cardId}`}
                   >
                     <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-[#064e3b]">
-                      ₹{item.demonstrationPrice.toLocaleString("en-IN")}
+                      {item.demonstrationPrice === null
+                        ? "Price unavailable"
+                        : `₹${item.demonstrationPrice.toLocaleString("en-IN")}`}
                     </span>
-                    {item.mrp > item.demonstrationPrice && (
+                    {item.demonstrationPrice !== null &&
+                      item.mrp !== null &&
+                      item.mrp > item.demonstrationPrice && (
                       <span className="text-xs font-mono tabular-nums text-neutral-500 line-through">
                         ₹{item.mrp.toLocaleString("en-IN")}
                       </span>
                     )}
-                    {item.discountPercentage && (
+                    {item.demonstrationPrice !== null && item.discountPercentage && (
                       <span className="text-[11px] font-semibold text-emerald-800">
                         {item.discountPercentage}% off
                       </span>
                     )}
                   </div>
+                  {item.demonstrationPrice !== null && (
+                    <p className="text-[10px] font-medium text-neutral-500 mt-0.5">
+                      Pre-GST Demo Price
+                    </p>
+                  )}
 
                   <div className="mt-3 flex flex-col gap-2">
                     <div className="flex items-center gap-2">
@@ -976,21 +999,28 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
                 >
                   <div className="flex items-baseline gap-2.5 flex-wrap">
                     <span className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#064e3b]">
-                      ₹{quickViewItem.demonstrationPrice.toLocaleString("en-IN")}
+                      {quickViewItem.demonstrationPrice === null
+                        ? "Price unavailable"
+                        : `₹${quickViewItem.demonstrationPrice.toLocaleString("en-IN")}`}
                     </span>
-                    {quickViewItem.mrp > quickViewItem.demonstrationPrice && (
+                    {quickViewItem.demonstrationPrice !== null &&
+                      quickViewItem.mrp !== null &&
+                      quickViewItem.mrp > quickViewItem.demonstrationPrice && (
                       <span className="text-xs font-mono tabular-nums text-neutral-500 line-through">
                         ₹{quickViewItem.mrp.toLocaleString("en-IN")}
                       </span>
                     )}
-                    {quickViewItem.discountPercentage && (
+                    {quickViewItem.demonstrationPrice !== null &&
+                      quickViewItem.discountPercentage && (
                       <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-xs">
                         Save {quickViewItem.discountPercentage}%
                       </span>
                     )}
                   </div>
                   <p className="text-[11px] text-neutral-500 mt-1">
-                    Demonstration price inclusive of gold value, artisan making charges &amp; 3% GST.
+                    {quickViewItem.demonstrationPrice === null
+                      ? "Pricing for this configuration is unavailable."
+                      : `Pre-GST demo price. Simulated 3% GST: ₹${(quickViewItem.gstAmount ?? 0).toLocaleString("en-IN")} · Estimated total: ₹${(quickViewItem.totalWithGst ?? quickViewItem.demonstrationPrice).toLocaleString("en-IN")}.`}
                   </p>
                 </div>
 
@@ -1129,7 +1159,11 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
                     productSubtitle={quickViewItem.subtitle}
                     productUrl={quickViewItem.href}
                     productImageUrl={quickViewItem.imageSrc}
-                    priceFormatted={`₹${quickViewItem.demonstrationPrice.toLocaleString("en-IN")}`}
+                    priceFormatted={
+                      quickViewItem.demonstrationPrice === null
+                        ? "Price unavailable"
+                        : `₹${quickViewItem.demonstrationPrice.toLocaleString("en-IN")}`
+                    }
                     sku={quickViewItem.sku}
                     testIdPrefix="quick-view-share"
                   />

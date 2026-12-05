@@ -658,9 +658,9 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
     const under75kLabel = page.getByTestId("price-checkbox-label-under-75k");
     await under75kLabel.click();
 
-    // Now only items under 75k appear (Noor band at ~73.6k and Iris earrings at 62.4k)
+    // Only products with an available resolved price under ₹75,000 appear.
     await expect(page.getByTestId("product-card-prod-noor-band")).toBeVisible();
-    await expect(page.getByTestId("product-card-prod-gulmohar-earrings")).toBeVisible();
+    await expect(page.getByTestId("product-card-prod-gulmohar-earrings")).not.toBeVisible();
     await expect(page.getByTestId("product-card-prod-mayur-choker")).not.toBeVisible();
 
     // Reset filter restores all items
@@ -668,6 +668,8 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
     await expect(resetBtn).toBeVisible();
     await resetBtn.click();
     await expect(page.getByTestId("product-card-prod-mayur-choker")).toBeVisible();
+    await expect(page.getByTestId("product-price-prod-gulmohar-earrings")).toContainText("Price unavailable");
+    await expect(page.getByTestId("btn-add-to-cart-prod-gulmohar-earrings")).toBeDisabled();
     await expect(countLabel).toContainText("Showing 4 of 4");
   });
 
@@ -742,7 +744,7 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
         sku: "JJ-ER-203",
         title: "Iris Emerald Drop Earrings",
         slug: "iris-emerald-drop-earrings",
-        priceText: "₹64,000",
+        priceText: "Price unavailable",
         basePrice: 64000,
         isPurchasable: false,
       },
@@ -753,7 +755,7 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
         sku: "JJ-NK-301",
         title: "Rani Sahiba Heritage Polki Choker",
         slug: "rani-sahiba-heritage-polki-choker",
-        priceText: "₹2,45,000",
+        priceText: "Price unavailable",
         basePrice: 245000,
         isPurchasable: false,
       },
@@ -786,7 +788,7 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
         sku: "JJ-ER-206",
         title: "Virasat Antique Jhumkas",
         slug: "virasat-antique-jhumkas",
-        priceText: "₹89,000",
+        priceText: "Price unavailable",
         basePrice: 89000,
         isPurchasable: false,
       },
@@ -797,7 +799,7 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
         sku: "JJ-NK-305",
         title: "Virasat Temple Gold Haram",
         slug: "virasat-temple-gold-haram",
-        priceText: "₹2,10,000",
+        priceText: "Price unavailable",
         basePrice: 210000,
         isPurchasable: false,
       },
@@ -808,7 +810,7 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
         sku: "JJ-BN-601",
         title: "Virasat Antique Gold Bangles Pair",
         slug: "virasat-antique-gold-bangles-pair",
-        priceText: "₹1,82,000",
+        priceText: "Price unavailable",
         basePrice: 182000,
         isPurchasable: false,
       },
@@ -851,6 +853,9 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
         `SKU: ${item.sku}`,
       );
       await expect(page.getByTestId("quick-view-price")).toContainText(item.priceText);
+      if (item.canonicalId === "prod-e03") {
+        await expect(page.getByTestId("quick-view-price")).not.toContainText("₹64,000");
+      }
       await expect(page.getByTestId("quick-view-full-details-link")).toHaveAttribute(
         "href",
         withBase(`/product/${item.slug}`),
@@ -871,6 +876,11 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
       await expect(compareModal).toContainText(item.title);
       await expect(compareModal).toContainText(item.sku);
       await expect(compareModal).toContainText(item.priceText);
+      if (item.canonicalId === "prod-e03") {
+        await expect(compareModal).not.toContainText("₹64,000");
+        await expect(page.getByTestId("compare-cell-price-prod-e03")).toContainText("Price unavailable");
+        await expect(page.getByTestId("compare-tray-price-prod-e03")).toContainText("Price unavailable");
+      }
       await page.keyboard.press("Escape");
       await expect(compareModal).not.toBeVisible();
       await page.getByTestId("compare-clear-all").click();
@@ -888,6 +898,16 @@ test.describe("CaratCraft Phase 6.2 — Storefront Luxury Homepage", () => {
         title: item.title,
         basePrice: item.basePrice,
       });
+      if (item.canonicalId === "prod-e03") {
+        await page.goto(withBase("/wishlist"));
+        await expect(page.getByTestId("wishlist-price-prod-e03")).toHaveText("Price Unavailable");
+        await expect(page.getByTestId("wishlist-add-to-bag-btn-prod-e03")).toBeDisabled();
+        const cartAfterBlockedWishlistTransfer = await page.evaluate(() =>
+          JSON.parse(window.localStorage.getItem("caratcraft_cart_v1") || "{}").items ?? [],
+        );
+        expect(cartAfterBlockedWishlistTransfer).toEqual([]);
+        await page.goto("/", { waitUntil: "networkidle" });
+      }
       await wishlistBtn.click();
 
       // 5. Bag product identity and SKU (or blocked Unavailable state for unpriced gemstone items)

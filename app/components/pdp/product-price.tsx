@@ -15,7 +15,6 @@ interface ProductPriceProps {
   totalWithGst?: number | null;
   priceLabel?: string;
   unavailableReason?: string;
-  makingChargeOffer?: string;
   onToggleBreakdown?: () => void;
   isBreakdownOpen?: boolean;
 }
@@ -28,7 +27,6 @@ export const ProductPrice: React.FC<ProductPriceProps> = ({
   totalWithGst,
   priceLabel,
   unavailableReason,
-  makingChargeOffer = "Flat 50% off Making Charges",
   onToggleBreakdown,
   isBreakdownOpen = false,
 }) => {
@@ -36,9 +34,8 @@ export const ProductPrice: React.FC<ProductPriceProps> = ({
     sellingPrice !== null &&
     pricingSource !== "unsupported-variant" &&
     pricingSource !== "price-unavailable";
-  const isCatalogueVvsEf = pricingSource === "catalogue-vvs-ef-default";
   const hasDiscount =
-    isAvailable && !isCatalogueVvsEf && retailPrice !== null && retailPrice > sellingPrice;
+    isAvailable && retailPrice !== null && retailPrice > sellingPrice;
   const discountPercent =
     hasDiscount && retailPrice !== null
       ? Math.round(((retailPrice - sellingPrice) / retailPrice) * 100)
@@ -61,12 +58,12 @@ export const ProductPrice: React.FC<ProductPriceProps> = ({
           {isAvailable ? formatCurrencyINR(sellingPrice) : priceLabel || "Configuration Unavailable"}
         </span>
 
-        {isCatalogueVvsEf && isAvailable && (
+        {isAvailable && (
           <span
             data-testid="pdp-catalogue-price-label"
             className="px-2 py-0.5 rounded text-xs font-semibold bg-[#064E3B]/10 text-[#064E3B] border border-[#064E3B]/20"
           >
-            Catalogue Selling Price (Pre-GST)
+            Pre-GST Demo Price
           </span>
         )}
 
@@ -104,26 +101,15 @@ export const ProductPrice: React.FC<ProductPriceProps> = ({
       {/* Promotional Banner & Tax Notice */}
       {isAvailable ? (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-[#64748B]">
-          {!isCatalogueVvsEf ? (
-            <span
-              data-testid="pdp-promo-offer"
-              className="font-medium text-[#064E3B] flex items-center gap-1"
-            >
-              <span aria-hidden="true">🏷️</span> {makingChargeOffer}
-            </span>
-          ) : (
-            <span
-              data-testid="pdp-catalogue-gst-summary"
-              className="font-medium text-[#064E3B]"
-            >
-              + {formatCurrencyINR(gstAmount ?? 0)} Simulated 3% GST &middot; Est. Total:{" "}
-              {formatCurrencyINR(totalWithGst ?? sellingPrice)}
-            </span>
-          )}
+          <span
+            data-testid="pdp-catalogue-gst-summary"
+            className="font-medium text-[#064E3B]"
+          >
+            + {formatCurrencyINR(gstAmount ?? 0)} Simulated 3% GST &middot; Est. Total:{" "}
+            {formatCurrencyINR(totalWithGst ?? sellingPrice)}
+          </span>
           <span data-testid="pdp-tax-notice" className="italic">
-            {isCatalogueVvsEf
-              ? "(Pre-GST catalogue price · Simulated 3% GST applied in bag summary)"
-              : "(Illustrative demo pricing · Simulated 3% GST calculation)"}
+            (Illustrative pre-GST demo price · GST shown separately)
           </span>
         </div>
       ) : (

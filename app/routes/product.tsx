@@ -278,9 +278,7 @@ function ActiveProductDetailView({
 
   const displayedPdpPrice = React.useMemo(() => {
     if (!pricing.isPurchasable) return null;
-    return pricing.pricingSource === "catalogue-vvs-ef-default"
-      ? pricing.sellingPricePreGst
-      : pricing.totalWithGst;
+    return pricing.sellingPricePreGst;
   }, [pricing]);
 
   // Update selection and sync URL query parameters
@@ -451,7 +449,6 @@ function ActiveProductDetailView({
               totalWithGst={pricing.totalWithGst}
               priceLabel={pricing.priceLabel}
               unavailableReason={pricing.unavailableReason}
-              makingChargeOffer={product.makingChargeOffer}
               isBreakdownOpen={isBreakdownOpen}
               onToggleBreakdown={() => setIsBreakdownOpen((prev) => !prev)}
             />
@@ -513,12 +510,13 @@ function ActiveProductDetailView({
       <StickyMobilePurchaseBar
         sellingPrice={displayedPdpPrice}
         retailPrice={pricing.retailPrice}
+        gstAmount={pricing.gstAmount}
+        totalWithGst={pricing.totalWithGst}
         onAddToBag={handleAddToBag}
         onAddToWishlist={handleAddToWishlist}
         isWishlisted={isWishlisted}
         isPurchasable={pricing.isPurchasable}
         canWishlist={variantResolution.isAvailable}
-        isCataloguePreGst={pricing.pricingSource === "catalogue-vvs-ef-default"}
       />
 
       {/* DEMONSTRATION FEEDBACK MODAL (Bag / Wishlist) */}

@@ -375,6 +375,9 @@ test.describe("CaratCraft Phase 6.5.5 — Mini-Cart Drawer & Shopping Bag UI", (
     await page.goto("/bag");
     const unavailableAlert = page.getByTestId("item-unavailable-alert");
     await expect(unavailableAlert).toBeVisible();
+    const unavailableLine = page.getByTestId("cart-line-item-prod-vaulted__yellow-gold__18-kt__none__14");
+    await expect(unavailableLine.getByTestId("cart-pre-gst-label-prod-vaulted__yellow-gold__18-kt__none__14")).toHaveCount(0);
+    await expect(unavailableLine).toContainText("Unavailable");
 
     // Subtotal should be 0 because unavailable item is excluded, and checkout must be hard-disabled
     const subtotal = page.getByTestId("summary-subtotal");
@@ -405,6 +408,9 @@ test.describe("CaratCraft Phase 6.5.5 — Mini-Cart Drawer & Shopping Bag UI", (
     // Navigates to /bag
     await page.waitForURL("**/bag");
     await expect(page.getByTestId("shopping-bag-page")).toBeVisible();
+    await expect(page.getByTestId("cart-pre-gst-label-prod-r01__yellow-gold__18-kt__fg-si__14")).toHaveText(
+      "Pre-GST Demo Price"
+    );
 
     // Open demo checkout modal
     await page.getByTestId("btn-proceed-checkout").click();

@@ -23,11 +23,12 @@ export const PriceBreakdown: React.FC<PriceBreakdownProps> = ({
   isOpen,
   onToggle,
 }) => {
-  const isCatalogueVvsEf =
-    pricing?.pricingSource === "catalogue-vvs-ef-default" &&
-    pricing.sellingPricePreGst !== null;
+  const hasSummaryPricing =
+    pricing?.isPurchasable === true &&
+    pricing.sellingPricePreGst !== null &&
+    pricing.breakup === null;
 
-  if (!breakup && !isCatalogueVvsEf) {
+  if (!breakup && !hasSummaryPricing) {
     return (
       <div
         data-testid="pdp-price-breakdown-container"
@@ -56,10 +57,10 @@ export const PriceBreakdown: React.FC<PriceBreakdownProps> = ({
       >
         <div className="flex items-center gap-2">
           <span className="font-serif text-base font-bold text-[#0F172A]">
-            {isCatalogueVvsEf ? "Catalogue Price & Tax Summary" : "Transparent Price Breakup"}
+            {hasSummaryPricing ? "Demo Price & Tax Summary" : "Transparent Price Breakup"}
           </span>
           <span className="text-[11px] font-semibold text-[#064E3B] bg-[#064E3B]/10 px-2 py-0.5 rounded">
-            {isCatalogueVvsEf ? "Catalogue Selling Price" : "100% Itemized"}
+            {hasSummaryPricing ? "Pre-GST Price" : "100% Itemized"}
           </span>
         </div>
         <span className="text-sm text-[#B45309] font-mono">
@@ -73,7 +74,7 @@ export const PriceBreakdown: React.FC<PriceBreakdownProps> = ({
           data-testid="pdp-price-breakdown-content"
           className="p-4 flex flex-col gap-3 text-xs"
         >
-          {isCatalogueVvsEf && pricing ? (
+          {hasSummaryPricing && pricing ? (
             <div className="border border-[#E2E8F0] rounded-lg overflow-hidden">
               <table className="w-full text-left" data-testid="price-breakdown-table">
                 <thead className="bg-[#FAF8F5] text-[#0F172A] font-semibold border-b border-[#E2E8F0]">
@@ -85,8 +86,8 @@ export const PriceBreakdown: React.FC<PriceBreakdownProps> = ({
                 </thead>
                 <tbody className="divide-y divide-[#F1F5F9] text-[#475569]">
                   <tr className="bg-[#FAF8F5] font-semibold">
-                    <td className="p-2.5 text-[#0F172A]">Catalogue Selling Price (Pre-GST)</td>
-                    <td className="p-2.5">Verified default VVS-EF catalogue price</td>
+                    <td className="p-2.5 text-[#0F172A]">Demo Selling Price (Pre-GST)</td>
+                    <td className="p-2.5">Canonical price for this supported configuration</td>
                     <td className="p-2.5 text-right font-mono text-[#0F172A]">
                       {formatCurrencyINR(pricing.sellingPricePreGst!)}
                     </td>

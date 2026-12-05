@@ -101,7 +101,6 @@ export const QuickConfigModal: React.FC<QuickConfigModalProps> = ({
   const pricing = resolveVariantPricing(detail, activeVariant, selection);
   const canAddToBag =
     currentVariantExists && pricing.isPurchasable && pricing.sellingPricePreGst !== null;
-  const isCatalogueVvsEf = pricing.pricingSource === "catalogue-vvs-ef-default";
 
   // Available axis options backed by real variants
   const {
@@ -258,16 +257,15 @@ export const QuickConfigModal: React.FC<QuickConfigModalProps> = ({
                   ? formatCurrencyINR(pricing.sellingPricePreGst)
                   : pricing.priceLabel}
               </span>
-              {isCatalogueVvsEf && canAddToBag && (
+              {canAddToBag && (
                 <span
                   data-testid="quick-config-catalogue-price-label"
                   className="text-[10px] font-semibold text-[#064E3B] bg-[#064E3B]/10 px-1.5 py-0.5 rounded"
                 >
-                  Catalogue Selling Price (Pre-GST)
+                  Pre-GST Demo Price
                 </span>
               )}
               {canAddToBag &&
-                !isCatalogueVvsEf &&
                 pricing.retailPrice !== null &&
                 pricing.sellingPricePreGst !== null &&
                 pricing.retailPrice > pricing.sellingPricePreGst && (
@@ -276,6 +274,11 @@ export const QuickConfigModal: React.FC<QuickConfigModalProps> = ({
                   </span>
                 )}
             </div>
+            {canAddToBag && pricing.gstAmount !== null && (
+              <p data-testid="quick-config-gst-summary" className="mt-1 text-[10px] text-[#64748B]">
+                + {formatCurrencyINR(pricing.gstAmount)} Simulated GST (3%) · Est. total {formatCurrencyINR(pricing.totalWithGst ?? pricing.sellingPricePreGst!)}
+              </p>
+            )}
           </div>
         </div>
 

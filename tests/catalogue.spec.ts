@@ -209,6 +209,11 @@ test.describe("CaratCraft Phase 6.3 — Catalogue & Product Listing Page (PLP)",
       expect(price).toBeGreaterThanOrEqual(30001);
       expect(price).toBeLessThanOrEqual(50000);
     }
+
+    // Emerald pricing is unavailable under the current eligibility policy, despite its catalogue amount.
+    await page.goto("/catalogue/earrings");
+    await page.getByTestId("filter-checkbox-price-50001-100000").click();
+    await expect(page.getByTestId("product-card-prod-e03")).toHaveCount(0);
   });
 
   // Test 10: Individual filter removal via chips

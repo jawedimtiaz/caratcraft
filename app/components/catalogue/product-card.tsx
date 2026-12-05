@@ -3,6 +3,8 @@ import { Link } from "react-router";
 import type { CatalogueProduct } from "~/types/catalogue";
 import { useCompare } from "~/context/compare-context";
 import { useWishlist } from "~/context/wishlist-context";
+import { resolveDefaultProductConfiguration } from "~/data/product-detail";
+import { formatCurrencyINR } from "~/utils/product-pricing";
 
 interface ProductCardProps {
   product: CatalogueProduct;
@@ -19,6 +21,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const { isComparing, toggleCompare } = useCompare();
   const saved = isWishlisted(product.id);
   const comparing = isComparing(product.id);
+  const defaultPricing = resolveDefaultProductConfiguration(product);
+  const sellingPrice = defaultPricing.isPurchasable
+    ? (defaultPricing.pricing?.sellingPricePreGst ?? null)
+    : null;
+  const retailPrice = defaultPricing.isPurchasable
+    ? (defaultPricing.pricing?.retailPrice ?? null)
+    : null;
+  const canAddToBag = defaultPricing.isPurchasable;
 
   const handleWishlistToggle = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -33,19 +43,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     toggleCompare(product);
   };
 
-  const formattedPrice = new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(product.price);
-
-  const formattedRetailPrice = new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(product.retailPrice);
-
-  const hasDiscount = product.retailPrice > product.price;
+  const hasDiscount = sellingPrice !== null && retailPrice !== null;
 
   return (
     <article
@@ -115,22 +113,27 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               className="text-base sm:text-lg font-bold text-[#0F172A] tracking-tight font-sans"
               data-testid={`product-price-${product.id}`}
             >
-              {formattedPrice}
+              {sellingPrice === null ? "Price unavailable" : formatCurrencyINR(sellingPrice)}
             </span>
             {hasDiscount && (
               <span
                 className="text-xs text-[#94A3B8] line-through font-sans"
                 data-testid={`product-retail-price-${product.id}`}
               >
-                {formattedRetailPrice}
+                {formatCurrencyINR(retailPrice!)}
               </span>
             )}
-            {product.discountPercentage > 0 && (
+            {hasDiscount && product.discountPercentage > 0 && (
               <span className="text-[11px] font-bold text-[#B45309]">
                 {product.discountPercentage}% OFF
               </span>
             )}
           </div>
+          {sellingPrice !== null && (
+            <p className="text-[10px] font-medium text-[#64748B] mb-1">
+              Pre-GST Demo Price
+            </p>
+          )}
 
           {/* Product Title */}
           <h3 className="font-serif text-sm sm:text-base font-medium text-[#0F172A] line-clamp-1 group-hover:text-[#B45309] transition-colors">
@@ -166,9 +169,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <div className="flex items-center gap-2">
             <button
               type="button"
+              disabled={!canAddToBag}
               onClick={() => onQuickViewClick(product)}
               data-testid={`add-to-bag-${product.id}`}
-              className="flex-1 min-h-[44px] py-2 px-3 text-xs font-semibold rounded bg-[#064E3B] text-white hover:bg-[#043327] transition-colors focus:outline-none focus:ring-2 focus:ring-[#064E3B]"
+              className={`flex-1 min-h-[44px] py-2 px-3 text-xs font-semibold rounded transition-colors focus:outline-none focus:ring-2 focus:ring-[#064E3B] ${canAddToBag ? "bg-[#064E3B] text-white hover:bg-[#043327]" : "bg-neutral-200 text-neutral-500 cursor-not-allowed"}`}
             >
               Add to Bag
             </button>
